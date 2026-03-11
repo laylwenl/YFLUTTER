@@ -1,0 +1,96 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:bruno/bruno.dart';
+import '../../../../widgets/index.dart';
+import '../controllers/supplier_detail_controller.dart';
+import '../widgets/supplier_info_tab.dart';
+import '../widgets/supplier_food_tab.dart';
+
+class SupplierDetailView extends GetView<SupplierDetailController> {
+  SupplierDetailView({super.key});
+
+  final GlobalKey _actionKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: CommonAppBar(
+          title: '供应商详情',
+          actions: controller.readOnly
+              ? null
+              : [
+                  IconButton(
+                    key: _actionKey,
+                    icon: const Icon(Icons.more_vert),
+                    onPressed: () {
+                      CommonPopupMenu.show(
+                        context: context,
+                        anchorKey: _actionKey,
+                        items: ['修改', '删除'],
+                        onItemTap: (index, item) {
+                          if (index == 0) {
+                            // 修改
+                            Get.toNamed(
+                              '/shared/supplier-add',
+                              arguments: controller.supplierId,
+                            );
+                          } else if (index == 1) {
+                            // 删除
+                            _showDeleteDialog(context);
+                          }
+                        },
+                        offsetY: -40,
+                      );
+                    },
+                  ),
+                ],
+          bottom: const TabBar(
+            labelColor: Color(0xFF3C6FD1),
+            unselectedLabelColor: Color(0xFF666666),
+            indicatorColor: Color(0xFF3C6FD1),
+            indicatorWeight: 3,
+            tabs: [
+              Tab(text: '供应商信息'),
+              Tab(text: '供应食材'),
+            ],
+          ),
+        ),
+        body: Obx(() {
+          if (controller.isLoading.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (controller.supplierDetail.value == null) {
+            return const Center(child: CommonEmptyState(title: '暂无数据'));
+          }
+
+          return TabBarView(
+            children: [
+              SupplierInfoTab(supplier: controller.supplierDetail.value!),
+              SupplierFoodTab(supplierId: controller.supplierId),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  void _showDeleteDialog(BuildContext context) {
+    BrnDialogManager.showConfirmDialog(
+      context,
+      title: '删除确认',
+      message: '确定要删除该供应商吗？',
+      cancel: '取消',
+      confirm: '删除',
+      onConfirm: () {
+        Navigator.of(context, rootNavigator: true).pop();
+        controller.deleteSupplier();
+      },
+      onCancel: () {
+        Navigator.of(context, rootNavigator: true).pop();
+      },
+    );
+  }
+}

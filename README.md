@@ -1,38 +1,189 @@
-### 3 分钟了解如何进入开发
+# Flutter 食品安全监管系统
 
-欢迎使用云效代码管理 Codeup，通过阅读以下内容，你可以快速熟悉 Codeup ，并立即开始今天的工作。
+这是一个基于 Flutter + GetX + Dio + Bruno UI 的食品安全监管系统，支持监管侧和企业侧双端。
 
-### 提交**文件**
+## 🎯 功能特性
 
-Codeup 支持两种方式进行代码提交：网页端提交，以及本地 Git 客户端提交。
+### 基础功能
+- ✅ 用户登录/注册
+- ✅ Token 管理
+- ✅ 网络请求封装（Dio）
+- ✅ 状态管理（GetX）
+- ✅ 本地存储（SharedPreferences）
+- ✅ 屏幕适配（flutter_screenutil）
+- ✅ Bruno UI 组件库
 
-* 如需体验本地命令行操作，请先安装 Git 工具，安装方法参见[安装Git](https://help.aliyun.com/document_detail/153800.html)。
+### 🆕 实时执法功能
+- ✅ 📷 实时相机预览
+- ✅ 📸 拍照功能
+- ✅ 🎥 录像功能
+- ✅ 🎤 录音功能（UI完成）
+- ✅ 📍 GPS定位和显示
+- ✅ 🔄 前后摄像头切换
+- ✅ 💧 水印信息叠加
+- ✅ 🔐 完整的权限管理
 
-* 如需体验 SSH 方式克隆和提交代码，请先在平台账号内配置 SSH 公钥，配置方法参见[配置 SSH 密钥](https://help.aliyun.com/document_detail/153709.html)。
+## 🚀 快速开始
 
-* 如需体验 HTTP 方式克隆和提交代码，请先在平台账号内配置克隆账密，配置方法参见[配置 HTTPS 克隆账号密码](https://help.aliyun.com/document_detail/153710.html)。
+### 1. 安装依赖
+```bash
+flutter pub get
+```
 
-现在，你可以在 Codeup 中提交代码文件了，跟着文档「[__提交第一行代码__](https://help.aliyun.com/document_detail/153707.html?spm=a2c4g.153710.0.0.3c213774PFSMIV#6a5dbb1063ai5)」一起操作试试看吧。
+### 2. 运行应用
+```bash
+flutter run
+```
 
-<img src="https://img.alicdn.com/imgextra/i3/O1CN013zHrNR1oXgGu8ccvY_!!6000000005235-0-tps-2866-1268.jpg" width="100%" />
+### 3. 体验实时执法
+1. 登录监管侧账号
+2. 点击"执法仪" → "实时执法"
+3. 授予相机、麦克风、定位权限
+4. 开始使用拍照、录像等功能
 
+## 📚 文档
 
-### 进行代码检测
+### 快速开始
+- [快速启动指南](docs/QUICK_START_REALTIME_ENFORCEMENT.md) - 实时执法功能快速上手
+- [快速诊断](docs/QUICK_DIAGNOSIS.md) - 遇到问题？快速诊断指南
 
-开发过程中，为了更好的维护你的代码质量，你可以开启 Codeup 内置开箱即用的「[代码检测服务](https://help.aliyun.com/document_detail/434321.html)」，开启后提交或合并请求的变更将自动触发检测，识别代码编写规范和安全漏洞问题，并及时提供结果报表和修复建议。
+### 功能文档
+- [功能实现总结](FINAL_IMPLEMENTATION_SUMMARY.md) - 已完成功能总结
+- [实现方案](docs/FLUTTER_IMPLEMENTATION_PLAN.md) - 详细技术实现方案
+- [功能分析](docs/ENFORCEMENT_DEVICE_FEATURES.md) - 原始功能分析
 
-<img src="https://img.alicdn.com/imgextra/i2/O1CN01BRzI1I1IO0CR2i4Aw_!!6000000000882-0-tps-2862-1362.jpg" width="100%" />
+### 测试和故障排查
+- [测试指南](docs/TESTING_GUIDE.md) - 完整的功能测试指南
+- [故障排查](docs/TROUBLESHOOTING.md) - 常见问题解决方案
+- [Loading修复](docs/LOADING_FIX_SUMMARY.md) - Loading问题修复说明
 
-### 开展代码评审
+## ⚠️ 重要提示
 
-功能开发完毕后，通常你需要发起「[代码评审并执行合并](https://help.aliyun.com/document_detail/153872.html)」，Codeup 支持多人协作的代码评审服务，你可以通过「[保护分支设置合并规则](https://help.aliyun.com/document_detail/153873.html?spm=a2c4g.203108.0.0.430765d1l9tTRR#p-4on-aep-l5q)」策略及「[__合并请求设置__](https://help.aliyun.com/document_detail/153874.html?spm=a2c4g.153871.0.0.3d38686cJpcdJI)」对合并过程进行流程化管控，同时提供在线代码评审及冲突解决能力，让评审过程更加流畅。
+### 关于Loading问题
+如果进入实时执法页面后一直显示loading：
 
-<img src="https://img.alicdn.com/imgextra/i1/O1CN01MaBDFH1WWcGnQqMHy_!!6000000002796-0-tps-2592-1336.jpg" width="100%" />
+1. **必须使用真机测试** - 模拟器不支持相机和GPS
+2. **检查权限** - 确保授予了相机、麦克风、定位权限
+3. **查看日志** - 控制台会显示详细的初始化步骤
+4. **参考文档** - 查看 [快速诊断](docs/QUICK_DIAGNOSIS.md)
 
-### 成员协作
+最新版本已添加：
+- ✅ 所有操作的超时机制（最多10秒）
+- ✅ 即使相机失败也能显示界面
+- ✅ 详细的日志输出
+- ✅ 相机状态指示器
+- ✅ 友好的错误提示
 
-是时候邀请成员一起编写卓越的代码工程了，请点击左下角「成员」邀请你的小伙伴开始协作吧！
+## 项目结构
 
-### 更多
+```
+lib/
+├── app/
+│   ├── controllers/          # 全局控制器
+│   │   └── auth_controller.dart
+│   ├── core/                 # 核心功能
+│   │   ├── config/          # 配置
+│   │   ├── constants/       # 常量
+│   │   ├── middleware/      # 中间件
+│   │   ├── network/         # 网络层
+│   │   ├── services/        # 服务
+│   │   ├── theme/           # 主题
+│   │   └── utils/           # 工具类
+│   ├── data/                # 数据层
+│   │   ├── models/          # 数据模型
+│   │   ├── providers/       # 数据提供者
+│   │   └── repositories/    # 数据仓库
+│   ├── modules/             # 功能模块
+│   │   ├── login/           # 登录模块
+│   │   └── register/        # 注册模块
+│   └── routes/              # 路由配置
+│       ├── app_pages.dart
+│       └── app_routes.dart
+└── main.dart
+```
 
-Git 使用教学、高级功能指引等更多说明，参见[Codeup帮助文档](https://help.aliyun.com/document_detail/153402.html)。
+## API 配置
+
+默认 API 地址：`http://192.168.2.14:8080/api`
+
+可在 `lib/app/core/config/env_config.dart` 中修改。
+
+### 接口说明
+
+- 登录接口：`POST /auth/login`
+- 注册接口：`POST /auth/register`
+- 用户信息：`GET /user/info`
+
+### 响应格式
+
+```json
+{
+  "code": 200,
+  "message": "操作成功",
+  "data": {}
+}
+```
+
+## 快速开始
+
+### 1. 安装依赖
+
+```bash
+flutter pub get
+```
+
+### 2. 运行项目
+
+```bash
+flutter run
+```
+
+### 3. 测试账号
+
+请联系后端获取测试账号。
+
+## 技术栈
+
+- Flutter SDK: ^3.12.0
+- GetX: ^4.7.3 - 状态管理和路由
+- Dio: ^5.4.0 - 网络请求
+- Bruno: ^3.3.0 - UI 组件库
+- flutter_screenutil: ^5.9.0 - 屏幕适配
+- shared_preferences: ^2.2.2 - 本地存储
+
+## 开发说明
+
+### 添加新页面
+
+1. 在 `lib/app/modules/` 下创建新模块
+2. 在 `lib/app/routes/app_routes.dart` 中添加路由常量
+3. 在 `lib/app/routes/app_pages.dart` 中配置路由
+
+### 网络请求
+
+使用 `AuthRepository` 进行网络请求：
+
+```dart
+final repository = AuthRepository();
+final result = await repository.login(loginForm);
+```
+
+### 状态管理
+
+使用 GetX 进行状态管理：
+
+```dart
+final authController = Get.find<AuthController>();
+authController.login(username: 'xxx', password: 'xxx');
+```
+
+## 注意事项
+
+- Token 格式：`JW {token}`
+- 成功状态码：`code: 200`
+- 登录成功后会自动保存 Token 和用户信息
+- 退出登录会清除所有本地数据
+
+## License
+
+MIT

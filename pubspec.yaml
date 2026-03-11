@@ -1,0 +1,87 @@
+name: cloud_coding_archiving
+description: "A Flutter project template with GetX, Dio, and Bruno UI"
+publish_to: 'none'
+version: 1.0.0+1
+homepage: https://github.com/yourusername/cloud_coding_archiving
+repository: https://github.com/yourusername/cloud_coding_archiving
+issue_tracker: https://github.com/yourusername/cloud_coding_archiving/issues
+
+environment:
+  sdk: ^3.12.0-90.0.dev
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  
+  # 状态管理和路由
+  get: ^4.7.3
+  
+  # 网络请求
+  dio: ^5.4.0
+  talker_flutter: ^4.1.2          # Talker 日志库（降级以兼容 fconsole 2.6.3）
+  talker_dio_logger: ^4.1.2       # Dio 日志拦截器（降级以兼容 fconsole 2.6.3）
+  fconsole: ^2.6.3                # 调试面板（可拖拽悬浮窗，支持 FlowLog 和网络请求追踪）
+  
+  # Bruno UI 组件库
+  bruno: ^3.4.3
+  
+  # 其他常用依赖
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.2.2      # 本地存储
+  flutter_screenutil: ^5.9.0      # 屏幕适配
+  logger: ^2.0.2                  # 日志工具
+  intl: 0.20.2                    # 国际化（兼容 Bruno 和 flutter_localizations）
+  cached_network_image: ^3.3.1    # 图片缓存
+  flutter_svg: ^2.0.9             # SVG 支持
+  url_launcher: ^6.2.5            # URL 启动器
+  carousel_slider: ^5.0.0         # 轮播图组件
+  flutter_html: ^3.0.0-beta.2     # HTML 渲染
+  photo_view: ^0.15.0             # 图片预览
+  connectivity_plus: ^5.0.2       # 网络连接监听
+  
+  # 执法仪功能依赖
+  web_socket_channel: ^2.4.0      # WebSocket通信
+  rtmp_streaming: ^1.0.0          # RTMP推流（统一相机和推流）
+  image_picker: ^1.0.5            # 图片选择
+  record: ^5.1.0                  # 录音（降级到稳定版本）
+  flutter_vlc_player: ^7.4.2      # VLC播放器（支持所有流媒体格式）
+  video_player: ^2.8.2            # 视频播放器
+  just_audio: ^0.9.40             # 音频播放（备用方案）
+  audio_session: ^0.1.21          # 音频会话管理
+  open_file: ^3.5.7               # 打开文件（更新到支持 macOS 的版本）
+  geolocator: ^10.1.0             # GPS定位
+  geocoding: ^3.0.0               # 地理编码（坐标转地址）
+  path_provider: ^2.1.1           # 文件路径
+  flutter_map: ^6.1.0             # Flutter地图库
+  latlong2: ^0.9.1                # 地理坐标库
+  webview_flutter: ^4.4.2         # WebView 支持
+  sqflite: ^2.3.0                 # SQLite数据库
+  permission_handler: ^11.0.1     # 权限管理
+  flutter_tts: ^4.0.2             # 语音播报（TTS）
+  qr_flutter: ^4.1.0              # 二维码生成
+  flutter_swipe_action_cell: ^3.0.1  # 滑动删除
+  pdfx: ^2.9.2                    # 纯 Dart PDF 查看器
+  internet_file: ^1.2.0           # 网络文件加载（用于 pdfx 从 URL 加载）
+
+dependency_overrides:
+  # 修复 record_web 1.1.9 与 record_platform_interface 1.5.0 不兼容问题
+  # 降级到兼容版本
+  record_platform_interface: 1.2.0
+  # 强制使用 intl 0.20.2（flutter_localizations 和 Bruno 兼容）
+  intl: 0.20.2
+  # 强制使用 photo_view 0.15.0（pdfx 2.9.2 需要）
+  photo_view: ^0.15.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/

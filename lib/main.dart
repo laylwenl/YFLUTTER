@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:get/get.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fconsole/fconsole.dart';
+import 'app/routes/app_pages.dart';
+import 'app/core/theme/app_theme.dart';
+import 'app/controllers/auth_controller.dart';
+import 'app/controllers/app_controller.dart';
+import 'app/modules/dictionary/index.dart';
+import 'app/data/repositories/auth_repository.dart';
+import 'app/data/repositories/food_repository.dart';
+import 'app/data/repositories/supplier_repository.dart';
+import 'app/data/repositories/purchase_repository.dart';
+import 'app/data/repositories/exam_repository.dart';
+import 'app/data/repositories/enterprise_repository.dart';
+import 'app/core/services/storage_service.dart';
+
+// 全局 NavigatorKey
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+void main() => runAppWithFConsole(
+  const MyApp(),
+  delegate: MyFConsoleDelegate(),
+  beforeRun: () async {
+    WidgetsFlutterBinding.ensureInitialized();
+
+    // 设置状态栏样式
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+    );
+
+    // 设置全局竖屏模式
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+
+    // 初始化全局依赖
+    await _initDependencies();
+  },
+);
+
+/// FConsole 自定义卡片代理
+class MyFConsoleDelegate extends FConsoleCardDelegate {
+  @override
+  List<FConsoleCard> cardsBuilder(DefaultCards defaultCards) {
+    return [
+      defaultCards.logCard,
+      defaultCards.flowCard,
+      defaultCards.sysInfoCard,
+    ];
+  }
+}
+
+/// 初始化全局依赖
+Future<void> _initDependencies() async {
+  // 初始化 StorageService
+  final storageService = await StorageService.getInstance();
+  Get.put(storageService, permanent: true);
+
+  // 注册 Repository
+  Get.put(AuthRepository(), permanent: true);
+  Get.put(FoodRepository(), permanent: true);
+  Get.put(SupplierRepository(), permanent: true);
+  Get.put(PurchaseRepository(), permanent: true);
+  Get.put(ExamRepository(), permanent: true);
+  Get.put(EnterpriseRepository(), permanent: true);
+
+  // 注册全局 Controller
+  Get.put(AuthController(), permanent: true);
+  Get.put(AppController(), permanent: true);
+  Get.put(DictionaryController(), permanent: true);
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // 延迟显示 FConsole 悬浮窗，确保 Widget 树已构建
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      showConsole();
+    });
+
+    return ConsoleWidget(
+      options: ConsoleOptions(),
+      child: ScreenUtilInit(
+        designSize: const Size(375, 812),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (context, child) {
+          // 获取 AppController 来监听关怀模式
+          final appController = Get.find<AppController>();
+
+          return Obx(() {
+            // 根据关怀模式和字体大小级别计算缩放比例
+            final textScaleFactor = appController.careMode.value
+                ? appController.fontSizeScale
+                : 1.0;
+
+            // 构建应用
+            return GetMaterialApp(
+              title: 'Cloud Coding Archiving',
+              debugShowCheckedModeBanner: false,
+              navigatorKey: navigatorKey,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: ThemeMode.system,
+              initialRoute: AppPages.INITIAL,
+              getPages: AppPages.routes,
+              defaultTransition: Transition.cupertino,
+              // 添加本地化支持
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
+              locale: const Locale('zh', 'CN'),
+              // 全局字体缩放和安全区
+              builder: (context, widget) {
+                return MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.linear(textScaleFactor)),
+                  child: SafeArea(top: false, child: widget!),
+                );
+              },
+            );
+          });
+        },
+      ),
+    );
+  }
+}

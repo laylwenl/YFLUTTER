@@ -1,0 +1,487 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:bruno/bruno.dart';
+import '../../../../data/models/enforcement_file.dart';
+import '../../../../services/file_storage_service.dart';
+
+/// 执法文件（用于显示）
+class EnforcementFileDisplay {
+  final String id;
+  final FileType type;
+  final String fileName;
+  final int fileSize;
+  final int? duration;
+  final String createTime;
+  final bool uploaded;
+
+  EnforcementFileDisplay({
+    required this.id,
+    required this.type,
+    required this.fileName,
+    required this.fileSize,
+    this.duration,
+    required this.createTime,
+    this.uploaded = false,
+  });
+
+  /// 从 EnforcementFile 转换
+  factory EnforcementFileDisplay.fromEnforcementFile(EnforcementFile file) {
+    return EnforcementFileDisplay(
+      id: file.id,
+      type: file.type,
+      fileName: file.fileName,
+      fileSize: file.fileSize,
+      duration: file.duration,
+      createTime: file.createTime.toString().split('.')[0], // 格式化时间
+      uploaded: file.uploaded,
+    );
+  }
+}
+
+class SupervisionEnforcementRecordsController extends GetxController {
+  late FileStorageService fileStorageService;
+
+  // 统计信息
+  final totalCount = 0.obs;
+  final photoCount = 0.obs;
+  final videoCount = 0.obs;
+  final audioCount = 0.obs;
+
+  // 筛选
+  final currentFilter = 'all'.obs; // 'all' | 'photo' | 'video' | 'audio'
+
+  // 文件列表
+  final files = <EnforcementFileDisplay>[].obs;
+  final loading = false.obs;
+
+  // 批量管理模式
+  final isBatchMode = false.obs;
+  final selectedFiles = <String>{}.obs;
+
+  // 是否全选
+  bool get isAllSelected =>
+      filteredFiles.isNotEmpty && selectedFiles.length == filteredFiles.length;
+
+  // 筛选后的文件列表
+  List<EnforcementFileDisplay> get filteredFiles {
+    if (currentFilter.value == 'all') {
+      return files;
+    }
+    final type = _getFileType(currentFilter.value);
+    return files.where((f) => f.type == type).toList();
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    _initializeService();
+  }
+
+  /// 初始化服务并加载数据
+  Future<void> _initializeService() async {
+    try {
+      fileStorageService = Get.find<FileStorageService>();
+    } catch (e) {
+      // 如果服务不存在，创建一个新的并初始化
+      fileStorageService = FileStorageService();
+      await fileStorageService.onInit();
+    }
+    
+    // 服务已完全初始化，加载文件
+    loadFiles();
+  }
+
+  /// 加载文件列表（从本地存储读取）
+  void loadFiles() {
+    try {
+      loading.value = true;
+      
+      // 从文件存储服务获取所有文件
+      final allFiles = fileStorageService.getAllFiles();
+      
+      // 转换为显示用的格式
+      files.value = allFiles
+          .map((f) => EnforcementFileDisplay.fromEnforcementFile(f))
+          .toList();
+      
+      updateStatistics();
+    } catch (e) {
+      Get.snackbar('错误', '加载文件列表失败: $e');
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  /// 更新统计信息
+  void updateStatistics() {
+    totalCount.value = files.length;
+    photoCount.value =
+        files.where((f) => f.type == FileType.photo).length;
+    videoCount.value =
+        files.where((f) => f.type == FileType.video).length;
+    audioCount.value =
+        files.where((f) => f.type == FileType.audio).length;
+  }
+
+  /// 切换筛选
+  void changeFilter(String filter) {
+    currentFilter.value = filter;
+  }
+
+  /// 切换选中状态
+  void toggleSelect(String fileId) {
+    if (selectedFiles.contains(fileId)) {
+      selectedFiles.remove(fileId);
+    } else {
+      selectedFiles.add(fileId);
+    }
+  }
+
+  /// 全选/取消全选
+  void toggleSelectAll() {
+    if (isAllSelected) {
+      selectedFiles.clear();
+    } else {
+      selectedFiles.assignAll(filteredFiles.map((f) => f.id).toSet());
+    }
+  }
+
+  /// 进入批量模式
+  void enterBatchMode() {
+    isBatchMode.value = true;
+    selectedFiles.clear();
+  }
+
+  /// 退出批量模式
+  void exitBatchMode() {
+    isBatchMode.value = false;
+    selectedFiles.clear();
+  }
+
+  /// 上传文件
+  Future<void> uploadFile(EnforcementFileDisplay file) async {
+    Get.dialog(
+      Material(
+        color: Colors.transparent,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 20),
+                Text(
+                  '上传中...',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Color(0xFF333333),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      barrierDismissible: false,
+    );
+
+    try {
+      // 从存储中获取原始文件记录
+      final allFiles = fileStorageService.getAllFiles();
+      final originalFile = allFiles.firstWhere((f) => f.id == file.id);
+      
+      // 调用上传服务（这里需要实现真实的上传逻辑）
+      // 暂时模拟上传
+      await Future.delayed(const Duration(seconds: 2));
+      
+      // 标记为已上传
+      originalFile.uploaded = true;
+      await fileStorageService.saveEnforcementFile(originalFile);
+      
+      // 刷新列表
+      loadFiles();
+      
+      Get.back(); // 关闭加载对话框
+      Get.snackbar('成功', '上传成功');
+    } catch (e) {
+      Get.back(); // 关闭加载对话框
+      Get.snackbar('错误', '上传失败: $e');
+    }
+  }
+
+  /// 批量上传
+  Future<void> batchUploadSelected() async {
+    if (selectedFiles.isEmpty) {
+      Get.snackbar('提示', '请选择要上传的文件');
+      return;
+    }
+    
+    final filesToUpload = filteredFiles.where((f) => 
+      selectedFiles.contains(f.id) && !f.uploaded
+    ).toList();
+    
+    if (filesToUpload.isEmpty) {
+      Get.snackbar('提示', '选中的文件都已上传');
+      return;
+    }
+    
+    Get.dialog(
+      Material(
+        color: Colors.transparent,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 20),
+                Text(
+                  '批量上传中...',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Color(0xFF333333),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      barrierDismissible: false,
+    );
+
+    try {
+      int successCount = 0;
+      
+      for (var file in filesToUpload) {
+        // 模拟上传
+        await Future.delayed(const Duration(milliseconds: 500));
+        
+        // 从存储中获取原始文件记录并更新
+        final allFiles = fileStorageService.getAllFiles();
+        final originalFile = allFiles.firstWhere((f) => f.id == file.id);
+        originalFile.uploaded = true;
+        await fileStorageService.saveEnforcementFile(originalFile);
+        successCount++;
+      }
+      
+      // 刷新列表
+      loadFiles();
+      exitBatchMode();
+      
+      Get.back(); // 关闭加载对话框
+      Get.snackbar('成功', '成功上传 $successCount 个文件');
+    } catch (e) {
+      Get.back(); // 关闭加载对话框
+      Get.snackbar('错误', '批量上传失败: $e');
+    }
+  }
+
+  /// 删除文件
+  Future<void> deleteFile(EnforcementFileDisplay file) async {
+    BrnDialogManager.showConfirmDialog(
+      Get.context!,
+      title: '确认删除',
+      message: '确定要删除这个${_getFileTypeLabel(file.type)}吗？',
+      cancel: '取消',
+      confirm: '删除',
+      onConfirm: () async {
+        Get.back();
+        try {
+          // 从存储中删除
+          await fileStorageService.deleteEnforcementFile(file.id);
+          
+          // 刷新列表
+          loadFiles();
+          
+          Get.snackbar('成功', '删除成功');
+        } catch (e) {
+          Get.snackbar('错误', '删除失败: $e');
+        }
+      },
+      onCancel: () {
+        Get.back();
+      },
+    );
+  }
+
+  /// 批量删除
+  Future<void> batchDelete() async {
+    if (selectedFiles.isEmpty) {
+      Get.snackbar('提示', '请选择要删除的文件');
+      return;
+    }
+
+    BrnDialogManager.showConfirmDialog(
+      Get.context!,
+      title: '确认删除',
+      message: '确定要删除选中的 ${selectedFiles.length} 个文件吗？',
+      cancel: '取消',
+      confirm: '删除',
+      onConfirm: () async {
+        Get.back();
+        try {
+          // 收集要删除的文件ID（转换为列表，避免在迭代时修改集合）
+          final fileIdsToDelete = selectedFiles.toList();
+          
+          // 逐个删除文件
+          for (final fileId in fileIdsToDelete) {
+            try {
+              await fileStorageService.deleteEnforcementFile(fileId);
+            } catch (e) {
+              print('[EnforcementRecords] 删除文件失败: $fileId, 错误: $e');
+              // 继续删除其他文件
+            }
+          }
+          
+          // 刷新列表
+          loadFiles();
+          exitBatchMode();
+          
+          Get.snackbar('成功', '批量删除成功');
+        } catch (e) {
+          print('[EnforcementRecords] 批量删除失败: $e');
+          Get.snackbar('错误', '批量删除失败: $e');
+        }
+      },
+      onCancel: () {
+        Get.back();
+      },
+    );
+  }
+
+  /// 清空所有记录
+  Future<void> clearAll() async {
+    BrnDialogManager.showConfirmDialog(
+      Get.context!,
+      title: '确认清空',
+      message: '确定要清空所有执法记录吗？此操作不可恢复！',
+      cancel: '取消',
+      confirm: '清空',
+      onConfirm: () {
+        Get.back(); // 先关闭对话框
+        _performClearAll(); // 然后执行清空操作
+      },
+      onCancel: () {
+        Get.back();
+      },
+    );
+  }
+
+  /// 执行清空操作
+  Future<void> _performClearAll() async {
+    try {
+      // 显示加载对话框
+      Get.dialog(
+        Material(
+          color: Colors.transparent,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 20),
+                  Text(
+                    '清空中...',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Color(0xFF333333),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        barrierDismissible: false,
+      );
+
+      // 获取所有文件ID（先收集，再删除，避免迭代时修改列表）
+      final allFiles = fileStorageService.getAllFiles();
+      final fileIds = allFiles.map((f) => f.id).toList();
+      
+      // 逐个删除文件
+      for (final fileId in fileIds) {
+        try {
+          await fileStorageService.deleteEnforcementFile(fileId);
+        } catch (e) {
+          print('[EnforcementRecords] 删除文件失败: $fileId, 错误: $e');
+          // 继续删除其他文件
+        }
+      }
+      
+      // 关闭加载对话框
+      Get.back();
+      
+      // 刷新列表（这会设置 loading = true，然后重置为 false）
+      loadFiles();
+      
+      Get.snackbar('成功', '已清空');
+    } catch (e) {
+      print('[EnforcementRecords] 清空失败: $e');
+      // 关闭加载对话框（如果还开着的话）
+      if (Get.isDialogOpen ?? false) {
+        Get.back();
+      }
+      loading.value = false; // 确保重置 loading 状态
+      Get.snackbar('错误', '清空失败: $e');
+    }
+  }
+
+  /// 格式化文件大小
+  String formatFileSize(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    }
+    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+  }
+
+  /// 格式化时长
+  String formatDuration(int seconds) {
+    final minutes = seconds ~/ 60;
+    final secs = seconds % 60;
+    return '${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
+
+  FileType _getFileType(String filter) {
+    switch (filter) {
+      case 'photo':
+        return FileType.photo;
+      case 'video':
+        return FileType.video;
+      case 'audio':
+        return FileType.audio;
+      default:
+        return FileType.photo;
+    }
+  }
+
+  String _getFileTypeLabel(FileType type) {
+    switch (type) {
+      case FileType.photo:
+        return '照片';
+      case FileType.video:
+        return '视频';
+      case FileType.audio:
+        return '录音';
+    }
+  }
+}

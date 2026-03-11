@@ -1,0 +1,223 @@
+import 'package:get/get.dart';
+import '../core/constants/app_constants.dart';
+import '../core/utils/toast_util.dart';
+import '../core/utils/route_util.dart';
+import '../data/models/auth_model.dart';
+import '../data/models/user_model.dart';
+import '../data/repositories/auth_repository.dart';
+
+/// 认证控制器 - 管理登录状态和Token
+class AuthController extends GetxController {
+  final AuthRepository _repository = AuthRepository();
+
+  // 响应式状态
+  final isLoggedIn = false.obs;
+  final isLoading = false.obs;
+  final Rx<UserModel?> currentUser = Rx<UserModel?>(null);
+  final Rx<EnterpriseModel?> enterprise = Rx<EnterpriseModel?>(null);
+
+  @override
+  void onInit() {
+    super.onInit();
+    checkLoginStatus();
+  }
+
+  /// 检查登录状态
+  Future<void> checkLoginStatus() async {
+    final loggedIn = await _repository.isLoggedIn();
+    isLoggedIn.value = loggedIn;
+
+    if (loggedIn) {
+      // 加载本地用户信息
+      await loadLocalUserInfo();
+    }
+  }
+
+  /// 加载本地用户信息
+  Future<void> loadLocalUserInfo() async {
+    final user = await _repository.getLocalUserInfo();
+    final ent = await _repository.getLocalEnterprise();
+
+    currentUser.value = user;
+    enterprise.value = ent;
+  }
+
+  /// 用户登录
+  Future<bool> login({
+    required String username,
+    required String password,
+  }) async {
+    try {
+      isLoading.value = true;
+
+      // 调用登录接口
+      final loginForm = LoginForm(username: username, password: password);
+
+      await _repository.login(loginForm);
+
+      // 获取用户信息
+      final user = await _repository.getUserInfo();
+      currentUser.value = user;
+
+      // 加载企业信息
+      final ent = await _repository.getLocalEnterprise();
+      enterprise.value = ent;
+
+      // 更新登录状态
+      isLoggedIn.value = true;
+
+      // 不在这里显示提示，由调用方显示
+      return true;
+    } catch (e) {
+      ToastUtil.error('登录失败: ${e.toString()}');
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// 退出登录(不跳转,由调用方处理跳转)
+  Future<void> logoutWithoutNavigation() async {
+    isLoading.value = true;
+    try {
+      await _repository.logout();
+
+      // 清除状态
+      isLoggedIn.value = false;
+      currentUser.value = null;
+      enterprise.value = null;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// 退出登录
+  Future<void> logout() async {
+    try {
+      isLoading.value = true;
+
+      await _repository.logout();
+
+      // 清除状态
+      isLoggedIn.value = false;
+      currentUser.value = null;
+      enterprise.value = null;
+
+      // 跳转到登录页
+      Get.offAllNamed(AppConstants.routeLogin);
+
+      ToastUtil.success('已退出登录');
+    } catch (e) {
+      ToastUtil.error('退出登录失败: ${e.toString()}');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// 刷新用户信息
+  Future<void> refreshUserInfo() async {
+    try {
+      final user = await _repository.getUserInfo();
+      currentUser.value = user;
+    } catch (e) {
+      ToastUtil.error('刷新用户信息失败: ${e.toString()}');
+    }
+  }
+
+  /// 修改密码
+  Future<bool> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    try {
+      isLoading.value = true;
+
+      await _repository.changePassword(
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+      );
+
+      ToastUtil.success('密码修改成功，请重新登录');
+
+      // 退出登录
+      await logout();
+
+      return true;
+    } catch (e) {
+      ToastUtil.error('修改密码失败: ${e.toString()}');
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// 注册
+  Future<bool> register(Map<String, dynamic> data) async {
+    try {
+      isLoading.value = true;
+
+      await _repository.register(data);
+
+      ToastUtil.success('注册成功，请登录');
+      return true;
+    } catch (e) {
+      ToastUtil.error('注册失败: ${e.toString()}');
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// 保存企业信息
+  Future<void> saveEnterprise(EnterpriseModel ent) async {
+    await _repository.saveEnterprise(ent);
+    enterprise.value = ent;
+  }
+
+  /// 企业角色编码白名单
+  static const List<String> enterpriseRoleCodes = [
+    'ENTERPRISE_HEAD', // 企业负责人
+    'FOOD_SAFETY_DIRECTOR', // 食品安全总监
+    'FOOD_SAFETY_OFFICER', // 食品安全员
+    'FOOD_INDUSTRY_PERSONNEL', // 食品从业人员
+  ];
+
+  /// 监管角色编码白名单
+  static const List<String> supervisionRoleCodes = [
+    'SUPER_ADMIN', // 超级管理员
+    'ADMIN', // 管理员
+    'SUPERVISOR', // 监管员
+  ];
+
+  /// 获取用户角色
+  String? get userRole => currentUser.value?.roleCategory;
+
+  /// 获取用户角色编码
+  String? get userRoleCode => currentUser.value?.roleCode;
+
+  /// 是否是企业侧用户
+  bool get isBusiness {
+    // 优先通过 roleCode 判断是否为企业角色
+    if (userRoleCode != null && enterpriseRoleCodes.contains(userRoleCode)) {
+      return true;
+    }
+
+    // 通过 roleCategory 判断
+    final roleUpper = userRole?.toUpperCase();
+    return roleUpper == 'BUSINESS_OPERATOR' || roleUpper == 'BUSINESS';
+  }
+
+  /// 是否是监管侧用户
+  bool get isSupervision {
+    final roleUpper = userRole?.toUpperCase();
+    return roleUpper == 'SUPERVISION';
+  }
+
+  /// 获取首页路由
+  String get homeRoute {
+    return RouteUtil.getHomePageByRole(
+      roleCategory: userRole,
+      roleCode: userRoleCode,
+    );
+  }
+}

@@ -1,0 +1,127 @@
+import 'package:bruno/bruno.dart';
+import 'package:flutter/material.dart';
+import '../../../../../core/constants/app_constants.dart';
+import '../../../../../data/models/exam/exam_list_model.dart';
+import '../../../../../widgets/section_title/section_title.dart';
+
+/// 考试列表卡片组件
+class ExamListCard extends StatelessWidget {
+  final List<ExamListItem> examList;
+  final VoidCallback onMoreTap;
+  final Function(ExamListItem) onExamTap;
+
+  const ExamListCard({
+    super.key,
+    required this.examList,
+    required this.onMoreTap,
+    required this.onExamTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(AppConstants.radiusMedium),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle(
+            title: '考试情况',
+            trailing: GestureDetector(
+              onTap: onMoreTap,
+              child: const Text(
+                '更多',
+                style: TextStyle(fontSize: 14, color: Color(0xFF3C9CFF)),
+              ),
+            ),
+          ),
+          examList.isEmpty
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      '暂无考试',
+                      style: TextStyle(fontSize: 14, color: Color(0xFF9CA3AF)),
+                    ),
+                  ),
+                )
+              : Column(
+                  children: [
+                    for (int i = 0; i < examList.length; i++)
+                      _buildExamItem(
+                        examList[i],
+                        isLast: i == examList.length - 1,
+                      ),
+                  ],
+                ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExamItem(ExamListItem exam, {bool isLast = false}) {
+    // 判断是否阅卷中
+    final isGrading = exam.status == ExamStatus.grading;
+
+    // 判断是否可以使用按钮（只有 canTakeExam 为 true 且不是阅卷中才能点击）
+    final isEnable = exam.canTakeExam && !isGrading;
+
+    // 按钮文本
+    final buttonText = exam.buttonText;
+
+    return Container(
+      margin: EdgeInsets.only(bottom: isLast ? 0 : AppConstants.spacingSmall),
+      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F9FF),
+        borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
+        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  exam.examInfo.examName,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1F2937),
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                SizedBox(height: AppConstants.spacingXSmall),
+                Text(
+                  exam.examInfo.publishTime ?? '',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF9CA3AF),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: AppConstants.spacingMedium),
+          BrnSmallMainButton(
+            title: buttonText,
+            onTap: isEnable ? () => onExamTap(exam) : null,
+            isEnable: isEnable,
+          ),
+        ],
+      ),
+    );
+  }
+}
