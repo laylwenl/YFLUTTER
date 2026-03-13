@@ -2,6 +2,7 @@ import 'package:cloud_coding_archiving/app/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../widgets/index.dart';
+import '../../../../controllers/auth_controller.dart';
 import '../controllers/food_archive_controller.dart';
 
 class FoodArchiveView extends GetView<FoodArchiveController> {
@@ -9,11 +10,12 @@ class FoodArchiveView extends GetView<FoodArchiveController> {
 
   @override
   Widget build(BuildContext context) {
+    final authController = Get.find<AuthController>();
+
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) {
-          // 返回时刷新列表
           controller.fetchFoodList(isRefresh: true);
         }
       },
@@ -21,16 +23,17 @@ class FoodArchiveView extends GetView<FoodArchiveController> {
         appBar: CommonAppBar(
           title: '食品档案',
           actions: [
-            IconButton(
-              icon: const Icon(Icons.add),
-              onPressed: () async {
-                final result = await Get.toNamed('/shared/food-add');
-                // 如果返回 true,表示需要刷新列表
-                if (result == true) {
-                  controller.fetchFoodList(isRefresh: true);
-                }
-              },
-            ),
+            // 只有企业侧用户才显示新增按钮
+            if (authController.isBusiness)
+              IconButton(
+                icon: const Icon(Icons.add),
+                onPressed: () async {
+                  final result = await Get.toNamed('/shared/food-add');
+                  if (result == true) {
+                    controller.fetchFoodList(isRefresh: true);
+                  }
+                },
+              ),
           ],
         ),
         body: SafeArea(
@@ -78,15 +81,9 @@ class FoodArchiveView extends GetView<FoodArchiveController> {
                     onLoadMore: () => controller.loadMore(),
                     itemBuilder: (context, index) {
                       final food = controller.foodList[index];
-                      print(
-                        '列表: 食品 index=$index, id=${food.id}, name=${food.foodName}',
-                      );
                       return CommonCard(
                         title: food.foodName,
                         onTap: () {
-                          print(
-                            '列表: 点击食品，id=${food.id}, name=${food.foodName}',
-                          );
                           Get.toNamed(
                             '/shared/food-detail',
                             arguments: food.id,

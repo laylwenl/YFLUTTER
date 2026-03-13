@@ -8,6 +8,7 @@ import '../../../../data/repositories/supplier_repository.dart';
 import '../../../../data/repositories/purchase_repository.dart';
 import '../../../../data/models/purchase_model.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/toast_util.dart';
 import '../../../../routes/app_pages.dart';
 
 /// 进货台账新增/修改控制器
@@ -458,17 +459,16 @@ class PurchaseAddController extends GetxController {
         await _purchaseRepository.createPurchase(purchaseModel);
       }
 
-      Get.snackbar('成功', isEdit.value ? '修改成功' : '新增成功');
+      submitting.value = false;
 
-      Future.delayed(const Duration(milliseconds: 500), () {
-        Get.back(result: true);
-      });
+      // 统一处理保存成功后的提示与返回
+      await ToastUtil.successAndBack(isEdit.value ? '修改成功' : '新增成功');
     } on ApiException catch (e) {
+      submitting.value = false;
       Get.snackbar('错误', e.message);
     } catch (e) {
-      Get.snackbar('错误', '保存失败: $e');
-    } finally {
       submitting.value = false;
+      Get.snackbar('错误', '保存失败: $e');
     }
   }
 

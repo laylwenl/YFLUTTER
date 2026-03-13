@@ -2,6 +2,7 @@ import 'package:cloud_coding_archiving/app/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../widgets/index.dart';
+import '../../../../controllers/auth_controller.dart';
 import '../controllers/supplier_archive_controller.dart';
 
 class SupplierArchiveView extends GetView<SupplierArchiveController> {
@@ -9,19 +10,23 @@ class SupplierArchiveView extends GetView<SupplierArchiveController> {
 
   @override
   Widget build(BuildContext context) {
+    final authController = Get.find<AuthController>();
+
     return Scaffold(
       appBar: CommonAppBar(
         title: '供应商档案',
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () async {
-              final result = await Get.toNamed('/shared/supplier-add');
-              if (result == true) {
-                controller.fetchSupplierList(isRefresh: true);
-              }
-            },
-          ),
+          // 只有企业侧用户才显示新增按钮
+          if (authController.isBusiness)
+            IconButton(
+              icon: const Icon(Icons.add),
+              onPressed: () async {
+                final result = await Get.toNamed('/shared/supplier-add');
+                if (result == true) {
+                  await controller.fetchSupplierList(isRefresh: true);
+                }
+              },
+            ),
         ],
       ),
       body: SafeArea(
@@ -78,9 +83,8 @@ class SupplierArchiveView extends GetView<SupplierArchiveController> {
                           '/shared/supplier-detail',
                           arguments: supplier.id,
                         );
-                        // 如果删除成功，刷新列表
                         if (result == true) {
-                          controller.fetchSupplierList(isRefresh: true);
+                          await controller.fetchSupplierList(isRefresh: true);
                         }
                       },
                       content: Column(

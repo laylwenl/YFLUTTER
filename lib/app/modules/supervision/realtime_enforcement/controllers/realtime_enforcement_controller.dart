@@ -11,14 +11,15 @@ import '../../../../services/file_storage_service.dart';
 import '../../../../services/websocket_service.dart';
 import '../../../../services/enforcement_session_service.dart';
 import '../../../../services/file_upload_service.dart';
-import '../../../../services/rtmp_streaming_service.dart';  // 使用RTMP推流服务
-import '../../../../services/audio_player_service.dart';  // 音频播放服务（对讲接收）
-import '../../../../services/voice_announcement_service.dart';  // 语音播报服务
+import '../../../../services/rtmp_streaming_service.dart'; // 使用RTMP推流服务
+import '../../../../services/audio_player_service.dart'; // 音频播放服务（对讲接收）
+import '../../../../services/voice_announcement_service.dart'; // 语音播报服务
 import '../../../../core/services/storage_service.dart';
-import '../../../../core/utils/toast_util.dart';  // Toast 工具类
+import '../../../../core/utils/toast_util.dart'; // Toast 工具类
 import '../../../../controllers/auth_controller.dart';
 
-class RealtimeEnforcementController extends GetxController with WidgetsBindingObserver {
+class RealtimeEnforcementController extends GetxController
+    with WidgetsBindingObserver {
   // 服务
   final locationService = Get.find<LocationService>();
   final permissionService = Get.find<PermissionService>();
@@ -27,9 +28,9 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   late WebSocketService webSocketService;
   late EnforcementSessionService sessionService;
   late FileUploadService uploadService;
-  late RtmpStreamingService rtmpStreamingService;  // 使用RTMP推流服务
-  late AudioPlayerService audioPlayerService;  // 音频播放服务（对讲接收）
-  late VoiceAnnouncementService voiceService;  // 语音播报服务
+  late RtmpStreamingService rtmpStreamingService; // 使用RTMP推流服务
+  late AudioPlayerService audioPlayerService; // 音频播放服务（对讲接收）
+  late VoiceAnnouncementService voiceService; // 语音播报服务
 
   // 相机控制器（通过rtmpStreamingService获取）
   CameraController? get cameraController => rtmpStreamingService.controller;
@@ -45,11 +46,11 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   final isConnected = false.obs;
   final deviceId = ''.obs;
   final isDispatched = false.obs; // 是否被调度
-  
+
   // 对讲状态
   final isTalking = false.obs;
   final talkStatus = ''.obs;
-  
+
   // 防抖标志
   bool _isHandlingStopTalk = false;
   bool _isHandlingStartTalk = false;
@@ -61,6 +62,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   final isRecordingAudio = false.obs;
   final recordDuration = 0.obs;
   final videoRecordDuration = 0.obs; // 录像时长（秒）
+  String? _currentVideoPath; // 当前录制的视频路径
 
   // 相机位置
   final cameraPosition = CameraLensDirection.back.obs;
@@ -72,12 +74,12 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   Timer? _gpsTimer;
   Timer? _pushStatusTimer;
   Timer? _videoRecordTimer; // 录像计时器
-  
+
   // 生命周期恢复防抖
   bool _isResuming = false;
   Timer? _resumeDebounceTimer;
-  bool _isFirstLaunch = true;  // 标记是否首次启动
-  
+  bool _isFirstLaunch = true; // 标记是否首次启动
+
   // 恢复状态（用于界面显示）
   final isRecovering = false.obs;
 
@@ -103,7 +105,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     print('[Controller] ========== 应用生命周期变化: $state ==========');
-    
+
     switch (state) {
       case AppLifecycleState.resumed:
         // 应用恢复到前台 - 使用防抖避免重复触发
@@ -144,16 +146,16 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       _isFirstLaunch = false;
       return;
     }
-    
+
     // 取消之前的定时器
     _cancelResumeDebounce();
-    
+
     // 如果正在恢复中，忽略
     if (_isResuming) {
       print('[Controller] 正在恢复中，忽略重复触发');
       return;
     }
-    
+
     // 延迟 500ms 执行，避免 inactive 状态干扰
     _resumeDebounceTimer = Timer(const Duration(milliseconds: 500), () {
       if (!_isResuming) {
@@ -169,17 +171,17 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       print('[Controller] 已在恢复中，跳过');
       return;
     }
-    
+
     _isResuming = true;
-    isRecovering.value = true;  // 设置恢复状态，界面显示"正在恢复相机..."
-    
+    isRecovering.value = true; // 设置恢复状态，界面显示"正在恢复相机..."
+
     try {
       print('[Controller] 应用恢复到前台，检查相机和推流状态...');
-      
+
       // 记录推流状态
       final wasPushing = isPushing.value;
       final savedPushUrl = pushUrl.value;
-      
+
       // 如果正在推流，先停止推流
       if (wasPushing && rtmpStreamingService.isPushing.value) {
         print('[Controller] 先停止推流以释放相机资源...');
@@ -190,14 +192,14 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         } catch (e) {
           print('[Controller] ⚠️ 停止推流失败: $e');
         }
-        
+
         // 等待资源完全释放
         await Future.delayed(const Duration(milliseconds: 500));
       }
-      
+
       // 强制重新初始化相机
       print('[Controller] 强制重新初始化相机...');
-      
+
       // 先释放旧的控制器
       if (cameraController != null) {
         try {
@@ -207,16 +209,16 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
           print('[Controller] 释放旧控制器失败: $e');
         }
       }
-      
+
       // 等待一下让系统完全释放相机资源
       await Future.delayed(const Duration(milliseconds: 1500));
-      
+
       // 重新初始化（最多尝试 3 次）
       bool rtmpInitialized = false;
       for (int attempt = 1; attempt <= 3; attempt++) {
         print('[Controller] 尝试初始化相机 (第 $attempt 次)...');
         rtmpInitialized = await rtmpStreamingService.initialize();
-        
+
         if (rtmpInitialized) {
           break;
         } else {
@@ -227,41 +229,43 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
           }
         }
       }
-      
+
       if (rtmpInitialized) {
         // 不改变 isCameraInitialized 状态，避免界面闪烁显示"相机不可用"
         // 界面会自动使用新的相机控制器
         print('[Controller] ✅ 相机重新初始化成功');
-        
+
         // 等待相机完全准备好
         await Future.delayed(const Duration(milliseconds: 1000));
       } else {
         print('[Controller] ❌ 相机重新初始化失败');
-        isRecovering.value = false;  // 恢复失败，清除恢复状态
+        isRecovering.value = false; // 恢复失败，清除恢复状态
         Get.snackbar('提示', '相机初始化失败，请重启应用');
         return;
       }
-      
+
       // 如果之前在推流，重新开始推流
       if (wasPushing && savedPushUrl.isNotEmpty) {
         print('[Controller] 检测到之前在推流，准备恢复推流...');
         print('[Controller] 推流地址: $savedPushUrl');
-        
+
         // 再等待一下确保相机完全稳定
         await Future.delayed(const Duration(milliseconds: 500));
-        
+
         // 检查是否收到了新的推流指令（通过 isDispatched 判断）
         if (!isDispatched.value) {
           print('[Controller] ⚠️ 已不在调度状态，取消恢复推流');
           return;
         }
-        
+
         // 尝试恢复推流（最多尝试 3 次）
         bool pushSuccess = false;
         for (int attempt = 1; attempt <= 3; attempt++) {
           print('[Controller] 尝试恢复推流 (第 $attempt 次)...');
-          pushSuccess = await rtmpStreamingService.startStreaming(rtmpUrl: savedPushUrl);
-          
+          pushSuccess = await rtmpStreamingService.startStreaming(
+            rtmpUrl: savedPushUrl,
+          );
+
           if (pushSuccess) {
             break;
           } else {
@@ -272,19 +276,19 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
             }
           }
         }
-        
+
         if (pushSuccess) {
           isPushing.value = true;
           pushUrl.value = savedPushUrl;
           networkStatus.value = '推流中';
           networkColor.value = '#00FF00';
           print('[Controller] ✅ 推流已恢复');
-          
+
           ToastUtil.success('调度已自动恢复');
-          
+
           // 重新启动推流状态监控
           _startRtmpPushStatusMonitor();
-          
+
           // 通知服务器推流已恢复
           webSocketService.sendPushStatus('pushing', errMsg: '推流已恢复');
         } else {
@@ -296,11 +300,13 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       } else {
         print('[Controller] 之前未在推流，无需恢复');
       }
-      
+
       // 恢复对讲（如果之前在对讲）
       if (isTalking.value && audioPlayerService.currentUrl != null) {
         print('[Controller] 检测到之前在对讲，准备恢复对讲...');
-        final success = await audioPlayerService.startPlaying(audioPlayerService.currentUrl!);
+        final success = await audioPlayerService.startPlaying(
+          audioPlayerService.currentUrl!,
+        );
         if (success) {
           print('[Controller] ✅ 对讲已恢复');
         } else {
@@ -309,14 +315,13 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
           talkStatus.value = '';
         }
       }
-      
     } catch (e) {
       print('[Controller] ❌ 应用恢复处理异常: $e');
       Get.snackbar('错误', '恢复失败: $e');
     } finally {
       // 清除恢复标志和恢复状态
       _isResuming = false;
-      isRecovering.value = false;  // 恢复完成，清除恢复状态
+      isRecovering.value = false; // 恢复完成，清除恢复状态
     }
   }
 
@@ -340,11 +345,11 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       webSocketService = Get.put(WebSocketService());
       sessionService = Get.put(EnforcementSessionService());
       uploadService = Get.put(FileUploadService());
-      rtmpStreamingService = Get.put(RtmpStreamingService());  // 使用RTMP推流服务
-      audioPlayerService = Get.put(AudioPlayerService());  // 音频播放服务
-      voiceService = Get.put(VoiceAnnouncementService());  // 语音播报服务
+      rtmpStreamingService = Get.put(RtmpStreamingService()); // 使用RTMP推流服务
+      audioPlayerService = Get.put(AudioPlayerService()); // 音频播放服务
+      voiceService = Get.put(VoiceAnnouncementService()); // 语音播报服务
       print('[Controller] ✅ 服务初始化完成');
-      
+
       print('[Controller] 步骤2: 请求权限...');
       // 串行请求权限，避免冲突
       await _requestPermissions();
@@ -358,7 +363,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         print('[Controller] ✅ RTMP推流服务初始化成功');
       } else {
         print('[Controller] ⚠️ RTMP推流服务初始化失败，但继续运行');
-        isCameraInitialized.value = true;  // 允许界面显示
+        isCameraInitialized.value = true; // 允许界面显示
       }
 
       print('[Controller] 步骤4: 启动GPS定位...');
@@ -382,7 +387,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       // 注册WebSocket消息处理
       _registerWebSocketHandlers();
       print('[Controller] ✅ 消息处理注册完成');
-      
+
       print('[Controller] ========== 控制器初始化完成 ==========');
     } catch (e) {
       print('[Controller] ❌ 初始化过程出错: $e');
@@ -400,32 +405,36 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
     try {
       // 串行请求权限，避免冲突
       print('[Controller] 请求相机权限...');
-      final camera = await permissionService.requestCameraPermission()
-          .timeout(const Duration(seconds: 5));
+      final camera = await permissionService.requestCameraPermission().timeout(
+        const Duration(seconds: 5),
+      );
       print('[Controller] 相机权限: ${camera ? "已授予" : "被拒绝"}');
-      
+
       // 等待一下再请求下一个权限
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       print('[Controller] 请求麦克风权限...');
-      final microphone = await permissionService.requestMicrophonePermission()
+      final microphone = await permissionService
+          .requestMicrophonePermission()
           .timeout(const Duration(seconds: 5));
       print('[Controller] 麦克风权限: ${microphone ? "已授予" : "被拒绝"}');
-      
+
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       print('[Controller] 请求定位权限...');
-      final location = await permissionService.requestLocationPermission()
+      final location = await permissionService
+          .requestLocationPermission()
           .timeout(const Duration(seconds: 5));
       print('[Controller] 定位权限: ${location ? "已授予" : "被拒绝"}');
-      
+
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       print('[Controller] 请求存储权限...');
-      final storage = await permissionService.requestStoragePermission()
+      final storage = await permissionService
+          .requestStoragePermission()
           .timeout(const Duration(seconds: 5));
       print('[Controller] 存储权限: ${storage ? "已授予" : "被拒绝"}');
-      
+
       // 检查关键权限
       if (!camera) {
         Get.snackbar('提示', '相机权限未授予，拍照和录像功能将不可用');
@@ -452,19 +461,25 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
           throw Exception('GPS定位超时');
         },
       );
-      
+
       print('[Controller] ✅ GPS位置获取成功');
-      
+
       locationService.startWatch((location) {
         // 位置更新回调
-        print('[Controller] GPS位置更新: ${locationService.formatLocation(location)}');
+        print(
+          '[Controller] GPS位置更新: ${locationService.formatLocation(location)}',
+        );
       });
 
       // 开始定时上报GPS
       _startGPSReport();
     } catch (e) {
       print('[Controller] ❌ GPS定位失败: $e');
-      Get.snackbar('提示', 'GPS定位失败，位置信息将不可用', duration: const Duration(seconds: 3));
+      Get.snackbar(
+        '提示',
+        'GPS定位失败，位置信息将不可用',
+        duration: const Duration(seconds: 3),
+      );
     }
   }
 
@@ -489,29 +504,29 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       // 获取token
       final storage = await StorageService.getInstance();
       final token = storage.getAccessToken();
-      
+
       if (token == null || token.isEmpty) {
         print('[Controller] Token不存在，跳过WebSocket连接');
         networkStatus.value = '未登录';
         return;
       }
-      
+
       // 获取用户信息
       final authController = Get.find<AuthController>();
       final userId = authController.currentUser.value?.userId ?? 0;
-      
+
       // 生成设备ID
       deviceId.value = '64010600131008${userId.toString().padLeft(5, '0')}M';
-      
+
       // WebSocket地址
       const wsUrl = 'ws://192.168.2.14:8080/schedule/mobile';
-      
+
       print('[Controller] 开始连接WebSocket');
       print('[Controller] 设备ID: ${deviceId.value}');
       print('[Controller] Token: ${token.substring(0, 20)}...');
-      
+
       webSocketService.connect(wsUrl, token);
-      
+
       // 监听连接状态
       ever(webSocketService.isConnected, (connected) {
         isConnected.value = connected;
@@ -536,7 +551,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
     webSocketService.messageStream.listen((message) {
       final type = message['type'] as String?;
       print('[Controller] 收到WebSocket消息: $type');
-      
+
       switch (type) {
         case 'START_PUSH':
           _handleStartPush(message);
@@ -571,13 +586,13 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       print('[Controller] 正在处理推流启动，忽略重复调用');
       return;
     }
-    
+
     _isHandlingStartPush = true;
-    
+
     try {
       print('[Controller] ========== 收到推流指令 ==========');
       print('[Controller] 消息内容: $message');
-      
+
       final data = message['data'] as Map<String, dynamic>?;
       if (data == null) {
         print('[Controller] ❌ 推流指令数据为空');
@@ -585,7 +600,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         webSocketService.sendPushStatus('error', errMsg: '推流指令数据为空');
         return;
       }
-      
+
       // 获取推流地址
       final urls = data['urls'] as Map<String, dynamic>?;
       if (urls == null) {
@@ -594,14 +609,14 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         webSocketService.sendPushStatus('error', errMsg: '推流地址为空');
         return;
       }
-      
+
       // 优先使用RTMP地址（与Uniapp保持一致）
       final rtmpUrl = urls['rtmp'] as String?;
       final webrtcUrl = urls['webrtc'] as String?;
-      
+
       String? selectedUrl;
       String protocol = '';
-      
+
       if (rtmpUrl != null && rtmpUrl.isNotEmpty) {
         selectedUrl = rtmpUrl;
         protocol = 'RTMP';
@@ -609,27 +624,27 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         selectedUrl = webrtcUrl;
         protocol = 'WebRTC';
       }
-      
+
       if (selectedUrl == null || selectedUrl.isEmpty) {
         print('[Controller] ❌ 没有可用的推流地址');
         Get.snackbar('错误', '没有可用的推流地址');
         webSocketService.sendPushStatus('error', errMsg: '没有可用的推流地址');
         return;
       }
-      
+
       print('[Controller] 选择推流协议: $protocol');
       print('[Controller] 推流地址: $selectedUrl');
       print('[Controller] 媒体服务器IP: ${data['mediaServerIp']}');
       print('[Controller] 媒体服务器端口: ${data['mediaServerPort']}');
       print('[Controller] 流ID: ${data['streamId']}');
-      
+
       pushUrl.value = selectedUrl;
       isDispatched.value = true;
-      
+
       if (protocol == 'RTMP') {
         // 使用RTMP推流
         print('[Controller] 准备RTMP推流...');
-        
+
         // 不要重新初始化！直接使用已有的相机控制器
         if (rtmpStreamingService.controller == null) {
           print('[Controller] ❌ RTMP服务未初始化，无法推流');
@@ -637,9 +652,9 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
           webSocketService.sendPushStatus('error', errMsg: '相机未初始化');
           return;
         }
-        
+
         print('[Controller] ✅ RTMP服务已就绪，开始推流');
-        
+
         // 开始RTMP推流
         print('[Controller] 开始RTMP推流...');
         final success = await rtmpStreamingService.startStreaming(
@@ -647,31 +662,36 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
           width: 1280,
           height: 720,
           fps: 25,
-          videoBitrate: 1200,  // kbps
-          audioBitrate: 128,   // kbps
+          videoBitrate: 1200, // kbps
+          audioBitrate: 128, // kbps
         );
-        
+
         print('[Controller] RTMP推流调用完成，结果: $success');
-        
+
         if (success) {
           isPushing.value = true;
           networkStatus.value = '推流中';
           networkColor.value = '#FF0000';
-          
+
           // 发送推流开始状态
           print('[Controller] 发送推流开始状态到服务器...');
           webSocketService.sendPushStatus('started');
-          
+
           // 启动RTMP推流状态监控
           print('[Controller] 启动RTMP推流状态监控...');
           _startRtmpPushStatusMonitor();
-          
+
           print('[Controller] ✅ RTMP推流已启动');
           ToastUtil.success('调度已开始');
         } else {
-          print('[Controller] ❌ RTMP推流启动失败: ${rtmpStreamingService.lastError.value}');
+          print(
+            '[Controller] ❌ RTMP推流启动失败: ${rtmpStreamingService.lastError.value}',
+          );
           ToastUtil.error('调度启动失败');
-          webSocketService.sendPushStatus('error', errMsg: rtmpStreamingService.lastError.value);
+          webSocketService.sendPushStatus(
+            'error',
+            errMsg: rtmpStreamingService.lastError.value,
+          );
         }
       } else {
         // WebRTC推流（备选方案）
@@ -691,20 +711,22 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       });
     }
   }
-  
+
   /// 启动RTMP推流状态监控
   void _startRtmpPushStatusMonitor() {
     _stopPushStatusMonitor();
-    
+
     // 每10秒上报一次推流状态（减少日志）
     _pushStatusTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
       if (isPushing.value && isConnected.value) {
         // 只在整分钟时打印日志
         if (rtmpStreamingService.pushDuration.value % 60 == 0) {
-          print('[Controller] 上报RTMP推流状态: 推流中, 时长: ${rtmpStreamingService.formatPushDuration}');
+          print(
+            '[Controller] 上报RTMP推流状态: 推流中, 时长: ${rtmpStreamingService.formatPushDuration}',
+          );
         }
         webSocketService.sendPushStatus('pushing', errMsg: '推流正常');
-        
+
         // 同时上报推流统计信息
         webSocketService.send('PUSH_STATS', {
           'duration': rtmpStreamingService.pushDuration.value,
@@ -721,7 +743,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       }
     });
   }
-  
+
   /// 停止推流状态监控
   void _stopPushStatusMonitor() {
     _pushStatusTimer?.cancel();
@@ -734,33 +756,33 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       print('[Controller] 正在处理停止推流，忽略重复调用');
       return;
     }
-    
+
     // 如果已经不在推流状态，也忽略
     if (!isPushing.value) {
       print('[Controller] 已不在推流状态，忽略停止推流指令');
       return;
     }
-    
+
     _isHandlingStopPush = true;
-    
+
     try {
       print('[Controller] ========== 收到停止推流指令 ==========');
-      
+
       // 停止推流状态监控
       _stopPushStatusMonitor();
-      
+
       // 停止RTMP推流
       if (rtmpStreamingService.isPushing.value) {
         print('[Controller] 停止RTMP推流...');
         await rtmpStreamingService.stopStreaming();
       }
-      
+
       isDispatched.value = false;
       isPushing.value = false;
       pushUrl.value = '';
       networkStatus.value = '已连接';
       networkColor.value = '#00FF00';
-      
+
       webSocketService.sendPushStatus('stopped');
       ToastUtil.info('调度已结束');
     } finally {
@@ -777,13 +799,13 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       print('[Controller] 正在处理对讲启动，忽略重复调用');
       return;
     }
-    
+
     _isHandlingStartTalk = true;
-    
+
     try {
       print('[Controller] ========== 收到对讲指令 ==========');
       print('[Controller] 消息内容: $message');
-      
+
       final data = message['data'] as Map<String, dynamic>?;
       if (data == null) {
         print('[Controller] ❌ 对讲指令数据为空');
@@ -791,7 +813,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         webSocketService.sendTalkStatus('error', errMsg: '对讲指令数据为空');
         return;
       }
-      
+
       // 获取对讲地址
       final urls = data['urls'] as Map<String, dynamic>?;
       if (urls == null) {
@@ -800,13 +822,13 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         webSocketService.sendTalkStatus('error', errMsg: '对讲地址为空');
         return;
       }
-      
+
       print('[Controller] 对讲URLs: $urls');
-      
+
       // 尝试多种URL格式（按优先级）
       dynamic selectedPullUrlData;
       String? selectedPullUrl;
-      
+
       // 1. 优先 HTTP-FLV（ExoPlayer 支持最好，延迟低）
       if (urls['flv'] != null) {
         selectedPullUrlData = urls['flv'];
@@ -827,7 +849,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         selectedPullUrlData = urls['rtmp'];
         print('[Controller] 选择RTMP拉流数据（可能不支持）: $selectedPullUrlData');
       }
-      
+
       // 提取URL字符串
       if (selectedPullUrlData != null) {
         if (selectedPullUrlData is String) {
@@ -837,7 +859,7 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
           selectedPullUrl = selectedPullUrlData['url']?.toString();
         }
       }
-      
+
       if (selectedPullUrl == null || selectedPullUrl.isEmpty) {
         print('[Controller] ❌ 没有可用的拉流地址');
         print('[Controller] 可用的URL字段: ${urls.keys.toList()}');
@@ -846,48 +868,51 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         webSocketService.sendTalkStatus('error', errMsg: '没有可用的拉流地址');
         return;
       }
-      
+
       print('[Controller] 最终选择的拉流地址: $selectedPullUrl');
-      
+
       // 检查音频播放器是否已初始化（应该在服务启动时已初始化）
       if (!audioPlayerService.isInitialized.value) {
         print('[Controller] ⚠️ 音频播放器未初始化，尝试初始化...');
         final initialized = await audioPlayerService.initialize();
-        
+
         if (!initialized) {
           print('[Controller] ❌ 音频播放器初始化失败');
           ToastUtil.error('音频播放器初始化失败');
           webSocketService.sendTalkStatus('error', errMsg: '音频播放器初始化失败');
           return;
         }
-        
+
         print('[Controller] ✅ 音频播放器初始化成功');
       } else {
         print('[Controller] 播放器已初始化，跳过初始化步骤');
       }
-      
+
       // 开始播放音频流（接收调度中心的音频）
       print('[Controller] 开始播放音频流...');
-      
+
       final success = await audioPlayerService.startPlaying(selectedPullUrl);
-      
+
       if (success) {
         isTalking.value = true;
         talkStatus.value = '对讲中';
-        
+
         // 播放成功后设置音量
         await audioPlayerService.setVolume(1.0);
         print('[Controller] 音量已设置为最大');
-        
+
         print('[Controller] ✅ 对讲已启动');
         print('[Controller] 发送对讲开始状态到服务器...');
         webSocketService.sendTalkStatus('started');
-        
+
         ToastUtil.success('对讲已开始');
       } else {
         print('[Controller] ❌ 对讲启动失败: ${audioPlayerService.lastError.value}');
         ToastUtil.error('对讲启动失败');
-        webSocketService.sendTalkStatus('error', errMsg: audioPlayerService.lastError.value);
+        webSocketService.sendTalkStatus(
+          'error',
+          errMsg: audioPlayerService.lastError.value,
+        );
       }
     } catch (e, stackTrace) {
       print('[Controller] ❌ 对讲过程异常: $e');
@@ -908,30 +933,30 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
       print('[Controller] 正在处理停止对讲，忽略重复调用');
       return;
     }
-    
+
     // 如果已经不在对讲状态，也忽略
     if (!isTalking.value) {
       print('[Controller] 已不在对讲状态，忽略停止对讲指令');
       return;
     }
-    
+
     _isHandlingStopTalk = true;
-    
+
     try {
       print('[Controller] ========== 收到停止对讲指令 ==========');
-      
+
       // 停止音频播放
       if (audioPlayerService.isPlaying.value) {
         print('[Controller] 停止音频播放...');
         await audioPlayerService.stopPlaying();
       }
-      
+
       isTalking.value = false;
       talkStatus.value = '';
-      
+
       // 发送对讲停止状态
       webSocketService.sendTalkStatus('stopped');
-      
+
       // 使用 ToastUtil 而不是直接使用 Get.snackbar
       ToastUtil.info('对讲已结束');
     } finally {
@@ -958,15 +983,15 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   Future<void> toggleCamera() async {
     try {
       print('[Controller] ========== 切换摄像头 ==========');
-      
+
       // 切换相机方向
       cameraPosition.value = cameraPosition.value == CameraLensDirection.back
           ? CameraLensDirection.front
           : CameraLensDirection.back;
-      
+
       // 使用RTMP服务切换摄像头
       await rtmpStreamingService.switchCamera();
-      
+
       print('[Controller] ✅ 摄像头切换完成');
       ToastUtil.success('已切换摄像头');
     } catch (e) {
@@ -979,13 +1004,13 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   Future<void> takePhoto() async {
     try {
       print('[Controller] ========== 开始拍照 ==========');
-      
+
       if (cameraController == null) {
         print('[Controller] ❌ 相机控制器为空');
         Get.snackbar('提示', '相机未初始化');
         return;
       }
-      
+
       if (!isCameraInitialized.value) {
         print('[Controller] ❌ 相机未初始化');
         Get.snackbar('提示', '相机未初始化');
@@ -997,35 +1022,35 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         Get.snackbar('提示', '相机未就绪');
         return;
       }
-      
+
       print('[Controller] 相机状态检查通过，开始拍照...');
-      
+
       // 生成文件路径
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final fileName = 'photo_$timestamp.jpg';
       final tempPath = await fileStorageService.getTempFilePath(fileName);
-      
+
       // 使用rtmp_streaming的拍照功能
       final savedPath = await rtmpStreamingService.takeSnapshot(tempPath);
-      
+
       if (savedPath == null) {
         print('[Controller] ❌ 拍照失败');
         Get.snackbar('错误', '拍照失败');
         return;
       }
-      
+
       print('[Controller] 拍照完成，图片路径: $savedPath');
-      
+
       // 保存文件
       final finalPath = await fileStorageService.saveFile(
         savedPath,
         fileName,
         FileType.photo,
       );
-      
+
       // 获取文件大小
       final fileSize = await fileStorageService.getFileSize(finalPath);
-      
+
       // 创建文件记录
       final file = EnforcementFile(
         id: 'photo_$timestamp',
@@ -1038,19 +1063,17 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
         deviceId: deviceId.value,
         uploaded: false,
       );
-      
+
       // 保存记录
       await fileStorageService.saveEnforcementFile(file);
-      
+
       // 添加到会话
       sessionService.addFileToSession(file);
-      
+
       print('[Controller] ✅ 拍照成功: $fileName');
-      
+
       // 语音播报
       voiceService.announce(Announcements.photoTaken);
-      
-      ToastUtil.success('照片已保存');
     } catch (e, stackTrace) {
       print('[Controller] ❌ 拍照失败: $e');
       print('[Controller] 堆栈: $stackTrace');
@@ -1062,13 +1085,13 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   Future<void> toggleVideoRecording() async {
     try {
       print('[Controller] ========== 录像操作 ==========');
-      
+
       if (cameraController == null) {
         print('[Controller] ❌ 相机控制器为空');
         Get.snackbar('提示', '相机未初始化');
         return;
       }
-      
+
       if (!isCameraInitialized.value) {
         print('[Controller] ❌ 相机未初始化');
         Get.snackbar('提示', '相机未初始化');
@@ -1083,44 +1106,88 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
 
       if (isRecordingVideo.value) {
         print('[Controller] ========== 停止录像 ==========');
-        
+
         // 停止计时器
         _videoRecordTimer?.cancel();
         _videoRecordTimer = null;
+        final recordedDuration = videoRecordDuration.value;
         videoRecordDuration.value = 0;
-        
+
         await cameraController!.stopVideoRecording();
         isRecordingVideo.value = false;
-        
+
         print('[Controller] ✅ 录像已停止');
-        
+
+        // 保存视频文件到执法记录目录
+        if (_currentVideoPath != null) {
+          try {
+            final timestamp = DateTime.now().millisecondsSinceEpoch;
+            final fileName = 'video_$timestamp.mp4';
+
+            // 保存文件
+            final savedPath = await fileStorageService.saveFile(
+              _currentVideoPath!,
+              fileName,
+              FileType.video,
+            );
+
+            // 获取文件大小
+            final fileSize = await fileStorageService.getFileSize(savedPath);
+
+            // 创建文件记录
+            final file = EnforcementFile(
+              id: 'video_$timestamp',
+              type: FileType.video,
+              filePath: savedPath,
+              fileName: fileName,
+              fileSize: fileSize,
+              duration: recordedDuration,
+              createTime: DateTime.now(),
+              location: locationService.currentLocation.value,
+              deviceId: deviceId.value,
+              uploaded: false,
+            );
+
+            // 保存记录
+            await fileStorageService.saveEnforcementFile(file);
+
+            // 添加到会话
+            sessionService.addFileToSession(file);
+
+            print('[Controller] ✅ 视频文件已保存到执法记录');
+          } catch (e) {
+            print('[Controller] ❌ 保存视频文件失败: $e');
+            ToastUtil.error('保存视频失败: $e');
+            return;
+          } finally {
+            _currentVideoPath = null;
+          }
+        }
+
         // 语音播报
         voiceService.announce(Announcements.videoStop);
-        
-        ToastUtil.success('视频已保存');
       } else {
         print('[Controller] ========== 开始录像 ==========');
-        
+
         // 生成文件路径
         final timestamp = DateTime.now().millisecondsSinceEpoch;
         final fileName = 'video_$timestamp.mp4';
         final videoPath = await fileStorageService.getTempFilePath(fileName);
-        
+        _currentVideoPath = videoPath;
+
         await cameraController!.startVideoRecording(videoPath);
         isRecordingVideo.value = true;
-        
+
         // 启动计时器
         videoRecordDuration.value = 0;
         _videoRecordTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
           videoRecordDuration.value++;
         });
-        
+
         print('[Controller] ✅ 录像已开始');
-        
+
         // 语音播报
         voiceService.announce(Announcements.videoStart);
-        
-        ToastUtil.info('开始录像');
       }
     } catch (e, stackTrace) {
       print('[Controller] ❌ 录像操作失败: $e');
@@ -1135,26 +1202,26 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
     try {
       if (isRecordingAudio.value) {
         print('[Controller] ========== 停止录音 ==========');
-        
+
         // 停止录音
         final audioPath = await audioRecorderService.stopRecording();
         isRecordingAudio.value = false;
-        
+
         if (audioPath != null) {
           // 生成文件名
           final timestamp = DateTime.now().millisecondsSinceEpoch;
           final fileName = 'audio_$timestamp.m4a';
-          
+
           // 保存文件
           final savedPath = await fileStorageService.saveFile(
             audioPath,
             fileName,
             FileType.audio,
           );
-          
+
           // 获取文件大小
           final fileSize = await fileStorageService.getFileSize(savedPath);
-          
+
           // 创建文件记录
           final file = EnforcementFile(
             id: 'audio_$timestamp',
@@ -1168,31 +1235,27 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
             deviceId: deviceId.value,
             uploaded: false,
           );
-          
+
           // 保存记录
           await fileStorageService.saveEnforcementFile(file);
-          
+
           // 添加到会话
           sessionService.addFileToSession(file);
-          
+
           print('[Controller] ✅ 录音成功');
-          
+
           // 语音播报
           voiceService.announce(Announcements.audioStop);
-          
-          ToastUtil.success('录音已保存');
         }
       } else {
         print('[Controller] ========== 开始录音 ==========');
-        
+
         // 开始录音
         await audioRecorderService.startRecording();
         isRecordingAudio.value = true;
-        
+
         // 语音播报
         voiceService.announce(Announcements.audioStart);
-        
-        ToastUtil.info('开始录音');
       }
     } catch (e) {
       print('[Controller] ❌ 录音操作失败: $e');
@@ -1205,13 +1268,13 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   Future<void> uploadAllFiles() async {
     try {
       ToastUtil.info('开始上传文件...');
-      
+
       final files = fileStorageService.getAllFiles();
       final result = await uploadService.batchUploadFiles(files);
-      
+
       final success = result['success'] as int;
       final failed = result['failed'] as int;
-      
+
       if (failed == 0) {
         ToastUtil.success('文件上传成功');
       } else {
@@ -1242,58 +1305,58 @@ class RealtimeEnforcementController extends GetxController with WidgetsBindingOb
   /// 清理资源
   void _cleanup() {
     print('[Controller] ========== 清理资源 ==========');
-    
+
     // 取消防抖定时器
     _cancelResumeDebounce();
-    
+
     // 恢复竖屏模式
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-    
+
     // 停止推流状态监控
     _stopPushStatusMonitor();
-    
+
     // 停止RTMP推流
     if (isPushing.value && rtmpStreamingService.isPushing.value) {
       rtmpStreamingService.stopStreaming();
     }
-    
+
     // 释放RTMP资源
     rtmpStreamingService.dispose();
-    
+
     // 停止对讲
     if (isTalking.value && audioPlayerService.isPlaying.value) {
       audioPlayerService.stopPlaying();
     }
-    
+
     // 释放音频播放器资源
     audioPlayerService.dispose();
-    
+
     // 停止录音
     if (isRecordingAudio.value) {
       audioRecorderService.stopRecording();
     }
-    
+
     // 停止录像
     if (isRecordingVideo.value) {
       cameraController?.stopVideoRecording();
     }
-    
+
     // 取消录像计时器
     _videoRecordTimer?.cancel();
-    
+
     // 释放相机
     cameraController?.dispose();
-    
+
     // 停止GPS
     locationService.stopWatch();
     _gpsTimer?.cancel();
-    
+
     // 断开WebSocket
     webSocketService.disconnect();
-    
+
     print('[Controller] ✅ 资源清理完成');
   }
 }

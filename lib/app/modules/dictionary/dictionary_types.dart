@@ -1,5 +1,5 @@
 /// 字典类型常量
-/// 
+///
 /// 定义系统中使用的所有字典类型代码，方便统一管理和引用
 class DictionaryTypes {
   DictionaryTypes._();
@@ -31,6 +31,27 @@ class DictionaryTypes {
   /// 验收结果
   static const String acceptResult = 'ACCEPT_RESULT';
 
+  /// 登记状态
+  static const String registerStatus = 'REGISTER_STATUS';
+
+  /// 生产企业主体类型
+  static const String productionSubjectType = 'PRODUCTION_SUBJECT_TYPE';
+
+  /// 流通单位主体类型
+  static const String circulationEntityType = 'CIRCULATION_ENTITY_TYPE';
+
+  /// 餐饮服务主体类型
+  static const String cateringEntityType = 'CATERING_ENTITY_TYPE';
+
+  /// 风险等级
+  static const String riskLevel = 'RISK_LEVEL';
+
+  /// 流通单位经营项目
+  static const String circulationBusinessItems = 'CIRCULATION_BUSINESS_ITEMS';
+
+  /// 餐饮服务主体业态
+  static const String cateringBusinessFormat = 'CATERING_BUSINESS_FORMAT';
+
   /// 所有字典类型列表（用于预加载）
   static const List<String> all = [
     foodCategory,
@@ -42,6 +63,13 @@ class DictionaryTypes {
     ocrType,
     voucherType,
     acceptResult,
+    registerStatus,
+    productionSubjectType,
+    circulationEntityType,
+    cateringEntityType,
+    riskLevel,
+    circulationBusinessItems,
+    cateringBusinessFormat,
   ];
 
   /// 常用字典类型列表（用于应用启动时预加载）

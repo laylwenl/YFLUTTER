@@ -26,25 +26,30 @@ class SupplierAddView extends GetView<SupplierAddController> {
           ),
         ],
       ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.only(
-              left: AppConstants.spacingMedium,
-              right: AppConstants.spacingMedium,
-              top: AppConstants.spacingMedium,
-              bottom: 62,
+      body: GestureDetector(
+        onTap: () {
+          // 点击空白处收起键盘
+          FocusScope.of(context).unfocus();
+        },
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: const EdgeInsets.only(
+                left: AppConstants.spacingMedium,
+                right: AppConstants.spacingMedium,
+                top: AppConstants.spacingMedium,
+                bottom: 62,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildFormSection(context),
+                  const SizedBox(height: AppConstants.spacingMedium),
+                  _buildCertificateUpload(),
+                  const SizedBox(height: AppConstants.spacingXLarge),
+                ],
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildFormSection(context),
-                const SizedBox(height: AppConstants.spacingMedium),
-                _buildCertificateUpload(),
-                const SizedBox(height: AppConstants.spacingXLarge),
-              ],
-            ),
-          ),
           Positioned(
             left: 0,
             right: 0,
@@ -63,6 +68,7 @@ class SupplierAddView extends GetView<SupplierAddController> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -87,73 +93,32 @@ class SupplierAddView extends GetView<SupplierAddController> {
               // 供应商名称
               Obx(
                 () => CommonFormItem(
-                  key: ValueKey('name_${controller.form['name']}'),
                   type: CommonFormItemType.text,
                   title: '供应商名称',
                   hint: '请输入供应商名称',
                   isRequire: true,
                   error: controller.formErrors['name'] ?? '',
-                  controller:
-                      TextEditingController(text: controller.form['name'] ?? '')
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset: (controller.form['name'] ?? '').length,
-                          ),
-                        ),
-                  onChanged: (v) {
-                    controller.form['name'] = v;
-                    controller.formErrors.remove('name');
-                  },
+                  controller: controller.nameController,
                 ),
               ),
               Obx(
                 () => CommonFormItem(
-                  key: ValueKey('creditCode_${controller.form['creditCode']}'),
                   type: CommonFormItemType.text,
                   title: '统一社会信用代码',
                   hint: '请输入统一社会信用代码',
                   isRequire: true,
                   error: controller.formErrors['creditCode'] ?? '',
-                  controller:
-                      TextEditingController(
-                          text: controller.form['creditCode'] ?? '',
-                        )
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset:
-                                (controller.form['creditCode'] ?? '').length,
-                          ),
-                        ),
-                  onChanged: (v) {
-                    controller.form['creditCode'] = v;
-                    controller.formErrors.remove('creditCode');
-                  },
+                  controller: controller.creditCodeController,
                 ),
               ),
               Obx(
                 () => CommonFormItem(
-                  key: ValueKey(
-                    'legalPersonName_${controller.form['legalPersonName']}',
-                  ),
                   type: CommonFormItemType.text,
                   title: '联系人',
                   hint: '请输入联系人',
                   isRequire: true,
                   error: controller.formErrors['legalPersonName'] ?? '',
-                  controller:
-                      TextEditingController(
-                          text: controller.form['legalPersonName'] ?? '',
-                        )
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset: (controller.form['legalPersonName'] ?? '')
-                                .length,
-                          ),
-                        ),
-                  onChanged: (v) {
-                    controller.form['legalPersonName'] = v;
-                    controller.formErrors.remove('legalPersonName');
-                  },
+                  controller: controller.legalPersonNameController,
                 ),
               ),
               Obx(
@@ -163,20 +128,7 @@ class SupplierAddView extends GetView<SupplierAddController> {
                   hint: '请输入联系电话',
                   isRequire: true,
                   error: controller.formErrors['contactNumber'] ?? '',
-                  controller:
-                      TextEditingController(
-                          text: controller.form['contactNumber'] ?? '',
-                        )
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset:
-                                (controller.form['contactNumber'] ?? '').length,
-                          ),
-                        ),
-                  onChanged: (v) {
-                    controller.form['contactNumber'] = v;
-                    controller.formErrors.remove('contactNumber');
-                  },
+                  controller: controller.contactNumberController,
                 ),
               ),
               Obx(
@@ -196,29 +148,13 @@ class SupplierAddView extends GetView<SupplierAddController> {
               ),
               Obx(
                 () => CommonFormItem(
-                  key: ValueKey(
-                    'businessAddress_${controller.form['businessAddress']}',
-                  ),
                   type: CommonFormItemType.textBlock,
                   title: '地址',
                   hint: '请输入地址',
                   isRequire: true,
                   maxCharCount: 500,
                   error: controller.formErrors['businessAddress'] ?? '',
-                  controller:
-                      TextEditingController(
-                          text: controller.form['businessAddress'] ?? '',
-                        )
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset: (controller.form['businessAddress'] ?? '')
-                                .length,
-                          ),
-                        ),
-                  onChanged: (v) {
-                    controller.form['businessAddress'] = v;
-                    controller.formErrors.remove('businessAddress');
-                  },
+                  controller: controller.businessAddressController,
                 ),
               ),
             ],

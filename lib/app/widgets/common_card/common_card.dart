@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_constants.dart';
+
 /// 通用卡片组件
 /// 结构：
 /// - Title 部分：渐变背景，图标 + 标题 + 右侧插槽
@@ -51,10 +53,10 @@ class CommonCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppConstants.spacingMedium),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.1),
@@ -64,21 +66,21 @@ class CommonCard extends StatelessWidget {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppConstants.spacingMedium),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Title 部分：渐变背景
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppConstants.spacingMedium,
+                  vertical: AppConstants.spacingXSmall,
+                ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      const Color(0xFFE1EEFF),
-                      Colors.white,
-                    ],
+                    colors: [const Color(0xFFE1EEFF), Colors.white],
                   ),
                 ),
                 child: Row(
@@ -87,7 +89,9 @@ class CommonCard extends StatelessWidget {
                     Container(
                       width: 28,
                       height: 28,
-                      margin: const EdgeInsets.only(right: 12),
+                      margin: const EdgeInsets.only(
+                        right: AppConstants.spacingMedium,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFE1EEFF),
                         borderRadius: BorderRadius.circular(4),
@@ -130,15 +134,15 @@ class CommonCard extends StatelessWidget {
               // 中间部分：白色背景 + padding，内部是浅蓝色背景 + 圆角的内容区域
               if (content != null)
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
                   color: Colors.white,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.spacingMedium,
+                    ),
                     child: Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF1F6FF),
-                      ),
-                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(color: Color(0xFFF1F6FF)),
+                      padding: const EdgeInsets.all(AppConstants.spacingXSmall),
                       child: content!,
                     ),
                   ),
@@ -150,8 +154,8 @@ class CommonCard extends StatelessWidget {
                   decoration: const BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(8),
-                      bottomRight: Radius.circular(8),
+                      bottomLeft: Radius.circular(AppConstants.spacingMedium),
+                      bottomRight: Radius.circular(AppConstants.spacingMedium),
                     ),
                   ),
                   child: footer!,

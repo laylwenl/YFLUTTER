@@ -13,39 +13,64 @@ class SupplierDetailView extends GetView<SupplierDetailController> {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: CommonAppBar(
-          title: '供应商详情',
-          actions: controller.readOnly
-              ? null
-              : [
-                  IconButton(
-                    key: _actionKey,
-                    icon: const Icon(Icons.more_vert),
-                    onPressed: () {
-                      CommonPopupMenu.show(
-                        context: context,
-                        anchorKey: _actionKey,
-                        items: ['修改', '删除'],
-                        onItemTap: (index, item) {
-                          if (index == 0) {
-                            // 修改
-                            Get.toNamed(
-                              '/shared/supplier-add',
-                              arguments: controller.supplierId,
-                            );
-                          } else if (index == 1) {
-                            // 删除
-                            _showDeleteDialog(context);
-                          }
-                        },
-                        offsetY: -40,
-                      );
-                    },
-                  ),
-                ],
+    return PopScope(
+      canPop: false, // 禁止直接返回
+      onPopInvokedWithResult: (didPop, result) async {
+        if (!didPop) {
+          // 用户尝试返回，手动处理
+          print('供应商详情页: 用户尝试返回 (系统返回), needRefreshList=${controller.needRefreshList}');
+          Get.back(result: controller.needRefreshList);
+        }
+      },
+      child: DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: CommonAppBar(
+            title: '供应商详情',
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () {
+                // 返回时传递刷新标志
+                print('供应商详情页: 返回列表页, needRefreshList=${controller.needRefreshList}');
+                Get.back(result: controller.needRefreshList);
+              },
+            ),
+            actions: controller.readOnly
+                ? null
+                : [
+                    IconButton(
+                      key: _actionKey,
+                      icon: const Icon(Icons.more_vert),
+                      onPressed: () {
+                        CommonPopupMenu.show(
+                          context: context,
+                          anchorKey: _actionKey,
+                          items: ['修改', '删除'],
+                          onItemTap: (index, item) async {
+                            if (index == 0) {
+                              // 修改
+                              print('供应商详情页: 跳转到编辑页');
+                              final result = await Get.toNamed(
+                                '/shared/supplier-add',
+                                arguments: controller.supplierId,
+                              );
+                              print('供应商详情页: 从编辑页返回, result=$result');
+                              // 如果从编辑页返回，刷新数据并标记需要刷新列表
+                              if (result == true) {
+                                await controller.fetchSupplierDetail();
+                                controller.needRefreshList = true;
+                                print('供应商详情页: 已刷新详情数据, needRefreshList=${controller.needRefreshList}');
+                              }
+                            } else if (index == 1) {
+                              // 删除
+                              _showDeleteDialog(context);
+                            }
+                          },
+                          offsetY: -40,
+                        );
+                      },
+                    ),
+                  ],
           bottom: const TabBar(
             labelColor: Color(0xFF3C6FD1),
             unselectedLabelColor: Color(0xFF666666),
@@ -74,6 +99,7 @@ class SupplierDetailView extends GetView<SupplierDetailController> {
           );
         }),
       ),
+    ),
     );
   }
 

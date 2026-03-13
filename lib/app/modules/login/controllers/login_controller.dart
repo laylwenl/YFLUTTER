@@ -35,8 +35,14 @@ class LoginController extends GetxController {
     // 设置默认账号密码
     usernameController.text = 'admin';
     passwordController.text = 'admin123';
-    // usernameController.text = 'SC20260302001';
-    // passwordController.text = '13125262423';
+    // usernameController.text = 'ltAdmin';
+    // passwordController.text = 'bHH08k8l-EZ8';
+    // usernameController.text = 'scAdmin';
+    // passwordController.text = '5*056Wu]AMGk';
+    // usernameController.text = 'cyadmin';
+    // passwordController.text = '^kmPPtE#v)0k';
+    // usernameController.text = 'SC20260312015';
+    // passwordController.text = '18310994946';
   }
 
   /// 切换密码可见性

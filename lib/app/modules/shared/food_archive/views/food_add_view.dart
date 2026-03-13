@@ -15,27 +15,32 @@ class FoodAddView extends GetView<FoodAddController> {
         titleWidget: Obx(() => Text(controller.isEdit.value ? '修改食品' : '新增食品')),
         title: '',
       ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.only(
-              left: AppConstants.spacingMedium,
-              right: AppConstants.spacingMedium,
-              top: AppConstants.spacingMedium,
-              bottom: 62,
+      body: GestureDetector(
+        onTap: () {
+          // 点击空白处收起键盘
+          FocusScope.of(context).unfocus();
+        },
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: const EdgeInsets.only(
+                left: AppConstants.spacingMedium,
+                right: AppConstants.spacingMedium,
+                top: AppConstants.spacingMedium,
+                bottom: 62,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildFormSection(context),
+                  const SizedBox(height: AppConstants.spacingMedium),
+                  _buildCooperativeEnterprises(context),
+                  const SizedBox(height: AppConstants.spacingMedium),
+                  _buildFileUpload(),
+                  const SizedBox(height: AppConstants.spacingXLarge),
+                ],
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildFormSection(context),
-                const SizedBox(height: AppConstants.spacingMedium),
-                _buildCooperativeEnterprises(context),
-                const SizedBox(height: AppConstants.spacingMedium),
-                _buildFileUpload(),
-                const SizedBox(height: AppConstants.spacingXLarge),
-              ],
-            ),
-          ),
           Positioned(
             left: 0,
             right: 0,
@@ -54,6 +59,7 @@ class FoodAddView extends GetView<FoodAddController> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

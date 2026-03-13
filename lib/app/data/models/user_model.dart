@@ -127,7 +127,7 @@ class EnterpriseModel {
       address: json['address'] as String? ?? json['businessAddress'] as String?,
       contactPhone:
           json['contactPhone'] as String? ?? json['contactNumber'] as String?,
-      enterpriseType: json['enterpriseType'] as String?,
+      enterpriseType: json['enterpriseType']?.toString(),
     );
   }
 

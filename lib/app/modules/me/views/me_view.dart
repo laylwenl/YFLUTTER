@@ -148,7 +148,6 @@ class MeView extends GetView<MeController> {
                     ),
                   );
                 }),
-                SizedBox(height: 16.h),
               ],
             ),
           ),

@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:bruno/bruno.dart';
 import '../../../../data/models/enforcement_file.dart';
 import '../../../../services/file_storage_service.dart';
+import '../../../../services/file_upload_service.dart';
+import '../../../../core/utils/toast_util.dart';
 
 /// 执法文件（用于显示）
 class EnforcementFileDisplay {
@@ -40,6 +42,7 @@ class EnforcementFileDisplay {
 
 class SupervisionEnforcementRecordsController extends GetxController {
   late FileStorageService fileStorageService;
+  late FileUploadService fileUploadService;
 
   // 统计信息
   final totalCount = 0.obs;
@@ -57,6 +60,9 @@ class SupervisionEnforcementRecordsController extends GetxController {
   // 批量管理模式
   final isBatchMode = false.obs;
   final selectedFiles = <String>{}.obs;
+
+  // 上传状态标志
+  bool _isUploading = false;
 
   // 是否全选
   bool get isAllSelected =>
@@ -86,7 +92,14 @@ class SupervisionEnforcementRecordsController extends GetxController {
       fileStorageService = FileStorageService();
       await fileStorageService.onInit();
     }
-    
+
+    try {
+      fileUploadService = Get.find<FileUploadService>();
+    } catch (e) {
+      // 如果服务不存在，创建一个新的
+      fileUploadService = FileUploadService();
+    }
+
     // 服务已完全初始化，加载文件
     loadFiles();
   }
@@ -95,15 +108,15 @@ class SupervisionEnforcementRecordsController extends GetxController {
   void loadFiles() {
     try {
       loading.value = true;
-      
+
       // 从文件存储服务获取所有文件
       final allFiles = fileStorageService.getAllFiles();
-      
+
       // 转换为显示用的格式
       files.value = allFiles
           .map((f) => EnforcementFileDisplay.fromEnforcementFile(f))
           .toList();
-      
+
       updateStatistics();
     } catch (e) {
       Get.snackbar('错误', '加载文件列表失败: $e');
@@ -115,12 +128,9 @@ class SupervisionEnforcementRecordsController extends GetxController {
   /// 更新统计信息
   void updateStatistics() {
     totalCount.value = files.length;
-    photoCount.value =
-        files.where((f) => f.type == FileType.photo).length;
-    videoCount.value =
-        files.where((f) => f.type == FileType.video).length;
-    audioCount.value =
-        files.where((f) => f.type == FileType.audio).length;
+    photoCount.value = files.where((f) => f.type == FileType.photo).length;
+    videoCount.value = files.where((f) => f.type == FileType.video).length;
+    audioCount.value = files.where((f) => f.type == FileType.audio).length;
   }
 
   /// 切换筛选
@@ -160,130 +170,217 @@ class SupervisionEnforcementRecordsController extends GetxController {
 
   /// 上传文件
   Future<void> uploadFile(EnforcementFileDisplay file) async {
-    Get.dialog(
-      Material(
-        color: Colors.transparent,
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 20),
-                Text(
-                  '上传中...',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Color(0xFF333333),
+    // 防止重复上传
+    if (_isUploading) {
+      ToastUtil.warning('请等待当前上传完成');
+      return;
+    }
+
+    _isUploading = true;
+    bool dialogOpened = false;
+
+    try {
+      // 显示加载对话框 - 使用 showDialog 而不是 Get.dialog
+      showDialog(
+        context: Get.context!,
+        barrierDismissible: false,
+        builder: (context) => Material(
+          color: Colors.transparent,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text(
+                    '上传中...',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF333333),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
-      barrierDismissible: false,
-    );
+      );
+      dialogOpened = true;
 
-    try {
       // 从存储中获取原始文件记录
       final allFiles = fileStorageService.getAllFiles();
       final originalFile = allFiles.firstWhere((f) => f.id == file.id);
-      
-      // 调用上传服务（这里需要实现真实的上传逻辑）
-      // 暂时模拟上传
-      await Future.delayed(const Duration(seconds: 2));
-      
-      // 标记为已上传
-      originalFile.uploaded = true;
-      await fileStorageService.saveEnforcementFile(originalFile);
-      
-      // 刷新列表
-      loadFiles();
-      
-      Get.back(); // 关闭加载对话框
-      Get.snackbar('成功', '上传成功');
+
+      // 调用真实的上传服务
+      final result = await fileUploadService.uploadFile(originalFile);
+
+      // 关闭对话框
+      if (dialogOpened) {
+        Navigator.of(Get.context!).pop();
+        dialogOpened = false;
+      }
+
+      // 等待对话框完全关闭
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      if (result['success'] == true) {
+        // 标记为已上传
+        originalFile.uploaded = true;
+        await fileStorageService.saveEnforcementFile(originalFile);
+
+        // 刷新列表
+        loadFiles();
+
+        ToastUtil.success('上传成功');
+      } else {
+        ToastUtil.error('上传失败: ${result['error']}');
+      }
     } catch (e) {
-      Get.back(); // 关闭加载对话框
-      Get.snackbar('错误', '上传失败: $e');
+      // 关闭对话框
+      if (dialogOpened) {
+        try {
+          Navigator.of(Get.context!).pop();
+        } catch (e) {
+          // 忽略
+        }
+      }
+
+      // 等待对话框完全关闭
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      ToastUtil.error('上传失败: $e');
+    } finally {
+      _isUploading = false;
     }
   }
 
   /// 批量上传
   Future<void> batchUploadSelected() async {
     if (selectedFiles.isEmpty) {
-      Get.snackbar('提示', '请选择要上传的文件');
+      ToastUtil.warning('请选择要上传的文件');
       return;
     }
-    
-    final filesToUpload = filteredFiles.where((f) => 
-      selectedFiles.contains(f.id) && !f.uploaded
-    ).toList();
-    
+
+    final filesToUpload = filteredFiles
+        .where((f) => selectedFiles.contains(f.id) && !f.uploaded)
+        .toList();
+
     if (filesToUpload.isEmpty) {
-      Get.snackbar('提示', '选中的文件都已上传');
+      ToastUtil.warning('选中的文件都已上传');
       return;
     }
-    
-    Get.dialog(
-      Material(
-        color: Colors.transparent,
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 20),
-                Text(
-                  '批量上传中...',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Color(0xFF333333),
+
+    // 防止重复上传
+    if (_isUploading) {
+      ToastUtil.warning('请等待当前上传完成');
+      return;
+    }
+
+    _isUploading = true;
+    bool dialogOpened = false;
+
+    try {
+      // 显示加载对话框 - 使用 showDialog 而不是 Get.dialog
+      showDialog(
+        context: Get.context!,
+        barrierDismissible: false,
+        builder: (context) => Material(
+          color: Colors.transparent,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text(
+                    '批量上传中...',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF333333),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
-      barrierDismissible: false,
-    );
+      );
+      dialogOpened = true;
 
-    try {
-      int successCount = 0;
-      
+      // 获取原始文件对象列表
+      final allFiles = fileStorageService.getAllFiles();
+      final originalFilesToUpload = <EnforcementFile>[];
+
       for (var file in filesToUpload) {
-        // 模拟上传
-        await Future.delayed(const Duration(milliseconds: 500));
-        
-        // 从存储中获取原始文件记录并更新
-        final allFiles = fileStorageService.getAllFiles();
         final originalFile = allFiles.firstWhere((f) => f.id == file.id);
-        originalFile.uploaded = true;
-        await fileStorageService.saveEnforcementFile(originalFile);
-        successCount++;
+        originalFilesToUpload.add(originalFile);
       }
-      
+
+      // 调用批量上传服务
+      final result = await fileUploadService.batchUploadFiles(
+        originalFilesToUpload,
+      );
+
+      // 更新上传状态 - 只标记成功上传的文件
+      int successCount = result['success'] ?? 0;
+      final failedFiles = result['failedFiles'] as List<String>? ?? [];
+
+      for (var file in originalFilesToUpload) {
+        // 只有不在失败列表中的文件才标记为已上传
+        if (!failedFiles.contains(file.fileName)) {
+          file.uploaded = true;
+          await fileStorageService.saveEnforcementFile(file);
+        }
+      }
+
       // 刷新列表
       loadFiles();
       exitBatchMode();
-      
-      Get.back(); // 关闭加载对话框
-      Get.snackbar('成功', '成功上传 $successCount 个文件');
+
+      // 关闭对话框
+      if (dialogOpened) {
+        Navigator.of(Get.context!).pop();
+        dialogOpened = false;
+      }
+
+      // 等待对话框完全关闭
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      if (failedFiles.isEmpty) {
+        ToastUtil.success('成功上传 $successCount 个文件');
+      } else {
+        ToastUtil.warning('成功: $successCount 个，失败: ${failedFiles.length} 个');
+      }
     } catch (e) {
-      Get.back(); // 关闭加载对话框
-      Get.snackbar('错误', '批量上传失败: $e');
+      // 关闭对话框
+      if (dialogOpened) {
+        try {
+          Navigator.of(Get.context!).pop();
+        } catch (e) {
+          // 忽略
+        }
+      }
+
+      // 等待对话框完全关闭
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      ToastUtil.error('批量上传失败: $e');
+    } finally {
+      _isUploading = false;
     }
   }
 
@@ -300,10 +397,10 @@ class SupervisionEnforcementRecordsController extends GetxController {
         try {
           // 从存储中删除
           await fileStorageService.deleteEnforcementFile(file.id);
-          
+
           // 刷新列表
           loadFiles();
-          
+
           Get.snackbar('成功', '删除成功');
         } catch (e) {
           Get.snackbar('错误', '删除失败: $e');
@@ -333,7 +430,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
         try {
           // 收集要删除的文件ID（转换为列表，避免在迭代时修改集合）
           final fileIdsToDelete = selectedFiles.toList();
-          
+
           // 逐个删除文件
           for (final fileId in fileIdsToDelete) {
             try {
@@ -343,11 +440,11 @@ class SupervisionEnforcementRecordsController extends GetxController {
               // 继续删除其他文件
             }
           }
-          
+
           // 刷新列表
           loadFiles();
           exitBatchMode();
-          
+
           Get.snackbar('成功', '批量删除成功');
         } catch (e) {
           print('[EnforcementRecords] 批量删除失败: $e');
@@ -380,27 +477,32 @@ class SupervisionEnforcementRecordsController extends GetxController {
 
   /// 执行清空操作
   Future<void> _performClearAll() async {
+    bool dialogOpened = false;
+
     try {
-      // 显示加载对话框
-      Get.dialog(
-        Material(
+      // 显示加载对话框 - 使用 showDialog 而不是 Get.dialog
+      showDialog(
+        context: Get.context!,
+        barrierDismissible: false,
+        builder: (context) => Material(
           color: Colors.transparent,
           child: Center(
             child: Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: const Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   CircularProgressIndicator(),
-                  SizedBox(height: 20),
+                  SizedBox(height: 16),
                   Text(
                     '清空中...',
                     style: TextStyle(
                       fontSize: 16,
+                      fontWeight: FontWeight.w500,
                       color: Color(0xFF333333),
                     ),
                   ),
@@ -409,13 +511,13 @@ class SupervisionEnforcementRecordsController extends GetxController {
             ),
           ),
         ),
-        barrierDismissible: false,
       );
+      dialogOpened = true;
 
       // 获取所有文件ID（先收集，再删除，避免迭代时修改列表）
       final allFiles = fileStorageService.getAllFiles();
       final fileIds = allFiles.map((f) => f.id).toList();
-      
+
       // 逐个删除文件
       for (final fileId in fileIds) {
         try {
@@ -425,22 +527,37 @@ class SupervisionEnforcementRecordsController extends GetxController {
           // 继续删除其他文件
         }
       }
-      
-      // 关闭加载对话框
-      Get.back();
-      
-      // 刷新列表（这会设置 loading = true，然后重置为 false）
+
+      // 刷新列表
       loadFiles();
-      
-      Get.snackbar('成功', '已清空');
+
+      // 关闭对话框
+      if (dialogOpened) {
+        Navigator.of(Get.context!).pop();
+        dialogOpened = false;
+      }
+
+      // 等待对话框完全关闭
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      ToastUtil.success('已清空');
     } catch (e) {
       print('[EnforcementRecords] 清空失败: $e');
-      // 关闭加载对话框（如果还开着的话）
-      if (Get.isDialogOpen ?? false) {
-        Get.back();
+
+      // 关闭对话框
+      if (dialogOpened) {
+        try {
+          Navigator.of(Get.context!).pop();
+        } catch (e) {
+          // 忽略
+        }
       }
+
+      // 等待对话框完全关闭
+      await Future.delayed(const Duration(milliseconds: 300));
+
       loading.value = false; // 确保重置 loading 状态
-      Get.snackbar('错误', '清空失败: $e');
+      ToastUtil.error('清空失败: $e');
     }
   }
 

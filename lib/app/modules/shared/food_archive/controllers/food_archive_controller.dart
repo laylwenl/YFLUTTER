@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/food_model.dart';
 import '../../../../data/repositories/food_repository.dart';
 
@@ -89,11 +90,11 @@ class FoodArchiveController extends GetxController {
     try {
       await _repository.deleteFood(id);
       foodList.removeWhere((item) => item.id == id);
-      Get.snackbar('成功', '删除成功');
+      ToastUtil.success('删除成功');
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '删除失败，请稍后重试');
+      ToastUtil.error('删除失败，请稍后重试');
     }
   }
 

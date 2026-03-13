@@ -138,7 +138,6 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
         DictionaryTypes.ocrType,
       );
       setState(() {
-        // 定义所有6类证照类型
         const allCertTypes = [
           'business-license',
           'food-business-license',
@@ -152,7 +151,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
             .toList();
       });
     } catch (e) {
-      print('加载证件类型失败: $e');
+      debugPrint('加载证件类型失败: $e');
     }
   }
 
@@ -161,26 +160,23 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
   }
 
   void _showImageSourceDialog(String certType) {
-    List<BrnCommonActionSheetItem> actions = [];
-
-    actions.add(
+    List<BrnCommonActionSheetItem> actions = [
       BrnCommonActionSheetItem(
         '从相册选择',
         actionStyle: BrnCommonActionSheetItemStyle.normal,
       ),
-    );
-
-    actions.add(
       BrnCommonActionSheetItem(
         '拍照',
         actionStyle: BrnCommonActionSheetItemStyle.normal,
       ),
-    );
+    ];
+
+    if (!mounted || context == null) return;
 
     showModalBottomSheet(
-      context: Get.context!,
+      context: context,
       backgroundColor: Colors.transparent,
-      builder: (BuildContext context) {
+      builder: (BuildContext ctx) {
         return BrnCommonActionSheet(
           actions: actions,
           clickCallBack: (int index, BrnCommonActionSheetItem actionEle) {
@@ -216,14 +212,19 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
     uploadingCerts[certType] = true;
     _emitUpdate();
 
-    // 显示加载对话框，保存 context 以便精确关闭
     BuildContext? dialogContext;
 
+    if (!mounted || context == null) {
+      uploadingCerts[certType] = false;
+      _emitUpdate();
+      return;
+    }
+
     showDialog(
-      context: Get.context!,
+      context: context,
       barrierDismissible: false,
-      builder: (context) {
-        dialogContext = context; // 保存对话框的 context
+      builder: (ctx) {
+        dialogContext = ctx;
         return Material(
           color: Colors.transparent,
           child: Center(
@@ -251,51 +252,20 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
     );
 
     try {
-      // 调用 OCR 接口
       final result = await _supplierProvider.uploadBusinessLicenseOCR(
         filePath,
         certType,
       );
 
-      print('OCR上传结果: $result');
-
       final fileInfo = result['fileInfo'] as Map<String, dynamic>?;
       final ocrResult = result['ocrResult'] as Map<String, dynamic>?;
 
-      print('========== OCR 识别结果详情 ==========');
-      print('fileInfo: $fileInfo');
-      print('ocrResult: $ocrResult');
-
-      if (ocrResult != null) {
-        print('--- OCR 字段详情 ---');
-        print('companyName: ${ocrResult['companyName']}');
-        print('creditCode: ${ocrResult['creditCode']}');
-        print('legalPerson: ${ocrResult['legalPerson']}');
-        print('businessAddress: ${ocrResult['businessAddress']}');
-        print('officeAddress: ${ocrResult['officeAddress']}');
-        print('registrationDate: ${ocrResult['registrationDate']}');
-        print('mainBusiness: ${ocrResult['mainBusiness']}');
-        print('companyType: ${ocrResult['companyType']}');
-        print('businessScope: ${ocrResult['businessScope']}');
-        print('issueAuthority: ${ocrResult['issueAuthority']}');
-        print('validToDate: ${ocrResult['validToDate']}');
-        print(
-          'standardizedValidToDate: ${ocrResult['standardizedValidToDate']}',
-        );
-      } else {
-        print('⚠️ ocrResult 为 null，没有识别结果');
-      }
-      print('=====================================');
-
-      // 获取图片URL - 优先使用 previewUrl，其次 fileUrl
       final imageUrl = fileInfo?['previewUrl'] ?? fileInfo?['fileUrl'] ?? '';
-      print('图片URL: $imageUrl');
 
       if (imageUrl.isEmpty) {
         throw Exception('未获取到图片URL');
       }
 
-      // 即使 OCR 识别失败，也保存图片
       final certificateInfo = CertificateInfo(
         entityName: ocrResult?['companyName'] ?? '',
         registrationNo: ocrResult?['creditCode'] ?? '',
@@ -319,25 +289,19 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
       uploadedImages[certType] = imageUrl;
       certificateData[certType] = certificateInfo;
 
-      print('保存的图片URL: ${uploadedImages[certType]}');
-      print('证书数据: ${certificateData[certType]?.toJson()}');
-
       _emitUpdate();
 
-      // 使用保存的 dialogContext 关闭对话框
       if (dialogContext != null && dialogContext!.mounted) {
         Navigator.of(dialogContext!).pop();
       }
 
-      // 如果有 OCR 结果，触发回填
       if (ocrResult != null && widget.onOcrResult != null) {
         final ocrData = {
           'companyName': ocrResult['companyName'] ?? '',
           'creditCode': ocrResult['creditCode'] ?? '',
           'legalPerson': ocrResult['legalPerson'] ?? '',
           'registeredCapital': ocrResult['registeredCapital'] ?? '',
-          'registrationDate':
-              ocrResult['registrationDate'] ?? '', // 保持原始格式，让 controller 处理
+          'registrationDate': ocrResult['registrationDate'] ?? '',
           'issueAuthority': ocrResult['issueAuthority'] ?? '',
           'licenceNumber': ocrResult['licenceNumber'] ?? '',
           'standardizedValidToDate': _formatDate(
@@ -349,21 +313,33 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
               ocrResult['businessScope'] ?? ocrResult['mainBusiness'] ?? '',
         };
         widget.onOcrResult!(ocrData);
-        BrnToast.show('证书识别成功', Get.context!);
+        
+        // 延迟显示 Toast，确保对话框已关闭
+        Future.delayed(const Duration(milliseconds: 100), () {
+          if (mounted && context.mounted) {
+            BrnToast.show('证书识别成功', context);
+          }
+        });
       } else {
-        BrnToast.show('上传成功', Get.context!);
+        Future.delayed(const Duration(milliseconds: 100), () {
+          if (mounted && context.mounted) {
+            BrnToast.show('上传成功', context);
+          }
+        });
       }
     } catch (e) {
-      // 使用保存的 dialogContext 关闭对话框
       if (dialogContext != null && dialogContext!.mounted) {
         Navigator.of(dialogContext!).pop();
       }
-
-      print('上传失败: $e');
-      BrnToast.show('上传失败', Get.context!);
+      
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted && context.mounted) {
+          BrnToast.show('上传失败', context);
+        }
+      });
     } finally {
       uploadingCerts[certType] = false;
-      _emitUpdate(); // 触发 UI 更新
+      _emitUpdate();
     }
   }
 
@@ -387,10 +363,11 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
   void _handlePreview(String url) {
     if (url.isEmpty) return;
 
-    // 使用对话框预览图片
+    if (!mounted || context == null) return;
+
     showDialog(
-      context: Get.context!,
-      builder: (context) => Dialog(
+      context: context,
+      builder: (ctx) => Dialog(
         backgroundColor: Colors.transparent,
         child: Stack(
           children: [
@@ -414,7 +391,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
               right: 20,
               child: IconButton(
                 icon: const Icon(Icons.close, color: Colors.white, size: 30),
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () => Navigator.of(ctx).pop(),
               ),
             ),
           ],
@@ -438,6 +415,11 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
   /// 暴露给父组件的方法：直接拍照上传指定类型的证件
   Future<void> uploadCertificateWithCamera(String certType) async {
     await _pickImage(certType, ImageSource.camera);
+  }
+
+  /// 暴露给父组件的方法：从相册选择上传指定类型的证件
+  Future<void> uploadCertificateFromGallery(String certType) async {
+    await _pickImage(certType, ImageSource.gallery);
   }
 
   /// 暴露给父组件的方法：获取证件类型列表
@@ -495,7 +477,6 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 证件标题
             Padding(
               padding: const EdgeInsets.only(bottom: AppConstants.spacingSmall),
               child: Text(
@@ -507,11 +488,10 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
                 ),
               ),
             ),
-            // 上传区域 - 使用16:9比例
             LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
-                final height = width * 9 / 16; // 16:9比例
+                final height = width * 9 / 16;
 
                 return GestureDetector(
                   onTap: hasImage || isUploading
@@ -554,7 +534,6 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
       borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
       child: Stack(
         children: [
-          // 图片 - 点击预览
           GestureDetector(
             onTap: () => _handlePreview(imageUrl),
             child: Image.network(
@@ -571,7 +550,6 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
               ),
             ),
           ),
-          // 删除按钮 - 右上角角标
           Positioned(
             top: 8,
             right: 8,
@@ -584,7 +562,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha: 0.2),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),

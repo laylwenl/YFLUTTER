@@ -6,6 +6,7 @@ import '../../../../data/repositories/supplier_repository.dart';
 import '../../../../data/models/supplier_model.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/utils/validator_util.dart';
+import '../../../../core/utils/toast_util.dart';
 import '../../../../controllers/auth_controller.dart';
 import '../widgets/supplier_certificate_upload.dart';
 import '../../../dictionary/index.dart';
@@ -22,6 +23,7 @@ class SupplierAddController extends GetxController {
     'contactNumber': '',
     'establishedAt': null,
     'businessAddress': '',
+    'enterpriseType': null, // 企业类型：2-供应商，3-餐饮企业
   }.obs;
 
   final formErrors = <String, String>{}.obs;
@@ -36,12 +38,55 @@ class SupplierAddController extends GetxController {
   // 证件上传组件的 GlobalKey
   final certificateUploadKey = GlobalKey<SupplierCertificateUploadState>();
 
+  // 创建持久的 TextEditingController
+  late final TextEditingController nameController;
+  late final TextEditingController creditCodeController;
+  late final TextEditingController legalPersonNameController;
+  late final TextEditingController contactNumberController;
+  late final TextEditingController businessAddressController;
+
   @override
   void onInit() {
     super.onInit();
     final now = DateTime.now();
     minDate = DateTime(now.year - 50, 1, 1);
     maxDate = DateTime(now.year + 50, 12, 31);
+
+    // 初始化 TextEditingController
+    nameController = TextEditingController();
+    creditCodeController = TextEditingController();
+    legalPersonNameController = TextEditingController();
+    contactNumberController = TextEditingController();
+    businessAddressController = TextEditingController();
+
+    // 监听 controller 变化并更新 form
+    nameController.addListener(() {
+      form['name'] = nameController.text;
+      formErrors.remove('name');
+    });
+    creditCodeController.addListener(() {
+      form['creditCode'] = creditCodeController.text;
+      formErrors.remove('creditCode');
+    });
+    legalPersonNameController.addListener(() {
+      form['legalPersonName'] = legalPersonNameController.text;
+      formErrors.remove('legalPersonName');
+    });
+    contactNumberController.addListener(() {
+      form['contactNumber'] = contactNumberController.text;
+      formErrors.remove('contactNumber');
+    });
+    businessAddressController.addListener(() {
+      form['businessAddress'] = businessAddressController.text;
+      formErrors.remove('businessAddress');
+    });
+
+    // 自动设置企业类型（从当前登录用户的企业信息中获取）
+    final enterpriseTypeStr = _authController.enterprise.value?.enterpriseType;
+    if (enterpriseTypeStr != null && enterpriseTypeStr.isNotEmpty) {
+      form['enterpriseType'] = int.tryParse(enterpriseTypeStr.toString()) ??
+          (enterpriseTypeStr is int ? enterpriseTypeStr : null);
+    }
 
     final args = Get.arguments;
     if (args != null && args is int) {
@@ -51,14 +96,26 @@ class SupplierAddController extends GetxController {
     }
   }
 
+  @override
+  void onClose() {
+    // 释放 TextEditingController
+    nameController.dispose();
+    creditCodeController.dispose();
+    legalPersonNameController.dispose();
+    contactNumberController.dispose();
+    businessAddressController.dispose();
+    super.onClose();
+  }
+
   Future<void> _loadSupplierDetail(int id) async {
     try {
       final supplier = await _repository.getSupplierDetail(id);
-      form['name'] = supplier.name;
-      form['creditCode'] = supplier.creditCode ?? '';
-      form['legalPersonName'] = supplier.legalPersonName ?? '';
-      form['contactNumber'] = supplier.contactNumber ?? '';
-      form['businessAddress'] = supplier.businessAddress ?? '';
+      
+      nameController.text = supplier.name;
+      creditCodeController.text = supplier.creditCode ?? '';
+      legalPersonNameController.text = supplier.legalPersonName ?? '';
+      contactNumberController.text = supplier.contactNumber ?? '';
+      businessAddressController.text = supplier.businessAddress ?? '';
 
       if (supplier.establishedAt != null &&
           supplier.establishedAt!.isNotEmpty) {
@@ -68,7 +125,12 @@ class SupplierAddController extends GetxController {
         }
       }
 
-      // 加载证件信息
+      // 设置企业类型
+      if (supplier.enterpriseType != null) {
+        form['enterpriseType'] = int.tryParse(supplier.enterpriseType.toString()) ??
+            (supplier.enterpriseType is int ? supplier.enterpriseType : null);
+      }
+
       if (supplier.certificates != null) {
         final certList = supplier.certificates;
         if (certList is List) {
@@ -79,55 +141,47 @@ class SupplierAddController extends GetxController {
               )
               .toList();
           certificates.value = loadedCerts;
-
-          // 通知证件上传组件更新
-          certificateUploadKey.currentState?.setState(() {});
         }
       }
     } catch (e) {
-      print('加载供应商详情失败: $e');
       BrnToast.show('加载供应商详情失败', Get.context!);
+      Get.back();
+    }
+  }
+
+  /// 更新 TextEditingController 的值（用于 OCR 识别结果）
+  void _updateControllerText(TextEditingController controller, String text) {
+    if (controller.text != text) {
+      controller.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
     }
   }
 
   /// 处理 OCR 识别结果
   void handleOcrResult(Map<String, dynamic> ocrData) {
-    print('========== Controller 收到 OCR 数据 ==========');
-    print('ocrData: $ocrData');
-    print('当前表单数据: $form');
-
     if (ocrData['companyName'] != null &&
         ocrData['companyName'].toString().isNotEmpty) {
-      form['name'] = ocrData['companyName'];
-      print('✅ 回填 name: ${ocrData['companyName']}');
+      _updateControllerText(nameController, ocrData['companyName'].toString());
     }
     if (ocrData['creditCode'] != null &&
         ocrData['creditCode'].toString().isNotEmpty) {
-      form['creditCode'] = ocrData['creditCode'];
-      print('✅ 回填 creditCode: ${ocrData['creditCode']}');
+      _updateControllerText(creditCodeController, ocrData['creditCode'].toString());
     }
     if (ocrData['legalPerson'] != null &&
         ocrData['legalPerson'].toString().isNotEmpty) {
-      form['legalPersonName'] = ocrData['legalPerson'];
-      print('✅ 回填 legalPersonName: ${ocrData['legalPerson']}');
+      _updateControllerText(legalPersonNameController, ocrData['legalPerson'].toString());
     }
     if (ocrData['businessAddress'] != null &&
         ocrData['businessAddress'].toString().isNotEmpty) {
-      form['businessAddress'] = ocrData['businessAddress'];
-      print('✅ 回填 businessAddress: ${ocrData['businessAddress']}');
-    } else if (ocrData['officeAddress'] != null &&
-        ocrData['officeAddress'].toString().isNotEmpty) {
-      form['businessAddress'] = ocrData['officeAddress'];
-      print(
-        '✅ 回填 businessAddress (from officeAddress): ${ocrData['officeAddress']}',
-      );
+      _updateControllerText(businessAddressController, ocrData['businessAddress'].toString());
     }
     if (ocrData['registrationDate'] != null &&
         ocrData['registrationDate'].toString().isNotEmpty) {
       final dateStr = ocrData['registrationDate'].toString();
       DateTime? date = DateTime.tryParse(dateStr);
 
-      // 如果标准解析失败，尝试解析中文日期格式 "2017年06月15日"
       if (date == null) {
         final chineseDateRegex = RegExp(r'(\d{4})年(\d{1,2})月(\d{1,2})日');
         final match = chineseDateRegex.firstMatch(dateStr);
@@ -136,74 +190,51 @@ class SupplierAddController extends GetxController {
           final month = int.parse(match.group(2)!);
           final day = int.parse(match.group(3)!);
           date = DateTime(year, month, day);
-          print('✅ 解析中文日期格式: $dateStr -> $date');
         }
       }
 
       if (date != null) {
         form['establishedAt'] = CommonDatePicker.formatDate(date);
-        print('✅ 回填 establishedAt: ${form['establishedAt']}');
-      } else {
-        print('⚠️ registrationDate 解析失败: $dateStr');
       }
     }
-
-    print('回填后的表单数据: $form');
-
-    // 强制刷新 UI
-    form.refresh();
-    print('✅ 已调用 form.refresh() 刷新 UI');
-    print('==========================================');
-
-    // 不需要再次显示 Toast,证件上传组件已经显示过了
   }
 
   /// 处理相机图标点击 - 拍照识别
   Future<void> handleCameraClick() async {
-    try {
-      // 获取证件类型列表
-      final certificateTypes = await _dictController.getDictionaryOptionsMap(
-        DictionaryTypes.ocrType,
-      );
+    const defaultCertType = 'business-license';
 
-      if (certificateTypes.isEmpty) {
-        BrnToast.show('暂无可识别的证书类型', Get.context!);
-        return;
-      }
+    final actions = [
+      BrnCommonActionSheetItem(
+        '从相册选择',
+        actionStyle: BrnCommonActionSheetItemStyle.normal,
+      ),
+      BrnCommonActionSheetItem(
+        '拍照',
+        actionStyle: BrnCommonActionSheetItemStyle.normal,
+      ),
+    ];
 
-      // 创建 ActionSheet 选项列表
-      List<BrnCommonActionSheetItem> actions = [];
-
-      for (var cert in certificateTypes) {
-        actions.add(
-          BrnCommonActionSheetItem(
-            cert['label'] as String,
-            actionStyle: BrnCommonActionSheetItemStyle.normal,
-          ),
-        );
-      }
-
-      // 使用 BrnCommonActionSheet 显示选择
-      showModalBottomSheet(
-        context: Get.context!,
-        backgroundColor: Colors.transparent,
-        builder: (BuildContext context) {
-          return BrnCommonActionSheet(
-            title: '选择证件类型',
-            actions: actions,
-            clickCallBack: (int index, BrnCommonActionSheetItem actionEle) {
-              final selectedCert = certificateTypes[index];
-              // 直接调用拍照上传
-              certificateUploadKey.currentState?.uploadCertificateWithCamera(
-                selectedCert['value'] as String,
+    showModalBottomSheet(
+      context: Get.context!,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) {
+        return BrnCommonActionSheet(
+          title: '营业执照',
+          actions: actions,
+          clickCallBack: (int index, BrnCommonActionSheetItem actionEle) {
+            if (index == 0) {
+              certificateUploadKey.currentState?.uploadCertificateFromGallery(
+                defaultCertType,
               );
-            },
-          );
-        },
-      );
-    } catch (e) {
-      BrnToast.show('获取证件类型失败', Get.context!);
-    }
+            } else if (index == 1) {
+              certificateUploadKey.currentState?.uploadCertificateWithCamera(
+                defaultCertType,
+              );
+            }
+          },
+        );
+      },
+    );
   }
 
   /// 证件列表变化回调
@@ -228,7 +259,6 @@ class SupplierAddController extends GetxController {
 
     bool hasError = false;
 
-    // 使用 ValidatorUtil 进行校验
     final nameError = ValidatorUtil.validateRequired(
       form['name'],
       fieldName: '供应商名称',
@@ -285,25 +315,13 @@ class SupplierAddController extends GetxController {
     try {
       submitting.value = true;
 
-      // 准备证书数据
       final certificatesJson = certificates.map((c) => c.toJson()).toList();
 
-      // 从登录用户的企业信息中获取 enterpriseType，并转换为数字
-      final enterpriseTypeStr =
-          _authController.enterprise.value?.enterpriseType;
+      final enterpriseType = form['enterpriseType'] as int?;
 
-      print('========== 企业类型调试信息 ==========');
-      print('enterprise.value: ${_authController.enterprise.value?.toJson()}');
-      print('enterpriseTypeStr: $enterpriseTypeStr');
-
-      final enterpriseType = enterpriseTypeStr != null
-          ? int.tryParse(enterpriseTypeStr.toString()) ?? enterpriseTypeStr
-          : null;
-
-      print(
-        '转换后的 enterpriseType: $enterpriseType (类型: ${enterpriseType.runtimeType})',
-      );
-      print('=====================================');
+      if (enterpriseType == null) {
+        throw Exception('无法获取企业类型信息，请重新登录');
+      }
 
       final supplierModel = SupplierModel(
         id: isEdit.value ? supplierId : null,
@@ -317,35 +335,23 @@ class SupplierAddController extends GetxController {
         certificates: certificatesJson.isNotEmpty ? certificatesJson : null,
       );
 
-      print('========== 供应商模型数据 ==========');
-      print('supplierModel.toJson(): ${supplierModel.toJson()}');
-      print('===================================');
-
       if (isEdit.value) {
         await _repository.updateSupplier(supplierModel);
-        print('✅ 供应商更新成功');
       } else {
         await _repository.createSupplier(supplierModel);
-        print('✅ 供应商创建成功');
       }
 
-      print('准备返回到列表页面...');
-
-      // 先返回页面
-      Get.back(result: true);
-
-      // 然后显示提示
-      BrnToast.show(isEdit.value ? '修改成功' : '新增成功', Get.context!);
-
-      print('已调用 Get.back(result: true)');
-    } on ApiException catch (e) {
-      print('❌ ApiException: ${e.message}');
-      BrnToast.show('错误: ${e.message}', Get.context!);
-    } catch (e) {
-      print('❌ 保存供应商失败: $e');
-      BrnToast.show('保存失败', Get.context!);
-    } finally {
       submitting.value = false;
+
+      await ToastUtil.successAndBack(
+        isEdit.value ? '供应商信息更新成功' : '供应商信息新增成功',
+      );
+    } on ApiException catch (e) {
+      submitting.value = false;
+      ToastUtil.error('错误: ${e.message}');
+    } catch (e) {
+      submitting.value = false;
+      ToastUtil.error(e.toString().replaceAll('Exception: ', ''));
     }
   }
 }

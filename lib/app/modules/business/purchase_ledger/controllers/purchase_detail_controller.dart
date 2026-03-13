@@ -3,6 +3,7 @@ import 'package:bruno/bruno.dart';
 import '../../../../data/models/purchase_model.dart';
 import '../../../../data/repositories/purchase_repository.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/toast_util.dart';
 
 /// 进货台账详情控制器
 class PurchaseDetailController extends GetxController {
@@ -39,14 +40,12 @@ class PurchaseDetailController extends GetxController {
   Future<void> deletePurchase() async {
     try {
       await _repository.deletePurchase(purchaseId);
-      Get.snackbar('成功', '删除成功');
-      Future.delayed(const Duration(milliseconds: 500), () {
-        Get.back(result: true);
-      });
+      // 统一处理删除成功后的提示与返回
+      await ToastUtil.successAndBack('删除成功');
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '删除失败');
+      ToastUtil.error('删除失败');
     }
   }
 

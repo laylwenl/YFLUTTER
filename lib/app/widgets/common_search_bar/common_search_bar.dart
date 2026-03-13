@@ -1,3 +1,4 @@
+import 'package:cloud_coding_archiving/app/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 
 /// 通用搜索框组件 - 完全按照 uni 项目 SearchBar 样式
@@ -53,7 +54,7 @@ class CommonSearchBar extends StatefulWidget {
     this.backgroundColor = const Color(0xFF0E1A60),
     this.actionBackgroundColor = const Color(0xFF0E1A60),
     this.actionTextColor = Colors.white,
-    this.borderRadius = 24,
+    this.borderRadius = AppConstants.spacingMedium,
     this.height = 40,
     this.padding = const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
     this.iconColor = Colors.white,

@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
-import 'package:bruno/bruno.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/supplier_model.dart';
 import '../../../../data/repositories/supplier_repository.dart';
-import '../../../shared/supplier_archive/controllers/supplier_archive_controller.dart';
+import 'supplier_archive_controller.dart';
 
 class SupplierDetailController extends GetxController {
   final SupplierRepository _repository = SupplierRepository();
@@ -14,6 +14,9 @@ class SupplierDetailController extends GetxController {
 
   late int supplierId;
   late bool readOnly;
+  
+  // 标记是否需要刷新列表页
+  bool needRefreshList = false;
 
   @override
   void onInit() {
@@ -54,31 +57,37 @@ class SupplierDetailController extends GetxController {
   Future<void> deleteSupplier() async {
     try {
       await _repository.deleteSupplier(supplierId);
-      // 删除成功，返回到列表页
-      Get.until((route) => route.settings.name == '/shared/supplier-archive');
-      // 获取列表页控制器并刷新
-      try {
-        final listController = Get.find<SupplierArchiveController>();
-        listController.fetchSupplierList(isRefresh: true);
-      } catch (e) {
-        print('获取列表控制器失败: $e');
-      }
-      // 显示成功提示
-      Future.delayed(const Duration(milliseconds: 50), () {
-        if (Get.context != null) {
-          BrnToast.show('删除成功', Get.context!);
-        }
-      });
+      // 使用统一的成功提示并返回方法，并通知列表页刷新
+      await ToastUtil.successAndBack('删除成功', withResult: true);
     } on ApiException catch (e) {
-      // 删除失败，显示错误信息，不跳转页面
-      BrnToast.show(e.message, Get.context!);
+      ToastUtil.error(e.message);
     } catch (e) {
-      // 其他错误，显示通用错误信息，不跳转页面
-      BrnToast.show('删除失败，请稍后重试', Get.context!);
+      ToastUtil.error('删除失败，请稍后重试');
     }
   }
 
   void onTabChange(int index) {
     currentTabIndex.value = index;
+  }
+  
+  @override
+  void onClose() {
+    // 如果需要刷新列表，在关闭时通知列表控制器
+    if (needRefreshList) {
+      print('供应商详情页控制器: onClose, 需要刷新列表');
+      try {
+        // 尝试获取列表控制器并刷新
+        if (Get.isRegistered<SupplierArchiveController>()) {
+          final listController = Get.find<SupplierArchiveController>();
+          listController.fetchSupplierList(isRefresh: true);
+          print('供应商详情页控制器: 已通知列表控制器刷新');
+        }
+      } catch (e) {
+        print('供应商详情页控制器: 无法找到列表控制器: $e');
+      }
+    } else {
+      print('供应商详情页控制器: onClose, 不需要刷新列表');
+    }
+    super.onClose();
   }
 }

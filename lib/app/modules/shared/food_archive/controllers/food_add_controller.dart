@@ -9,6 +9,7 @@ import '../../../../data/repositories/enterprise_repository.dart';
 import '../../../../data/repositories/food_repository.dart';
 import '../../../../data/models/food_model.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class FoodAddController extends GetxController {
   final ImagePicker _imagePicker = ImagePicker();
@@ -511,20 +512,18 @@ class FoodAddController extends GetxController {
         await _foodRepository.createFood(foodModel);
       }
 
-      Get.snackbar('成功', isEdit.value ? '修改成功' : '新增成功');
+      submitting.value = false;
 
-      // 延迟返回并刷新列表
-      Future.delayed(const Duration(milliseconds: 500), () {
-        Get.back(result: true); // 返回 true 表示需要刷新
-      });
+      // 统一处理保存成功后的提示与返回
+      await ToastUtil.successAndBack(isEdit.value ? '修改成功' : '新增成功');
     } on ApiException catch (e) {
+      submitting.value = false;
       // 显示服务器返回的具体错误信息
       Get.snackbar('错误', e.message);
     } catch (e) {
+      submitting.value = false;
       // 其他未知错误
       Get.snackbar('错误', '保存失败: $e');
-    } finally {
-      submitting.value = false;
     }
   }
 }

@@ -22,8 +22,10 @@ import '../modules/supervision/realtime_enforcement/bindings/realtime_enforcemen
 import '../modules/supervision/realtime_enforcement/views/realtime_enforcement_view.dart';
 import '../modules/supervision/enterprise_archive/bindings/enterprise_archive_binding.dart';
 import '../modules/supervision/enterprise_archive/bindings/enterprise_detail_binding.dart';
+import '../modules/supervision/enterprise_archive/bindings/enterprise_add_binding.dart';
 import '../modules/supervision/enterprise_archive/views/enterprise_archive_view.dart';
 import '../modules/supervision/enterprise_archive/views/enterprise_detail_view.dart';
+import '../modules/supervision/enterprise_archive/views/enterprise_add_view.dart';
 import '../modules/shared/food_archive/bindings/food_archive_binding.dart';
 import '../modules/shared/food_archive/bindings/food_detail_binding.dart';
 import '../modules/shared/food_archive/bindings/food_add_binding.dart';
@@ -143,6 +145,11 @@ class AppPages {
       name: _Paths.ENTERPRISE_DETAIL,
       page: () => EnterpriseDetailView(),
       binding: EnterpriseDetailBinding(),
+    ),
+    GetPage(
+      name: _Paths.ENTERPRISE_ADD,
+      page: () => const EnterpriseAddView(),
+      binding: EnterpriseAddBinding(),
     ),
 
     // 食品档案

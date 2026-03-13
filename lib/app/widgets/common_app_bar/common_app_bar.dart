@@ -67,9 +67,9 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
         border: Border(bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1)),
       ),
       child: BrnAppBar(
-        title: title,
+        title: titleWidget ?? title,
         leading: _buildLeading(),
-        actions: actions,
+        actions: _buildActions(),
         backgroundColor: backgroundColor ?? Colors.white,
         automaticallyImplyLeading: false,
         bottom: bottom,
@@ -88,11 +88,24 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
       return null;
     }
 
-    // 默认返回按钮
+    // 默认返回按钮 - 不添加额外 padding，使用系统默认
     return IconButton(
       icon: Icon(Icons.arrow_back, color: foregroundColor ?? Colors.black),
       onPressed: onLeadingPressed ?? () => Get.back(),
     );
+  }
+
+  List<Widget>? _buildActions() {
+    if (actions == null || actions!.isEmpty) return null;
+
+    // BrnAppBar 会自动在 actions 最后添加 leftAndRightPadding（默认约 20px）
+    // 我们用 Transform 向右移动来减小右边距到 12px
+    return [
+      Transform.translate(
+        offset: const Offset(20, 0), // 向右移动 8px，使右边距从 20 变为 12
+        child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
+      ),
+    ];
   }
 
   @override

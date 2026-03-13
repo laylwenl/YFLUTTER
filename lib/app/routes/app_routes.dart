@@ -27,6 +27,7 @@ abstract class Routes {
   // 企业档案
   static const ENTERPRISE_ARCHIVE = _Paths.ENTERPRISE_ARCHIVE;
   static const ENTERPRISE_DETAIL = _Paths.ENTERPRISE_DETAIL;
+  static const ENTERPRISE_ADD = _Paths.ENTERPRISE_ADD;
 
   // 食品档案
   static const FOOD_ARCHIVE = _Paths.FOOD_ARCHIVE;
@@ -88,6 +89,7 @@ abstract class _Paths {
   // 企业档案
   static const ENTERPRISE_ARCHIVE = '/supervision/enterprise-archive';
   static const ENTERPRISE_DETAIL = '/supervision/enterprise-detail';
+  static const ENTERPRISE_ADD = '/supervision/enterprise-add';
 
   // 食品档案
   static const FOOD_ARCHIVE = '/shared/food-archive';

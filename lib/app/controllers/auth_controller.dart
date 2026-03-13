@@ -184,10 +184,14 @@ class AuthController extends GetxController {
 
   /// 监管角色编码白名单
   static const List<String> supervisionRoleCodes = [
-    'SUPER_ADMIN', // 超级管理员
-    'ADMIN', // 管理员
-    'SUPERVISOR', // 监管员
+    'MARKET_SUPERVISION', // 基层市场监管执法人员
+    'PRODUCTION_SUPERVISION', // 食品生产监管人员
+    'CIRCULATION_SUPERVISION', // 食品流通监管人员
+    'CATERING_SUPERVISION', // 餐饮服务监管人员
   ];
+
+  /// 超级管理员角色编码
+  static const String superAdminRoleCode = 'SUPER_ADMIN';
 
   /// 获取用户角色
   String? get userRole => currentUser.value?.roleCategory;
@@ -195,22 +199,21 @@ class AuthController extends GetxController {
   /// 获取用户角色编码
   String? get userRoleCode => currentUser.value?.roleCode;
 
+  /// 是否是超级管理员
+  bool get isSuperAdmin {
+    return userRoleCode == superAdminRoleCode;
+  }
+
   /// 是否是企业侧用户
   bool get isBusiness {
-    // 优先通过 roleCode 判断是否为企业角色
-    if (userRoleCode != null && enterpriseRoleCodes.contains(userRoleCode)) {
-      return true;
-    }
-
-    // 通过 roleCategory 判断
-    final roleUpper = userRole?.toUpperCase();
-    return roleUpper == 'BUSINESS_OPERATOR' || roleUpper == 'BUSINESS';
+    if (userRoleCode == null) return false;
+    return enterpriseRoleCodes.contains(userRoleCode);
   }
 
   /// 是否是监管侧用户
   bool get isSupervision {
-    final roleUpper = userRole?.toUpperCase();
-    return roleUpper == 'SUPERVISION';
+    if (userRoleCode == null) return false;
+    return supervisionRoleCodes.contains(userRoleCode);
   }
 
   /// 获取首页路由

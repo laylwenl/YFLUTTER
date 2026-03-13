@@ -135,7 +135,7 @@ class BusinessHomeView extends GetView<BusinessHomeController> {
               ),
               child: Icon(iconData, color: color, size: 28),
             ),
-            SizedBox(height: AppConstants.spacingSmall),
+            SizedBox(height: AppConstants.spacingLarge),
             // 标题
             Text(
               module.label,
@@ -145,15 +145,6 @@ class BusinessHomeView extends GetView<BusinessHomeController> {
                 color: Colors.black87,
               ),
               textAlign: TextAlign.center,
-            ),
-            SizedBox(height: AppConstants.spacingXSmall),
-            // 描述
-            Text(
-              module.description,
-              style: TextStyle(fontSize: 12, color: const Color(0xFF666666)),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

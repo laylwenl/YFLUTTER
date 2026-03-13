@@ -73,7 +73,7 @@ class _SinglePickerDelegate extends BrnMultiDataPickerDelegate {
 
   @override
   double? rowHeightForComponent(int component) {
-    return 44.0;
+    return 50.0; // 增加行高从44到50
   }
 
   @override

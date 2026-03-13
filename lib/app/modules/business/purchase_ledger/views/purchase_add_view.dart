@@ -18,29 +18,34 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
         ),
         title: '',
       ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.only(
-              left: AppConstants.spacingMedium,
-              right: AppConstants.spacingMedium,
-              top: AppConstants.spacingMedium,
-              bottom: 62,
+      body: GestureDetector(
+        onTap: () {
+          // 点击空白处收起键盘
+          FocusScope.of(context).unfocus();
+        },
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: const EdgeInsets.only(
+                left: AppConstants.spacingMedium,
+                right: AppConstants.spacingMedium,
+                top: AppConstants.spacingMedium,
+                bottom: 62,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildFoodInfoSection(context),
+                  const SizedBox(height: AppConstants.spacingMedium),
+                  _buildSupplierInfoSection(context),
+                  const SizedBox(height: AppConstants.spacingMedium),
+                  _buildPurchaseInfoSection(context),
+                  const SizedBox(height: AppConstants.spacingMedium),
+                  _buildFileUpload(),
+                  const SizedBox(height: AppConstants.spacingXLarge),
+                ],
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildFoodInfoSection(context),
-                const SizedBox(height: AppConstants.spacingMedium),
-                _buildSupplierInfoSection(context),
-                const SizedBox(height: AppConstants.spacingMedium),
-                _buildPurchaseInfoSection(context),
-                const SizedBox(height: AppConstants.spacingMedium),
-                _buildFileUpload(),
-                const SizedBox(height: AppConstants.spacingXLarge),
-              ],
-            ),
-          ),
           Positioned(
             left: 0,
             right: 0,
@@ -59,6 +64,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

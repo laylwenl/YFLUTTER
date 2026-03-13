@@ -46,13 +46,15 @@ class SupervisionHomeView extends GetView<SupervisionHomeController> {
   /// 构建主内容区域
   Widget _buildContent(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(AppConstants.spacingSmall),
+      padding: EdgeInsets.all(AppConstants.spacingMedium),
       child: Column(
         children: [
-          _buildModuleCard(
-            context,
-            title: '企业管理',
-            modules: controller.enterpriseModules,
+          Obx(
+            () => _buildModuleCard(
+              context,
+              title: '企业管理',
+              modules: controller.enterpriseModules,
+            ),
           ),
           SizedBox(height: AppConstants.spacingXSmall),
           _buildModuleCard(
@@ -77,6 +79,11 @@ class SupervisionHomeView extends GetView<SupervisionHomeController> {
     required String title,
     required List<ModuleItem> modules,
   }) {
+    // 如果模块列表为空，不显示卡片
+    if (modules.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Card(
       elevation: AppConstants.cardElevation,
       shape: RoundedRectangleBorder(

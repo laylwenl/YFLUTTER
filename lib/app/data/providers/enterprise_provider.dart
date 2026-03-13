@@ -45,7 +45,12 @@ class EnterpriseProvider {
     return await _client.post<SupplierModel>(
       '/trace/enterprise',
       data: data,
-      parser: (data) => SupplierModel.fromJson(data as Map<String, dynamic>),
+      parser: (data) {
+        if (data == null) {
+          return SupplierModel.fromJson({});
+        }
+        return SupplierModel.fromJson(data as Map<String, dynamic>);
+      },
     );
   }
 
@@ -54,7 +59,12 @@ class EnterpriseProvider {
     return await _client.put<SupplierModel>(
       '/trace/enterprise',
       data: data,
-      parser: (data) => SupplierModel.fromJson(data as Map<String, dynamic>),
+      parser: (data) {
+        if (data == null) {
+          return SupplierModel.fromJson({});
+        }
+        return SupplierModel.fromJson(data as Map<String, dynamic>);
+      },
     );
   }
 
@@ -82,6 +92,38 @@ class EnterpriseProvider {
         pageNum: pageNum,
         pageSize: pageSize,
       ),
+    );
+  }
+
+  /// 检查重复企业数据
+  Future<List<dynamic>> checkDuplicateEnterprise({
+    required String creditCode,
+    required String licenseNumber,
+    required String name,
+    required String enterpriseType,
+  }) async {
+    return await _client.get<List<dynamic>>(
+      '/trace/enterprise/duplicate',
+      queryParameters: {
+        'creditCode': creditCode,
+        'licenseNumber': licenseNumber,
+        'name': name,
+        'enterpriseType': enterpriseType,
+      },
+      parser: (data) => data as List<dynamic>,
+    );
+  }
+
+  /// OCR识别营业执照/证书
+  Future<Map<String, dynamic>> uploadBusinessLicenseOCR(
+    String filePath,
+    String ocrType,
+  ) async {
+    return await _client.uploadFile(
+      '/file/upload/ocr',
+      filePath: filePath,
+      data: {'ocrType': ocrType},
+      parser: (data) => data as Map<String, dynamic>,
     );
   }
 }

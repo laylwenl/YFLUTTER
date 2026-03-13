@@ -10,6 +10,9 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
 
   @override
   Widget build(BuildContext context) {
+    // 获取字典控制器
+    final dictController = Get.find<DictionaryController>();
+
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
@@ -44,61 +47,86 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
                     onLoadMore: () => controller.loadMore(),
                     itemBuilder: (context, index) {
                       final enterprise = controller.enterpriseList[index];
-                      return CommonCard(
-                        title: enterprise.name,
-                        onTap: () {
-                          Get.toNamed(
-                            '/supervision/enterprise-detail',
-                            arguments: enterprise.id,
+                      return FutureBuilder<List<DictionaryOption>>(
+                        future: dictController.getDictionaryOptions(
+                          DictionaryTypes.enterpriseStatus,
+                        ),
+                        builder: (context, snapshot) {
+                          // 获取经营状态的显示文本
+                          String statusLabel = enterprise.enterpriseStatus ?? '-';
+                          if (snapshot.hasData && enterprise.enterpriseStatus != null) {
+                            statusLabel = DictionaryUtils.matchLabel(
+                              enterprise.enterpriseStatus,
+                              snapshot.data!,
+                              fallback: enterprise.enterpriseStatus ?? '-',
+                            );
+                          }
+
+                          return CommonCard(
+                            title: enterprise.name,
+                            onTap: () async {
+                              print('列表页: 跳转到详情页');
+                              final result = await Get.toNamed(
+                                '/supervision/enterprise-detail',
+                                arguments: enterprise.id,
+                              );
+                              print('列表页: 从详情页返回, result=$result');
+                              // 如果详情页有更新，刷新列表
+                              if (result == true) {
+                                print('列表页: 开始刷新列表');
+                                await controller.fetchEnterpriseList(isRefresh: true);
+                                print('列表页: 列表刷新完成');
+                              }
+                            },
+                            content: Column(
+                              children: [
+                                _buildInfoItem(
+                                  '许可证编号',
+                                  enterprise.licenseNumber ?? '-',
+                                ),
+                                _buildInfoItem(
+                                  '证件有效期',
+                                  enterprise.licenseExpireDate ?? '-',
+                                ),
+                                _buildInfoItem(
+                                  '经营状态',
+                                  statusLabel,
+                                ),
+                              ],
+                            ),
+                            footer:
+                                enterprise.businessAddress != null &&
+                                    enterprise.businessAddress!.isNotEmpty
+                                ? Padding(
+                                    padding: EdgeInsets.only(
+                                      left: AppConstants.spacingMedium,
+                                      bottom: AppConstants.spacingSmall,
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          '地址: ',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: Color(0xFF999999),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            enterprise.businessAddress!,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              color: Color(0xFF666666),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : null,
                           );
                         },
-                        content: Column(
-                          children: [
-                            _buildInfoItem(
-                              '许可证编号',
-                              enterprise.licenseNumber ?? '-',
-                            ),
-                            _buildInfoItem(
-                              '证件有效期',
-                              enterprise.licenseExpireDate ?? '-',
-                            ),
-                            _buildInfoItem(
-                              '经营状态',
-                              enterprise.enterpriseStatus ?? '-',
-                            ),
-                          ],
-                        ),
-                        footer:
-                            enterprise.businessAddress != null &&
-                                enterprise.businessAddress!.isNotEmpty
-                            ? Padding(
-                                padding: EdgeInsets.only(
-                                  left: AppConstants.spacingMedium,
-                                  bottom: AppConstants.spacingSmall,
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      '地址: ',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: Color(0xFF999999),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        enterprise.businessAddress!,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          color: Color(0xFF666666),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : null,
                       );
                     },
                   );
