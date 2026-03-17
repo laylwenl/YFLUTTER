@@ -119,7 +119,7 @@ class SupervisionHomeController extends GetxController with BottomNavMixin {
 
   // 溯源管理模块
   final traceabilityModules = <ModuleItem>[
-    ModuleItem(icon: 'search', label: '追溯查询', path: '/trace-query'),
+    ModuleItem(icon: 'search', label: '追溯查询', path: '/supervision/trace-query'),
     ModuleItem(
       icon: 'person',
       label: '供应商档案',

@@ -26,6 +26,14 @@ import '../modules/supervision/enterprise_archive/bindings/enterprise_add_bindin
 import '../modules/supervision/enterprise_archive/views/enterprise_archive_view.dart';
 import '../modules/supervision/enterprise_archive/views/enterprise_detail_view.dart';
 import '../modules/supervision/enterprise_archive/views/enterprise_add_view.dart';
+import '../modules/supervision/trace_query/bindings/trace_query_binding.dart';
+import '../modules/supervision/trace_query/bindings/trace_detail_binding.dart';
+import '../modules/supervision/trace_query/bindings/supplier_foods_binding.dart';
+import '../modules/supervision/trace_query/bindings/food_trace_timeline_binding.dart';
+import '../modules/supervision/trace_query/views/trace_query_view.dart';
+import '../modules/supervision/trace_query/views/trace_detail_view.dart';
+import '../modules/supervision/trace_query/views/supplier_foods_view.dart';
+import '../modules/supervision/trace_query/views/food_trace_timeline_view.dart';
 import '../modules/shared/food_archive/bindings/food_archive_binding.dart';
 import '../modules/shared/food_archive/bindings/food_detail_binding.dart';
 import '../modules/shared/food_archive/bindings/food_add_binding.dart';
@@ -66,6 +74,12 @@ import '../modules/business/exam/video_learn/bindings/video_learn_binding.dart';
 import '../modules/business/exam/video_learn/views/video_learn_view.dart';
 import '../widgets/common_selector/common_selector_binding.dart';
 import '../widgets/common_selector/common_selector_view.dart';
+import '../widgets/paginated_selector/paginated_selector_binding.dart';
+import '../widgets/paginated_selector/paginated_selector_view.dart';
+import '../modules/agreement/user/bindings/user_agreement_binding.dart';
+import '../modules/agreement/user/views/user_agreement_view.dart';
+import '../modules/agreement/privacy/bindings/privacy_policy_binding.dart';
+import '../modules/agreement/privacy/views/privacy_policy_view.dart';
 
 part 'app_routes.dart';
 
@@ -150,6 +164,28 @@ class AppPages {
       name: _Paths.ENTERPRISE_ADD,
       page: () => const EnterpriseAddView(),
       binding: EnterpriseAddBinding(),
+    ),
+
+    // 追溯查询
+    GetPage(
+      name: _Paths.TRACE_QUERY,
+      page: () => const TraceQueryView(),
+      binding: TraceQueryBinding(),
+    ),
+    GetPage(
+      name: _Paths.TRACE_DETAIL,
+      page: () => const TraceDetailView(),
+      binding: TraceDetailBinding(),
+    ),
+    GetPage(
+      name: _Paths.SUPPLIER_FOODS,
+      page: () => const SupplierFoodsView(),
+      binding: SupplierFoodsBinding(),
+    ),
+    GetPage(
+      name: _Paths.FOOD_TRACE_TIMELINE,
+      page: () => const FoodTraceTimelineView(),
+      binding: FoodTraceTimelineBinding(),
     ),
 
     // 食品档案
@@ -261,6 +297,27 @@ class AppPages {
       name: _Paths.COMMON_SELECTOR,
       page: () => const CommonSelectorView(),
       binding: CommonSelectorBinding(),
+    ),
+
+    // 分页选择器
+    GetPage(
+      name: _Paths.PAGINATED_SELECTOR,
+      page: () => const PaginatedSelectorView(),
+      binding: PaginatedSelectorBinding(),
+    ),
+
+    // 用户协议
+    GetPage(
+      name: _Paths.USER_AGREEMENT,
+      page: () => const UserAgreementView(),
+      binding: UserAgreementBinding(),
+    ),
+
+    // 隐私政策
+    GetPage(
+      name: _Paths.PRIVACY_POLICY,
+      page: () => const PrivacyPolicyView(),
+      binding: PrivacyPolicyBinding(),
     ),
   ];
 }

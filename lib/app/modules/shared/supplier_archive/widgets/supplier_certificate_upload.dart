@@ -241,7 +241,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
                   SizedBox(height: 20),
                   Text(
                     '上传中...',
-                    style: TextStyle(fontSize: 16, color: Color(0xFF333333)),
+                    style: TextStyle(fontSize: 13, color: Color(0xFF333333)),
                   ),
                 ],
               ),
@@ -313,7 +313,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
               ocrResult['businessScope'] ?? ocrResult['mainBusiness'] ?? '',
         };
         widget.onOcrResult!(ocrData);
-        
+
         // 延迟显示 Toast，确保对话框已关闭
         Future.delayed(const Duration(milliseconds: 100), () {
           if (mounted && context.mounted) {
@@ -331,7 +331,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
       if (dialogContext != null && dialogContext!.mounted) {
         Navigator.of(dialogContext!).pop();
       }
-      
+
       Future.delayed(const Duration(milliseconds: 100), () {
         if (mounted && context.mounted) {
           BrnToast.show('上传失败', context);
@@ -362,42 +362,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
 
   void _handlePreview(String url) {
     if (url.isEmpty) return;
-
-    if (!mounted || context == null) return;
-
-    showDialog(
-      context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Stack(
-          children: [
-            Center(
-              child: InteractiveViewer(
-                child: Image.network(
-                  url,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Center(
-                    child: Icon(
-                      Icons.broken_image,
-                      size: 48,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 40,
-              right: 20,
-              child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.white, size: 30),
-                onPressed: () => Navigator.of(ctx).pop(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    Get.to(() => ImagePreview(imageUrl: url));
   }
 
   void _removeImage(String certType) {
@@ -482,7 +447,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
               child: Text(
                 cert['label'] as String,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
                   color: Color(0xFF262626),
                 ),
@@ -600,7 +565,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
             const SizedBox(height: AppConstants.spacingSmall),
             Text(
               '点击上传${label.replaceAll('(可识别)', '')}',
-              style: const TextStyle(fontSize: 14, color: Color(0xFF666666)),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF666666)),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),

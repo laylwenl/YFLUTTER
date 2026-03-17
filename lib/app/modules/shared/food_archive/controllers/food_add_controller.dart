@@ -1,22 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cloud_coding_archiving/app/routes/app_pages.dart';
+import 'dart:io';
+import 'dart:convert';
+import 'package:food_app/app/routes/app_pages.dart';
 import '../../../../widgets/index.dart';
 import '../../../dictionary/index.dart';
 import '../../../../data/repositories/supplier_repository.dart';
 import '../../../../data/repositories/enterprise_repository.dart';
 import '../../../../data/repositories/food_repository.dart';
 import '../../../../data/models/food_model.dart';
+import '../../../../data/models/enforcement_file.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/utils/toast_util.dart';
+import '../../../../core/mixins/form_validation_mixin.dart';
+import '../../../../services/food_file_upload_service.dart';
+import 'food_detail_controller.dart';
 
-class FoodAddController extends GetxController {
+class FoodAddController extends GetxController with FormValidationMixin {
   final ImagePicker _imagePicker = ImagePicker();
   final DictionaryController _dictController = Get.find<DictionaryController>();
   final SupplierRepository _supplierRepository = Get.find<SupplierRepository>();
   final EnterpriseRepository _enterpriseRepository = EnterpriseRepository();
   final FoodRepository _foodRepository = Get.find<FoodRepository>();
+  late final FoodFileUploadService _foodFileUploadService;
 
   // 字典类型常量
   static const String _dictFoodCategory = DictionaryTypes.foodCategory;
@@ -60,6 +67,8 @@ class FoodAddController extends GetxController {
   final submitting = false.obs;
   final isMeatCategory = false.obs;
   final isSupplierDisabled = false.obs;
+  final canOperate = true.obs;
+  final foodDetail = Rxn<FoodModel>();
 
   // 表单错误提示
   final formErrors = <String, String>{}.obs;
@@ -72,6 +81,16 @@ class FoodAddController extends GetxController {
   final enterprisePageSize = 10;
   late DateTime minDate;
   late DateTime maxDate;
+  int? foodId; // 编辑时的食品 ID
+
+  // 创建持久的 TextEditingController
+  late final TextEditingController foodCodeController;
+  late final TextEditingController foodNameController;
+  late final TextEditingController manufacturerController;
+  late final TextEditingController batchNumberController;
+  late final TextEditingController specificationsController;
+  late final TextEditingController inspectionReportNoController;
+  late final TextEditingController ingredientsController;
 
   @override
   void onInit() {
@@ -80,13 +99,176 @@ class FoodAddController extends GetxController {
     minDate = DateTime(now.year - 50, 1, 1);
     maxDate = DateTime(now.year + 50, 12, 31);
 
+    // 初始化 FoodFileUploadService
+    try {
+      _foodFileUploadService = Get.find<FoodFileUploadService>();
+    } catch (e) {
+      _foodFileUploadService = FoodFileUploadService();
+    }
+
+    // 初始化 TextEditingController
+    foodCodeController = TextEditingController();
+    foodNameController = TextEditingController();
+    manufacturerController = TextEditingController();
+    batchNumberController = TextEditingController();
+    specificationsController = TextEditingController();
+    inspectionReportNoController = TextEditingController();
+    ingredientsController = TextEditingController();
+
     // 初始化时供应商字段为禁用状态(因为食品来源未选择)
     isSupplierDisabled.value = true;
 
     _loadDictOptions();
+
+    // 添加字段校验
+    addFieldValidation(
+      'foodName',
+      foodNameController,
+      FormValidators.required(() => foodNameController.text, fieldName: '食品名称'),
+    );
+
+    addFieldValidation(
+      'manufacturer',
+      manufacturerController,
+      FormValidators.required(
+        () => manufacturerController.text,
+        fieldName: '生产厂家',
+      ),
+    );
+
+    addFieldValidation(
+      'batchNumber',
+      batchNumberController,
+      FormValidators.required(
+        () => batchNumberController.text,
+        fieldName: '生产批次',
+      ),
+    );
+
+    // 规格、检验报告编号、配料表都是非必填字段，不添加校验规则
+
+    // 添加选择框字段校验
+    addSelectFieldValidation(
+      'createdAt',
+      () => form['createdAt'],
+      FormValidators.required(() => form['createdAt'], fieldName: '生产日期'),
+    );
+
+    addSelectFieldValidation(
+      'category',
+      () => form['category'],
+      FormValidators.required(() => form['category'], fieldName: '类别'),
+    );
+
+    addSelectFieldValidation(
+      'source',
+      () => form['source'],
+      FormValidators.required(() => form['source'], fieldName: '食品来源'),
+    );
+
+    // 处理编辑模式
     final args = Get.arguments;
-    if (args != null && args is String) {
+    if (args != null) {
+      print('食品新增: 接收到的参数=$args, 类型=${args.runtimeType}');
+      print('食品新增: 完整入参=${jsonEncode(args)}');
+    }
+
+    if (args is int) {
+      // 从详情页传过来的是食品 ID（整数）
       isEdit.value = true;
+      _loadFoodDetail(args);
+    } else if (args is String) {
+      // 兼容字符串格式
+      isEdit.value = true;
+      final foodIdValue = int.tryParse(args);
+      if (foodIdValue != null) {
+        _loadFoodDetail(foodIdValue);
+      }
+    }
+  }
+
+  @override
+  void onClose() {
+    // 释放 TextEditingController
+    foodCodeController.dispose();
+    foodNameController.dispose();
+    manufacturerController.dispose();
+    batchNumberController.dispose();
+    specificationsController.dispose();
+    inspectionReportNoController.dispose();
+    ingredientsController.dispose();
+    super.onClose();
+  }
+
+  /// 加载食品详情用于编辑
+  Future<void> _loadFoodDetail(int id) async {
+    try {
+      foodId = id; // 保存食品 ID
+      final food = await _foodRepository.getFoodDetail(id);
+
+      // 保存食品详情
+      foodDetail.value = food;
+
+      // 设置 canOperate 标志
+      canOperate.value = food.canOperate ?? true;
+
+      // 更新 TextEditingController 的值（不会触发 listener）
+      foodCodeController.text = food.foodCode ?? '';
+      foodNameController.text = food.foodName;
+      manufacturerController.text = food.manufacturer ?? '';
+      batchNumberController.text = food.batchNumber ?? '';
+      specificationsController.text = food.specifications ?? '';
+      inspectionReportNoController.text = food.inspectionReportNo ?? '';
+      ingredientsController.text = food.ingredients ?? '';
+
+      // 填充表单数据
+      form['foodCode'] = food.foodCode ?? '';
+      form['foodName'] = food.foodName;
+      form['manufacturer'] = food.manufacturer ?? '';
+      form['batchNumber'] = food.batchNumber ?? '';
+      form['createdAt'] = food.createdAt;
+      form['category'] = food.category;
+      form['source'] = food.source;
+      form['supplierId'] = food.supplierId;
+      form['supplierName'] = food.supplierName ?? '';
+      form['expiresAt'] = food.expiresAt;
+      form['specifications'] = food.specifications ?? '';
+      form['inspectionReportNo'] = food.inspectionReportNo ?? '';
+      form['ingredients'] = food.ingredients ?? '';
+      form['isHalalUi'] = (food.isHalal ?? false) ? '1' : '0';
+      form['inspectionReportUrl'] = food.inspectionReportUrl ?? '';
+
+      // 处理供应商禁用状态
+      if (food.source != null && food.source.toString() == '1') {
+        isSupplierDisabled.value = true;
+      } else {
+        isSupplierDisabled.value = false;
+      }
+
+      // 加载合作企业
+      if (food.enterpriseList != null && food.enterpriseList!.isNotEmpty) {
+        cooperativeEnterprises.value = food.enterpriseList!
+            .map((e) => {'id': e.id, 'name': e.name})
+            .toList();
+        detailEnterpriseIds.value = food.enterpriseList!
+            .map((e) => e.id ?? 0)
+            .where((id) => id > 0)
+            .toList();
+      }
+
+      // 加载附件
+      if (food.attachments != null && food.attachments!.isNotEmpty) {
+        attachments.value = food.attachments!
+            .map((e) => {'fileUrl': e.fileUrl, 'fileId': e.fileId})
+            .toList();
+      }
+
+      print(
+        '食品新增: 加载食品详情成功，foodName=${food.foodName}, canOperate=${canOperate.value}',
+      );
+    } catch (e) {
+      print('食品新增: 加载食品详情失败，错误=$e');
+      Get.snackbar('错误', '加载食品详情失败');
     }
   }
 
@@ -128,6 +310,8 @@ class FoodAddController extends GetxController {
           );
         }
         checkMeatCategory();
+        // 触发字段校验
+        validateField(field);
       },
     );
   }
@@ -142,12 +326,34 @@ class FoodAddController extends GetxController {
       onConfirm: (value) {
         form['category'] = value;
         checkMeatCategory();
+        // 触发字段校验
+        validateField('category');
       },
     );
   }
 
   // 选择食品来源
-  void selectSource(BuildContext context) {
+  void selectSource(BuildContext context) async {
+    // 如果 canOperate 为 false，不允许修改食品来源
+    if (!canOperate.value) {
+      Get.snackbar('提示', '无权修改食品来源');
+      return;
+    }
+
+    // 如果是编辑模式，需要检查是否存在进货台账
+    if (isEdit.value && foodId != null) {
+      try {
+        final exists = await _foodRepository.checkPurchaseLedgerExists(foodId!);
+        if (exists) {
+          Get.snackbar('提示', '该食品已有进货台账，不能修改食品来源');
+          return;
+        }
+      } catch (e) {
+        print('检查进货台账失败: $e');
+        // 如果接口调用失败，继续允许操作
+      }
+    }
+
     CommonSinglePicker.show(
       context: context,
       title: '选择食品来源',
@@ -156,7 +362,7 @@ class FoodAddController extends GetxController {
       onConfirm: (value) {
         form['source'] = value;
         if (value.toString() == '1') {
-          // 选择自产
+          // 选择自产 - 清空供应商信息
           form['supplierId'] = null;
           form['supplierName'] = '';
           isSupplierDisabled.value = true;
@@ -165,6 +371,8 @@ class FoodAddController extends GetxController {
           isSupplierDisabled.value = false;
         }
         form.refresh(); // 手动触发更新
+        // 触发字段校验
+        validateField('source');
       },
     );
   }
@@ -244,6 +452,26 @@ class FoodAddController extends GetxController {
 
   // 打开供应商选择页面
   Future<void> openSupplierSelector() async {
+    // 如果 canOperate 为 false，不允许修改供应商
+    if (!canOperate.value) {
+      Get.snackbar('提示', '无权修改供应商');
+      return;
+    }
+
+    // 如果是编辑模式，需要检查是否存在进货台账
+    if (isEdit.value && foodId != null) {
+      try {
+        final exists = await _foodRepository.checkPurchaseLedgerExists(foodId!);
+        if (exists) {
+          Get.snackbar('提示', '该食品已有进货台账，不能修改供应商');
+          return;
+        }
+      } catch (e) {
+        print('检查进货台账失败: $e');
+        // 如果接口调用失败，继续允许操作
+      }
+    }
+
     // 检查是否已选择食品来源
     if (form['source'] == null) {
       Get.snackbar('提示', '请先选择食品来源');
@@ -385,7 +613,29 @@ class FoodAddController extends GetxController {
     detailEnterpriseIds.value = selectedIds;
   }
 
-  void removeCooperativeEnterprise(int id) {
+  void removeCooperativeEnterprise(int id) async {
+    // 如果是编辑模式，需要调用接口检查是否可以删除
+    if (isEdit.value && foodId != null) {
+      try {
+        final result = await _foodRepository.checkPartnerCanDelete(foodId!, id);
+        final canDelete = result['canDelete'] as bool? ?? false;
+        final message = result['message'] as String? ?? '该合作企业存在关联数据，无法删除';
+
+        print('删除合作企业检查结果: canDelete=$canDelete, message=$message');
+
+        if (!canDelete) {
+          print('不能删除，显示错误信息');
+          Get.snackbar('提示', message);
+          return;
+        }
+        print('可以删除，继续执行删除操作');
+      } catch (e) {
+        print('检查合作企业删除权限失败: $e');
+        // 如果接口调用失败，继续允许操作
+      }
+    }
+
+    print('执行删除操作，删除企业ID: $id');
     cooperativeEnterprises.removeWhere((e) => (e['id'] as num).toInt() == id);
     detailEnterpriseIds.removeWhere((x) => x == id);
   }
@@ -396,11 +646,34 @@ class FoodAddController extends GetxController {
         source: ImageSource.gallery,
       );
       if (image != null) {
-        form['inspectionReportUrl'] = image.path;
-        Get.snackbar('成功', '上传成功');
+        // 获取文件大小
+        final file = File(image.path);
+        final fileSize = await file.length();
+
+        // 创建 EnforcementFile 对象用于上传
+        final enforcementFile = EnforcementFile(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          fileName: image.name,
+          filePath: image.path,
+          fileSize: fileSize,
+          type: FileType.photo,
+          duration: 0,
+          createTime: DateTime.now(),
+          uploaded: false,
+        );
+
+        // 调用食品文件上传服务
+        final result = await _foodFileUploadService.uploadFile(enforcementFile);
+
+        if (result['success'] == true) {
+          form['inspectionReportUrl'] = result['url'] ?? '';
+          ToastUtil.success('检验报告上传成功');
+        } else {
+          ToastUtil.error('检验报告上传失败: ${result['error']}');
+        }
       }
     } catch (e) {
-      Get.snackbar('错误', '上传失败');
+      ToastUtil.error('检验报告上传失败: $e');
     }
   }
 
@@ -408,13 +681,48 @@ class FoodAddController extends GetxController {
     try {
       final List<XFile>? images = await _imagePicker.pickMultiImage();
       if (images != null && images.isNotEmpty) {
-        for (var image in images.take(10)) {
-          attachments.add({'fileUrl': image.path, 'fileId': null});
+        // 创建 EnforcementFile 列表
+        final filesToUpload = <EnforcementFile>[];
+        for (var i = 0; i < images.length && i < 10; i++) {
+          final image = images[i];
+          final file = File(image.path);
+          final fileSize = await file.length();
+
+          filesToUpload.add(
+            EnforcementFile(
+              id:
+                  DateTime.now().millisecondsSinceEpoch.toString() +
+                  i.toString(),
+              fileName: image.name,
+              filePath: image.path,
+              fileSize: fileSize,
+              type: FileType.photo,
+              duration: 0,
+              createTime: DateTime.now(),
+              uploaded: false,
+            ),
+          );
         }
-        Get.snackbar('成功', '上传成功');
+
+        // 调用批量上传服务
+        final result = await _foodFileUploadService.batchUploadFiles(
+          filesToUpload,
+        );
+
+        if (result['success'] as int > 0) {
+          // 添加上传成功的文件
+          final uploadedFiles =
+              result['uploadedFiles'] as List<Map<String, dynamic>>?;
+          if (uploadedFiles != null) {
+            attachments.addAll(uploadedFiles);
+          }
+          ToastUtil.success('附件上传完成');
+        } else {
+          ToastUtil.error('附件上传失败');
+        }
       }
     } catch (e) {
-      Get.snackbar('错误', '上传失败');
+      ToastUtil.error('附件上传失败: $e');
     }
   }
 
@@ -426,48 +734,22 @@ class FoodAddController extends GetxController {
     // 清除之前的错误
     formErrors.clear();
 
-    // 验证表单
+    // 验证所有字段
+    final validationResult = validateAllFields();
+    if (!validationResult) {
+      Get.snackbar('提示', '请填写完整的表单信息');
+      return;
+    }
+
+    // 额外的业务逻辑校验
     bool hasError = false;
 
-    if ((form['foodName'] ?? '').toString().isEmpty) {
-      formErrors['foodName'] = '填项不能为空';
-      hasError = true;
-    }
-
-    if ((form['manufacturer'] ?? '').toString().isEmpty) {
-      formErrors['manufacturer'] = '填项不能为空';
-      hasError = true;
-    }
-
-    if ((form['batchNumber'] ?? '').toString().isEmpty) {
-      formErrors['batchNumber'] = '填项不能为空';
-      hasError = true;
-    }
-
-    if (form['createdAt'] == null) {
-      formErrors['createdAt'] = '请选择生产日期';
-      hasError = true;
-    }
-
-    if (form['category'] == null) {
-      formErrors['category'] = '请选择类别';
-      hasError = true;
-    }
-
-    if (form['source'] == null) {
-      formErrors['source'] = '请选择食品来源';
-      hasError = true;
-    }
-
-    if (isSupplierSourceSelected() && form['supplierId'] == null) {
-      formErrors['supplier'] = '请选择供应商';
-      hasError = true;
-    }
-
-    if (isMeatCategory.value &&
-        (form['inspectionReportNo'] ?? '').toString().isEmpty) {
-      formErrors['inspectionReportNo'] = '肉制品必须填写检验报告编号';
-      hasError = true;
+    // 只在新增模式或 canOperate 为 true 时检查食品来源和供应商
+    if (canOperate.value) {
+      if (isSupplierSourceSelected() && form['supplierId'] == null) {
+        formErrors['supplier'] = '请选择供应商';
+        hasError = true;
+      }
     }
 
     if (isMeatCategory.value &&
@@ -485,37 +767,87 @@ class FoodAddController extends GetxController {
     try {
       submitting.value = true;
 
-      // 构建 FoodModel
+      // 构建 FoodModel - 从 TextEditingController 中读取最新值
+      // 当 canOperate 为 false 时，使用原始值；否则使用表单中的值
+      final finalSource = canOperate.value
+          ? form['source']?.toString()
+          : foodDetail.value?.source?.toString();
+      final finalSupplierId = canOperate.value
+          ? (form['supplierId'] as int?)
+          : foodDetail.value?.supplierId;
+      final finalSupplierName = canOperate.value
+          ? (form['supplierName'] ?? '')
+          : (foodDetail.value?.supplierName ?? '');
+      final finalIsAutoProduced = finalSource?.toString() == '1';
+
       final foodModel = FoodModel(
-        id: isEdit.value ? int.tryParse(Get.arguments ?? '') : null,
-        foodName: form['foodName'] ?? '',
-        foodCode: form['foodCode'] ?? '',
-        manufacturer: form['manufacturer'] ?? '',
-        batchNumber: form['batchNumber'] ?? '',
+        id: isEdit.value ? foodId : null,
+        foodName: foodNameController.text,
+        foodCode: foodCodeController.text,
+        manufacturer: manufacturerController.text,
+        batchNumber: batchNumberController.text,
         createdAt: form['createdAt'],
         category: form['category']?.toString(),
-        source: form['source']?.toString(),
-        supplierId: form['supplierId'] as int?,
-        supplierName: form['supplierName'] ?? '',
+        source: finalSource,
+        supplierId: finalIsAutoProduced ? null : finalSupplierId,
+        supplierName: finalIsAutoProduced ? '' : finalSupplierName,
         expiresAt: form['expiresAt'],
-        specification: form['specifications'] ?? '',
-        inspectionReportNo: form['inspectionReportNo'] ?? '',
-        ingredients: form['ingredients'] ?? '',
+        specifications: specificationsController.text,
+        inspectionReportNo: inspectionReportNoController.text,
+        ingredients: ingredientsController.text,
         isHalal: form['isHalalUi'] == '1',
         inspectionReportUrl: form['inspectionReportUrl'] ?? '',
+        attachments: attachments.isNotEmpty
+            ? attachments
+                  .map(
+                    (a) => FoodAttachmentItem(
+                      fileId: a['fileId'] as int?,
+                      fileUrl: a['fileUrl'] as String? ?? '',
+                    ),
+                  )
+                  .toList()
+            : null,
+        enterprises: detailEnterpriseIds.isNotEmpty
+            ? detailEnterpriseIds.map((id) => EnterpriseItem(id: id)).toList()
+            : null,
       );
 
       // 调用API
       if (isEdit.value) {
         await _foodRepository.updateFood(foodModel);
+        submitting.value = false;
+
+        // 设置刷新标志
+        if (Get.isRegistered<FoodDetailController>()) {
+          try {
+            final detailController = Get.find<FoodDetailController>();
+            detailController.needRefreshList = true;
+          } catch (e) {
+            print('无法找到详情控制器: $e');
+          }
+        }
+
+        // 修改成功，返回详情页并显示成功提示
+        Get.back(result: true);
+        await Future.delayed(const Duration(milliseconds: 100));
+        ToastUtil.success('修改成功');
       } else {
         await _foodRepository.createFood(foodModel);
+        submitting.value = false;
+
+        // 设置刷新标志，然后返回
+        if (Get.isRegistered<FoodDetailController>()) {
+          try {
+            final detailController = Get.find<FoodDetailController>();
+            detailController.needRefreshList = true;
+          } catch (e) {
+            print('无法找到详情控制器: $e');
+          }
+        }
+
+        // 新增成功，返回列表页并显示成功提示
+        await ToastUtil.successAndBack('新增成功');
       }
-
-      submitting.value = false;
-
-      // 统一处理保存成功后的提示与返回
-      await ToastUtil.successAndBack(isEdit.value ? '修改成功' : '新增成功');
     } on ApiException catch (e) {
       submitting.value = false;
       // 显示服务器返回的具体错误信息

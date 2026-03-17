@@ -6,7 +6,7 @@ import 'package:audio_session/audio_session.dart' as audio_session;
 /// 音频播放服务（用于对讲接收）
 /// 使用原生 ExoPlayer 播放实时音频流（RTMP/FLV/HLS）
 class AudioPlayerService extends GetxService {
-  static const MethodChannel _channel = MethodChannel('com.nxjwxx.cloud_coding_archiving/audio_player');
+  static const MethodChannel _channel = MethodChannel('com.nxjwxx.food_app/audio_player');
   
   final isPlaying = false.obs;
   final playStatus = ''.obs;

@@ -5,13 +5,13 @@ import '../../../../widgets/index.dart';
 import '../../../../data/repositories/enterprise_repository.dart';
 import '../../../../data/models/supplier_model.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/utils/validator_util.dart';
+import '../../../../core/mixins/form_validation_mixin.dart';
 import '../../../../core/utils/toast_util.dart';
 import '../../../../routes/app_pages.dart';
 import '../../../dictionary/index.dart';
 import '../widgets/enterprise_certificate_upload.dart';
 
-class EnterpriseAddController extends GetxController {
+class EnterpriseAddController extends GetxController with FormValidationMixin {
   final EnterpriseRepository _repository = EnterpriseRepository();
   final DictionaryController _dictController = Get.find<DictionaryController>();
 
@@ -26,7 +26,7 @@ class EnterpriseAddController extends GetxController {
     'registerStatus': null,
     'licenseNumber': '',
     'licenseExpireDate': null,
-    'foodCategory': <String>[],
+    'foodCategory': null, // 单选模式，使用 null
     'registeredCapital': null,
     'subjectType': null,
     'riskLevel': null,
@@ -123,6 +123,166 @@ class EnterpriseAddController extends GetxController {
     businessScopeController.addListener(() {
       form['businessScope'] = businessScopeController.text;
     });
+
+    // 限制统一社会信用代码最多18位
+    creditCodeController.addListener(() {
+      final text = creditCodeController.text;
+      if (text.length > 18) {
+        creditCodeController.text = text.substring(0, 18);
+        creditCodeController.selection = TextSelection.fromPosition(
+          TextPosition(offset: creditCodeController.text.length),
+        );
+      }
+      // 触发实时校验
+      validateField('creditCode');
+    });
+
+    // 为普通文本字段添加实时校验
+    nameController.addListener(() => validateField('name'));
+    legalPersonNameController.addListener(
+      () => validateField('legalPersonName'),
+    );
+    contactNumberController.addListener(() => validateField('contactNumber'));
+    licenseNumberController.addListener(() => validateField('licenseNumber'));
+    businessAddressController.addListener(
+      () => validateField('businessAddress'),
+    );
+    registrationAuthorityController.addListener(
+      () => validateField('registrationAuthority'),
+    );
+    registeredCapitalController.addListener(
+      () => validateField('registeredCapital'),
+    );
+    businessScopeController.addListener(() => validateField('businessScope'));
+
+    // 添加字段校验
+    addFieldValidation(
+      'name',
+      nameController,
+      FormValidators.required(() => nameController.text, fieldName: '企业全称'),
+    );
+
+    addFieldValidation('creditCode', creditCodeController, () {
+      final value = creditCodeController.text.trim();
+      if (value.isEmpty) return '请输入统一社会信用代码';
+      if (!RegExp(
+        r'^[0-9A-HJ-NPQRTUWXY]{2}\d{6}[0-9A-HJ-NPQRTUWXY]{10}$',
+      ).hasMatch(value)) {
+        return '请输入正确的统一社会信用代码';
+      }
+      return null;
+    });
+
+    addFieldValidation(
+      'legalPersonName',
+      legalPersonNameController,
+      FormValidators.required(
+        () => legalPersonNameController.text,
+        fieldName: '法定代表人',
+      ),
+    );
+
+    addFieldValidation(
+      'contactNumber',
+      contactNumberController,
+      FormValidators.phone(contactNumberController),
+    );
+
+    addFieldValidation(
+      'licenseNumber',
+      licenseNumberController,
+      FormValidators.required(
+        () => licenseNumberController.text,
+        fieldName: '许可证号',
+      ),
+    );
+
+    addFieldValidation(
+      'businessAddress',
+      businessAddressController,
+      FormValidators.required(
+        () => businessAddressController.text,
+        fieldName: '经营地址',
+      ),
+    );
+
+    // 添加选择框字段校验
+    addSelectFieldValidation(
+      'establishedAt',
+      () => form['establishedAt'],
+      FormValidators.required(() => form['establishedAt'], fieldName: '成立日期'),
+    );
+
+    addSelectFieldValidation(
+      'registerStatus',
+      () => form['registerStatus'],
+      FormValidators.required(() => form['registerStatus'], fieldName: '登记状态'),
+    );
+
+    addSelectFieldValidation(
+      'licenseExpireDate',
+      () => form['licenseExpireDate'],
+      FormValidators.required(
+        () => form['licenseExpireDate'],
+        fieldName: '许可有效期',
+      ),
+    );
+
+    addSelectFieldValidation(
+      'subjectType',
+      () => form['subjectType'],
+      FormValidators.required(() => form['subjectType'], fieldName: '主体类型'),
+    );
+
+    addSelectFieldValidation(
+      'isHalal',
+      () => form['isHalal'],
+      FormValidators.required(() => form['isHalal'], fieldName: '是否清真'),
+    );
+
+    // 生产企业（type=1）需要校验食品类别
+    // 初始化错误状态
+    fieldErrors['foodCategory'] = RxnString();
+    addSelectFieldValidation('foodCategory', () => form['foodCategory'], () {
+      if (enterpriseType.value == '1') {
+        final value = form['foodCategory'];
+        // 处理 null、空字符串、空列表的情况
+        if (value == null) {
+          return '请选择食品类别';
+        }
+        final strValue = value.toString().trim();
+        if (strValue.isEmpty || strValue == '[]') {
+          return '请选择食品类别';
+        }
+      }
+      return null;
+    });
+
+    // 流通企业 (type=2) 校验经营项目
+    addSelectFieldValidation('businessItems', () => form['businessItems'], () {
+      if (enterpriseType.value == '2') {
+        final value = form['businessItems'];
+        if (value == null || value.toString().trim().isEmpty) {
+          return '请选择经营项目';
+        }
+      }
+      return null;
+    });
+
+    // 餐饮企业 (type=3) 校验主体业态
+    addSelectFieldValidation(
+      'businessFormat',
+      () => form['businessFormat'],
+      () {
+        if (enterpriseType.value == '3') {
+          final value = form['businessFormat'];
+          if (value == null || value.toString().trim().isEmpty) {
+            return '请选择主体业态';
+          }
+        }
+        return null;
+      },
+    );
 
     _loadDictionaries();
 
@@ -559,6 +719,8 @@ class EnterpriseAddController extends GetxController {
       maxDate: maxDate,
       onConfirm: (selectedDate) {
         form[field] = CommonDatePicker.formatDate(selectedDate);
+        // 触发字段校验刷新
+        validateField(field);
       },
     );
   }
@@ -571,7 +733,7 @@ class EnterpriseAddController extends GetxController {
       selectedValue: form['enterpriseCategory'],
       onConfirm: (value) {
         form['enterpriseCategory'] = value;
-        formErrors.remove('enterpriseCategory');
+        validateField('enterpriseCategory');
       },
     );
   }
@@ -584,7 +746,7 @@ class EnterpriseAddController extends GetxController {
       selectedValue: form['registerStatus'],
       onConfirm: (value) {
         form['registerStatus'] = value;
-        formErrors.remove('registerStatus');
+        validateField('registerStatus');
       },
     );
   }
@@ -601,7 +763,7 @@ class EnterpriseAddController extends GetxController {
       selectedValue: form['subjectType'],
       onConfirm: (value) {
         form['subjectType'] = _normalizeSubjectType(value?.toString());
-        formErrors.remove('subjectType');
+        validateField('subjectType');
       },
     );
   }
@@ -614,7 +776,7 @@ class EnterpriseAddController extends GetxController {
       selectedValue: form['businessItems'],
       onConfirm: (value) {
         form['businessItems'] = value;
-        formErrors.remove('businessItems');
+        validateField('businessItems');
       },
     );
   }
@@ -627,7 +789,7 @@ class EnterpriseAddController extends GetxController {
       selectedValue: form['businessFormat'],
       onConfirm: (value) {
         form['businessFormat'] = value;
-        formErrors.remove('businessFormat');
+        validateField('businessFormat');
       },
     );
   }
@@ -671,7 +833,7 @@ class EnterpriseAddController extends GetxController {
         'onConfirm': (List<Map<String, dynamic>> selected) {
           if (selected.isNotEmpty) {
             form['foodCategory'] = selected.first['id'];
-            formErrors.remove('foodCategory');
+            validateField('foodCategory');
           }
         },
       },
@@ -680,91 +842,30 @@ class EnterpriseAddController extends GetxController {
 
   Future<void> handleSubmit() async {
     formErrors.clear();
+
+    // 1. 校验 Mixin 中的字段
+    if (!validateAllFields()) {
+      BrnToast.show('请填写完整的表单信息', Get.context!);
+      return;
+    }
+
+    // 2. 针对不同企业类型的额外校验（业务逻辑）
     bool hasError = false;
 
-    final nameError = ValidatorUtil.validateRequired(
-      form['name'],
-      fieldName: '企业全称',
-    );
-    if (nameError != null) {
-      formErrors['name'] = nameError;
-      hasError = true;
-    }
-
-    final creditCodeError = ValidatorUtil.validateCreditCode(
-      form['creditCode'],
-    );
-    if (creditCodeError != null) {
-      formErrors['creditCode'] = creditCodeError;
-      hasError = true;
-    }
-
-    final legalPersonError = ValidatorUtil.validateRequired(
-      form['legalPersonName'],
-      fieldName: '法定代表人',
-    );
-    if (legalPersonError != null) {
-      formErrors['legalPersonName'] = legalPersonError;
-      hasError = true;
-    }
-
-    final contactNumberError = ValidatorUtil.validatePhone(
-      form['contactNumber'],
-    );
-    if (contactNumberError != null) {
-      formErrors['contactNumber'] = contactNumberError;
-      hasError = true;
-    }
-
-    if (form['establishedAt'] == null) {
-      formErrors['establishedAt'] = '请选择成立日期';
-      hasError = true;
-    }
-
-    if (form['registerStatus'] == null) {
-      formErrors['registerStatus'] = '请选择登记状态';
-      hasError = true;
-    }
-
-    final licenseNumberError = ValidatorUtil.validateRequired(
-      form['licenseNumber'],
-      fieldName: '许可证号',
-    );
-    if (licenseNumberError != null) {
-      formErrors['licenseNumber'] = licenseNumberError;
-      hasError = true;
-    }
-
-    if (form['licenseExpireDate'] == null) {
-      formErrors['licenseExpireDate'] = '请选择许可有效期';
-      hasError = true;
-    }
-
-    if (enterpriseType.value == '1') {
-      if (form['foodCategory'] == null ||
-          form['foodCategory'].toString().isEmpty) {
-        formErrors['foodCategory'] = '请选择食品类别';
+    // 流通企业 (type=2) 校验经营项目
+    if (enterpriseType.value == '2') {
+      if (form['businessItems'] == null) {
+        formErrors['businessItems'] = '请选择经营项目';
         hasError = true;
       }
     }
 
-    if (form['subjectType'] == null) {
-      formErrors['subjectType'] = '请选择主体类型';
-      hasError = true;
-    }
-
-    if (form['isHalal'] == null) {
-      formErrors['isHalal'] = '请选择是否清真';
-      hasError = true;
-    }
-
-    final addressError = ValidatorUtil.validateRequired(
-      form['businessAddress'],
-      fieldName: '经营地址',
-    );
-    if (addressError != null) {
-      formErrors['businessAddress'] = addressError;
-      hasError = true;
+    // 餐饮企业 (type=3) 校验主体业态
+    if (enterpriseType.value == '3') {
+      if (form['businessFormat'] == null) {
+        formErrors['businessFormat'] = '请选择主体业态';
+        hasError = true;
+      }
     }
 
     if (hasError) {

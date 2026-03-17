@@ -1,208 +1,215 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:bruno/bruno.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../widgets/index.dart';
 import '../controllers/register_controller.dart';
 
-/// 注册页面 - 与 food-sentry-app 设计一致
 class RegisterView extends GetView<RegisterController> {
-  const RegisterView({Key? key}) : super(key: key);
+  const RegisterView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 30.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 60.h),
-                _buildTitle(),
-                SizedBox(height: 30.h),
-                _buildForm(),
-                SizedBox(height: 20.h),
-                _buildFooter(),
-              ],
+      appBar: CommonAppBar(
+        title: '欢迎注册',
+        actions: [
+          InkWell(
+            onTap: controller.generatePassword,
+            child: Padding(
+              padding: const EdgeInsets.only(right: AppConstants.spacingMedium),
+              child: Center(
+                child: Text(
+                  '生成密码',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Theme.of(context).primaryColor,
+                  ),
+                ),
+              ),
             ),
           ),
+        ],
+      ),
+      body: GestureDetector(
+        onTap: () {
+          FocusScope.of(context).unfocus();
+        },
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
+                child: _buildFormSection(context),
+              ),
+            ),
+            _buildBottomButton(),
+          ],
         ),
       ),
     );
   }
 
-  /// 标题区域
-  Widget _buildTitle() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '欢迎注册',
-          style: TextStyle(
-            fontSize: 26.sp,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF1a1a1a),
+  Widget _buildFormSection(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
+        border: Border.all(color: const Color(0xFFF1F6FF), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+            child: SectionTitle(title: '注册信息', marginBottom: 0),
           ),
-        ),
-        SizedBox(height: 12.h),
-        Text(
-          '食品安全监管管理APP',
-          style: TextStyle(
-            fontSize: 16.sp,
-            color: const Color(0xFF999999),
+          const Divider(height: 1, color: Color(0xFFF1F6FF)),
+          Column(
+            children: [
+              Obx(
+                () => CommonFormItem(
+                  type: CommonFormItemType.textSelect,
+                  title: '企业',
+                  hint: '请选择您所在的企业',
+                  isRequire: true,
+                  isEdit: true,
+                  value: controller.selectedEnterprise.value?.name,
+                  onTap: controller.showEnterpriseSelector,
+                  onClear: () {
+                    controller.selectedEnterprise.value = null;
+                    // 清空后重新校验
+                    controller.validateField('enterprise');
+                  },
+                  rules: controller.getFieldRules('enterprise'),
+                ),
+              ),
+              Obx(
+                () => CommonFormItem(
+                  type: CommonFormItemType.textSelect,
+                  title: '角色',
+                  hint: '请选择角色',
+                  isRequire: true,
+                  isEdit: true,
+                  value: controller.selectedRole.value?.roleName,
+                  onTap: controller.showRoleSelector,
+                  onClear: () {
+                    controller.selectedRole.value = null;
+                    // 清空后重新校验
+                    controller.validateField('role');
+                  },
+                  rules: controller.getFieldRules('role'),
+                ),
+              ),
+              Obx(
+                () => CommonFormItem(
+                  type: CommonFormItemType.text,
+                  title: '手机号',
+                  hint: '请输入手机号',
+                  isRequire: true,
+                  controller: controller.phoneController,
+                  keyboardType: TextInputType.phone,
+                  rules: controller.getFieldRules('phone'),
+                ),
+              ),
+              Obx(
+                () => CommonFormItem(
+                  type: CommonFormItemType.text,
+                  title: '密码',
+                  hint: '请输入密码',
+                  isRequire: true,
+                  controller: controller.passwordController,
+                  keyboardType: TextInputType.visiblePassword,
+                  obscureText: controller.obscurePassword.value,
+                  rules: controller.getFieldRules('password'),
+                  suffixWidget: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InkWell(
+                        onTap: controller.copyPassword,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Icon(
+                            Icons.copy,
+                            size: 20,
+                            color: Theme.of(context).primaryColor,
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: controller.togglePasswordVisibility,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Icon(
+                            controller.obscurePassword.value
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            size: 20,
+                            color: const Color(0xFF666666),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Obx(
+                () => CommonFormItem(
+                  type: CommonFormItemType.text,
+                  title: '确认密码',
+                  hint: '请再次输入密码',
+                  isRequire: true,
+                  controller: controller.confirmPasswordController,
+                  keyboardType: TextInputType.visiblePassword,
+                  obscureText: controller.obscureConfirmPassword.value,
+                  rules: controller.getFieldRules('confirmPassword'),
+                  suffixWidget: InkWell(
+                    onTap: controller.toggleConfirmPasswordVisibility,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Icon(
+                        controller.obscureConfirmPassword.value
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        size: 20,
+                        color: const Color(0xFF666666),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  /// 表单区域
-  Widget _buildForm() {
-    return Column(
-      children: [
-        // 企业选择
-        Obx(() => _buildEnterpriseSelector()),
-        SizedBox(height: 18.h),
-        // 角色选择
-        Obx(() => _buildRoleSelector()),
-        SizedBox(height: 18.h),
-        // 手机号输入
-        Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFFF5F7FF),
-            borderRadius: BorderRadius.circular(22.r),
+  Widget _buildBottomButton() {
+    return Container(
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
           ),
-          child: TextField(
-            controller: controller.phoneController,
-            keyboardType: TextInputType.number,
-            maxLength: 11,
-            decoration: InputDecoration(
-              hintText: '请输入手机号',
-              hintStyle: TextStyle(
-                fontSize: 14.sp,
-                color: const Color(0xFF999999),
-              ),
-              border: InputBorder.none,
-              counterText: '',
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 12.w,
-                vertical: 14.h,
-              ),
-            ),
-          ),
-        ),
-        SizedBox(height: 18.h),
-        // 密码输入
-        Obx(() => Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFFF5F7FF),
-                borderRadius: BorderRadius.circular(22.r),
-              ),
-              child: TextField(
-                controller: controller.passwordController,
-                obscureText: controller.obscurePassword.value,
-                decoration: InputDecoration(
-                  hintText: '密码（8-50位，含大小写字母和数字）',
-                  hintStyle: TextStyle(
-                    fontSize: 14.sp,
-                    color: const Color(0xFF999999),
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 14.h,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      controller.obscurePassword.value
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      color: const Color(0xFF999999),
-                      size: 20.sp,
-                    ),
-                    onPressed: controller.togglePasswordVisibility,
-                  ),
-                ),
-              ),
-            )),
-        SizedBox(height: 18.h),
-        // 确认密码输入
-        Obx(() => Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFFF5F7FF),
-                borderRadius: BorderRadius.circular(22.r),
-              ),
-              child: TextField(
-                controller: controller.confirmPasswordController,
-                obscureText: controller.obscureConfirmPassword.value,
-                decoration: InputDecoration(
-                  hintText: '请再次输入密码',
-                  hintStyle: TextStyle(
-                    fontSize: 14.sp,
-                    color: const Color(0xFF999999),
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 14.h,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      controller.obscureConfirmPassword.value
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      color: const Color(0xFF999999),
-                      size: 20.sp,
-                    ),
-                    onPressed: controller.toggleConfirmPasswordVisibility,
-                  ),
-                ),
-              ),
-            )),
-        SizedBox(height: 34.h),
-        // 注册按钮
-        Obx(() => SizedBox(
-              width: double.infinity,
-              height: 44.h,
-              child: BrnBigMainButton(
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildFooter(),
+            const SizedBox(height: AppConstants.spacingMedium),
+            Obx(
+              () => BrnBigMainButton(
                 title: controller.isLoading.value ? '注册中...' : '注册',
-                isEnable: !controller.isLoading.value,
-                onTap: controller.register,
+                onTap: controller.isLoading.value ? null : controller.register,
               ),
-            )),
-      ],
-    );
-  }
-
-  /// 企业选择器
-  Widget _buildEnterpriseSelector() {
-    return GestureDetector(
-      onTap: controller.showEnterpriseSelector,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF5F7FF),
-          borderRadius: BorderRadius.circular(22.r),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                controller.selectedEnterprise.value?.name ?? '请搜索选择企业',
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: controller.selectedEnterprise.value != null
-                      ? const Color(0xFF333333)
-                      : const Color(0xFF999999),
-                ),
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios,
-              size: 16.sp,
-              color: const Color(0xFF999999),
             ),
           ],
         ),
@@ -210,63 +217,28 @@ class RegisterView extends GetView<RegisterController> {
     );
   }
 
-  /// 角色选择器
-  Widget _buildRoleSelector() {
-    return GestureDetector(
-      onTap: controller.showRoleSelector,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF5F7FF),
-          borderRadius: BorderRadius.circular(22.r),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                controller.selectedRole.value?.roleName ?? '请选择角色',
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: controller.selectedRole.value != null
-                      ? const Color(0xFF333333)
-                      : const Color(0xFF999999),
-                ),
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios,
-              size: 16.sp,
-              color: const Color(0xFF999999),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 底部区域
   Widget _buildFooter() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          '已有账号？',
-          style: TextStyle(
-            fontSize: 11.sp,
-            color: const Color(0xFF999999),
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          const Text(
+            '已有账号？',
+            style: TextStyle(fontSize: 14, color: Color(0xFF999999)),
           ),
-        ),
-        GestureDetector(
-          onTap: controller.goToLogin,
-          child: Text(
-            '立即登录',
-            style: TextStyle(
-              fontSize: 11.sp,
-              color: const Color(0xFF3b82f6),
+          GestureDetector(
+            onTap: controller.goToLogin,
+            child: Text(
+              '立即登录',
+              style: TextStyle(
+                fontSize: 14,
+                color: Theme.of(Get.context!).primaryColor,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

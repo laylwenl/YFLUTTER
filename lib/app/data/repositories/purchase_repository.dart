@@ -1,6 +1,7 @@
 import '../../core/network/api_response.dart';
 import '../models/purchase_model.dart';
 import '../providers/purchase_provider.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// 进货台账仓库
 class PurchaseRepository {
@@ -53,5 +54,17 @@ class PurchaseRepository {
       supplierName: supplierName,
     );
     return result.list;
+  }
+
+  /// 根据食品ID获取供应商列表
+  Future<List<Map<String, dynamic>>> getFoodSuppliers(int foodId) async {
+    return await _provider.getFoodSuppliers(foodId);
+  }
+
+  /// 批量上传图片
+  Future<List<Map<String, dynamic>>> batchUploadImages(
+    List<XFile> images,
+  ) async {
+    return await _provider.batchUploadImages(images);
   }
 }

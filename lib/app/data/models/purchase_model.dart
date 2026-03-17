@@ -79,38 +79,41 @@ class PurchaseModel {
       updateTime: json['updateTime'] as String?,
       attachments: json['attachments'] != null
           ? (json['attachments'] as List)
-              .map((e) => Attachment.fromJson(e as Map<String, dynamic>))
-              .toList()
+                .map((e) => Attachment.fromJson(e as Map<String, dynamic>))
+                .toList()
           : null,
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      if (id != null) 'id': id,
-      'supplierName': supplierName,
-      'supplierId': supplierId,
-      'supplierPhone': supplierPhone,
-      'foodName': foodName,
-      'foodId': foodId,
-      'foodCode': foodCode,
-      'purchaseDate': purchaseDate,
-      'quantity': quantity,
-      'unit': unit,
-      'voucherType': voucherType,
-      'voucherNumber': voucherNumber,
-      'batchNumber': batchNumber,
-      'productionDate': productionDate,
-      'expiryDate': expiryDate,
-      'specification': specification,
-      'manufacturer': manufacturer,
-      'inspector': inspector,
-      'inspectionResult': inspectionReport,
-      'storageConditions': storageConditions,
-      'remark': remark,
-      if (attachments != null)
-        'attachments': attachments!.map((e) => e.toJson()).toList(),
-    };
+    final json = <String, dynamic>{};
+
+    json['id'] = id;
+    json['supplierName'] = supplierName;
+    json['supplierId'] = supplierId;
+    json['supplierPhone'] = supplierPhone;
+    json['foodName'] = foodName;
+    json['foodId'] = foodId;
+    json['foodCode'] = foodCode;
+    json['purchaseDate'] = purchaseDate;
+    json['quantity'] = quantity;
+    json['unit'] = unit;
+    json['voucherType'] = voucherType;
+    json['voucherNumber'] = voucherNumber;
+    json['batchNumber'] = batchNumber;
+    json['productionDate'] = productionDate;
+    json['expiryDate'] = expiryDate;
+    json['specification'] = specification;
+    json['manufacturer'] = manufacturer;
+    json['inspector'] = inspector;
+    json['inspectionResult'] = inspectionReport;
+    json['storageConditions'] = storageConditions;
+    json['remark'] = remark;
+    if (attachments != null) {
+      json['attachments'] = attachments!.map((e) => e.toJson()).toList();
+    }
+
+    return json;
   }
 }
 
@@ -119,22 +122,16 @@ class Attachment {
   final int? fileId;
   final String fileUrl;
 
-  Attachment({
-    this.fileId,
-    required this.fileUrl,
-  });
+  Attachment({this.fileId, required this.fileUrl});
 
   factory Attachment.fromJson(Map<String, dynamic> json) {
     return Attachment(
       fileId: json['fileId'] as int?,
-      fileUrl: json['fileUrl'] as String? ?? json['filePath'] as String? ?? '',
+      fileUrl: json['filePath'] as String? ?? json['fileUrl'] as String? ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      if (fileId != null) 'fileId': fileId,
-      'fileUrl': fileUrl,
-    };
+    return {if (fileId != null) 'fileId': fileId, 'filePath': fileUrl};
   }
 }

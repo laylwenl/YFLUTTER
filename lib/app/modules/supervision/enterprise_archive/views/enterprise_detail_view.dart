@@ -19,7 +19,9 @@ class EnterpriseDetailView extends GetView<EnterpriseDetailController> {
       onPopInvokedWithResult: (didPop, result) async {
         if (!didPop) {
           // 用户尝试返回，手动处理
-          print('详情页: 用户尝试返回 (系统返回), needRefreshList=${controller.needRefreshList}');
+          print(
+            '详情页: 用户尝试返回 (系统返回), needRefreshList=${controller.needRefreshList}',
+          );
           Get.back(result: controller.needRefreshList);
         }
       },
@@ -30,33 +32,37 @@ class EnterpriseDetailView extends GetView<EnterpriseDetailController> {
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
               // 返回时传递刷新标志
-              print('详情页: 返回列表页, needRefreshList=${controller.needRefreshList}');
+              print(
+                '详情页: 返回列表页, needRefreshList=${controller.needRefreshList}',
+              );
               Get.back(result: controller.needRefreshList);
             },
           ),
-          actions: [
-            IconButton(
-              key: _actionKey,
-              icon: const Icon(Icons.more_vert),
-              onPressed: () {
-                CommonPopupMenu.show(
-                  context: context,
-                  anchorKey: _actionKey,
-                  items: ['修改', '删除'],
-                  onItemTap: (index, item) {
-                    if (index == 0) {
-                      // 修改
-                      _handleEdit();
-                    } else if (index == 1) {
-                      // 删除
-                      _showDeleteDialog(context);
-                    }
-                  },
-                  offsetY: -40,
-                );
-              },
-            ),
-          ],
+          actions: controller.readOnly
+              ? null
+              : [
+                  IconButton(
+                    key: _actionKey,
+                    icon: const Icon(Icons.more_vert),
+                    onPressed: () {
+                      CommonPopupMenu.show(
+                        context: context,
+                        anchorKey: _actionKey,
+                        items: ['修改', '删除'],
+                        onItemTap: (index, item) {
+                          if (index == 0) {
+                            // 修改
+                            _handleEdit();
+                          } else if (index == 1) {
+                            // 删除
+                            _showDeleteDialog(context);
+                          }
+                        },
+                        offsetY: -40,
+                      );
+                    },
+                  ),
+                ],
           bottom: TabBar(
             controller: controller.tabController,
             tabs: const [
@@ -99,7 +105,9 @@ class EnterpriseDetailView extends GetView<EnterpriseDetailController> {
       '/supervision/enterprise-add',
       arguments: {
         'id': controller.enterpriseId,
-        'type': controller.enterpriseDetail.value?.enterpriseType?.toString() ?? '1',
+        'type':
+            controller.enterpriseDetail.value?.enterpriseType?.toString() ??
+            '1',
       },
     );
     print('详情页: 从编辑页返回, result=$result');

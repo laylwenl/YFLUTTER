@@ -15,7 +15,7 @@
 ### 基本用法
 
 ```dart
-import 'package:cloud_coding_archiving/app/widgets/common_date_picker/common_date_picker.dart';
+import 'package:food_app/app/widgets/common_date_picker/common_date_picker.dart';
 
 // 选择日期（年月日）
 CommonDatePicker.showDatePicker(
@@ -102,7 +102,7 @@ dependencies:
 ## 在 Controller 中使用示例
 
 ```dart
-import 'package:cloud_coding_archiving/app/widgets/common_date_picker/common_date_picker.dart';
+import 'package:food_app/app/widgets/common_date_picker/common_date_picker.dart';
 
 class FoodAddController extends GetxController {
   final form = <String, dynamic>{
@@ -139,7 +139,7 @@ class FoodAddController extends GetxController {
 ## 在 View 中使用示例
 
 ```dart
-import 'package:cloud_coding_archiving/app/widgets/common_form/common_form_item.dart';
+import 'package:food_app/app/widgets/common_form/common_form_item.dart';
 
 // 在表单中使用
 CommonFormItem(

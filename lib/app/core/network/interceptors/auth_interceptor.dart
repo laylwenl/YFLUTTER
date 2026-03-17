@@ -11,6 +11,7 @@ class AuthInterceptor extends Interceptor {
     '/auth/login',
     '/auth/register',
     '/user/register',
+    '/system/app-agreement/version', // 协议接口无需登录
   ];
 
   @override

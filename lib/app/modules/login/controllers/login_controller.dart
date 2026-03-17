@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../controllers/auth_controller.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/toast_util.dart';
+import '../../../routes/app_pages.dart';
 
 /// 登录控制器
 class LoginController extends GetxController {
@@ -41,8 +42,8 @@ class LoginController extends GetxController {
     // passwordController.text = '5*056Wu]AMGk';
     // usernameController.text = 'cyadmin';
     // passwordController.text = '^kmPPtE#v)0k';
-    // usernameController.text = 'SC20260312015';
-    // passwordController.text = '18310994946';
+    // usernameController.text = 'CY20260226002';
+    // passwordController.text = '13156258989';
   }
 
   /// 切换密码可见性
@@ -106,12 +107,12 @@ class LoginController extends GetxController {
 
   /// 跳转到用户协议
   void goToUserAgreement() {
-    Get.toNamed('/agreement/user');
+    Get.toNamed(Routes.USER_AGREEMENT);
   }
 
   /// 跳转到隐私政策
   void goToPrivacyPolicy() {
-    Get.toNamed('/agreement/privacy');
+    Get.toNamed(Routes.PRIVACY_POLICY);
   }
 
   /// 忘记密码

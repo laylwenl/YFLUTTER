@@ -41,25 +41,25 @@ class FoodAddView extends GetView<FoodAddController> {
                 ],
               ),
             ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(AppConstants.spacingMedium),
-              child: Obx(
-                () => BrnBigMainButton(
-                  title: controller.isEdit.value ? '保存修改' : '保存食品信息',
-                  onTap: controller.submitting.value
-                      ? null
-                      : controller.handleSubmit,
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                color: Colors.white,
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
+                child: Obx(
+                  () => BrnBigMainButton(
+                    title: controller.isEdit.value ? '保存修改' : '保存食品信息',
+                    onTap: controller.submitting.value
+                        ? null
+                        : controller.handleSubmit,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -90,20 +90,11 @@ class FoodAddView extends GetView<FoodAddController> {
                     title: '食品名称',
                     hint: '请输入食品名称',
                     isRequire: true,
-                    error: controller.formErrors['foodName'] ?? '',
-                    controller:
-                        TextEditingController(
-                            text: controller.form['foodName'] ?? '',
-                          )
-                          ..selection = TextSelection.fromPosition(
-                            TextPosition(
-                              offset:
-                                  (controller.form['foodName'] ?? '').length,
-                            ),
-                          ),
+                    isEdit: controller.canOperate.value,
+                    rules: controller.getFieldRules('foodName'),
+                    controller: controller.foodNameController,
                     onChanged: (v) {
                       controller.form['foodName'] = v;
-                      controller.formErrors.remove('foodName');
                     },
                   ),
                 ),
@@ -114,20 +105,11 @@ class FoodAddView extends GetView<FoodAddController> {
                     title: '生产厂家',
                     hint: '请输入生产厂家',
                     isRequire: true,
-                    error: controller.formErrors['manufacturer'] ?? '',
-                    controller:
-                        TextEditingController(
-                            text: controller.form['manufacturer'] ?? '',
-                          )
-                          ..selection = TextSelection.fromPosition(
-                            TextPosition(
-                              offset: (controller.form['manufacturer'] ?? '')
-                                  .length,
-                            ),
-                          ),
+                    isEdit: controller.canOperate.value,
+                    rules: controller.getFieldRules('manufacturer'),
+                    controller: controller.manufacturerController,
                     onChanged: (v) {
                       controller.form['manufacturer'] = v;
-                      controller.formErrors.remove('manufacturer');
                     },
                   ),
                 ),
@@ -138,20 +120,11 @@ class FoodAddView extends GetView<FoodAddController> {
                     title: '生产批次',
                     hint: '请输入生产批次',
                     isRequire: true,
-                    error: controller.formErrors['batchNumber'] ?? '',
-                    controller:
-                        TextEditingController(
-                            text: controller.form['batchNumber'] ?? '',
-                          )
-                          ..selection = TextSelection.fromPosition(
-                            TextPosition(
-                              offset:
-                                  (controller.form['batchNumber'] ?? '').length,
-                            ),
-                          ),
+                    isEdit: controller.canOperate.value,
+                    rules: controller.getFieldRules('batchNumber'),
+                    controller: controller.batchNumberController,
                     onChanged: (v) {
                       controller.form['batchNumber'] = v;
-                      controller.formErrors.remove('batchNumber');
                     },
                   ),
                 ),
@@ -162,13 +135,14 @@ class FoodAddView extends GetView<FoodAddController> {
                     title: '生产日期',
                     hint: '请选择生产日期',
                     isRequire: true,
-                    isEdit: true,
-                    error: controller.formErrors['createdAt'] ?? '',
+                    isEdit: controller.canOperate.value,
+                    rules: controller.getFieldRules('createdAt'),
                     value: controller.form['createdAt'],
-                    onTap: () {
-                      controller.selectDate(context, 'createdAt');
-                      controller.formErrors.remove('createdAt');
-                    },
+                    onTap: controller.canOperate.value
+                        ? () {
+                            controller.selectDate(context, 'createdAt');
+                          }
+                        : null,
                   ),
                 ),
                 // 类别 - 文本选择
@@ -178,89 +152,90 @@ class FoodAddView extends GetView<FoodAddController> {
                     title: '类别',
                     hint: '请选择类别',
                     isRequire: true,
-                    isEdit: true,
-                    error: controller.formErrors['category'] ?? '',
+                    isEdit: controller.canOperate.value,
+                    rules: controller.getFieldRules('category'),
                     value: controller.categoryOptions.firstWhereOrNull(
                       (opt) =>
                           opt['value'].toString() ==
                           controller.form['category']?.toString(),
                     )?['label'],
-                    onTap: () {
-                      controller.selectCategory(context);
-                      controller.formErrors.remove('category');
-                    },
+                    onTap: controller.canOperate.value
+                        ? () {
+                            controller.selectCategory(context);
+                          }
+                        : null,
                   ),
                 ),
                 // 食品来源 - 文本选择
-                Obx(
-                  () => CommonFormItem(
-                    type: CommonFormItemType.textSelect,
-                    title: '食品来源',
-                    hint: '请选择食品来源',
-                    isRequire: true,
-                    isEdit: true,
-                    error: controller.formErrors['source'] ?? '',
-                    value: controller.sourceOptions.firstWhereOrNull(
-                      (opt) =>
-                          opt['value'].toString() ==
-                          controller.form['source']?.toString(),
-                    )?['label'],
-                    onTap: () {
-                      controller.selectSource(context);
-                      controller.formErrors.remove('source');
-                    },
+                if (controller.canOperate.value)
+                  Obx(
+                    () => CommonFormItem(
+                      type: CommonFormItemType.textSelect,
+                      title: '食品来源',
+                      hint: '请选择食品来源',
+                      isRequire: true,
+                      isEdit: true,
+                      rules: controller.getFieldRules('source'),
+                      value: controller.sourceOptions.firstWhereOrNull(
+                        (opt) =>
+                            opt['value'].toString() ==
+                            controller.form['source']?.toString(),
+                      )?['label'],
+                      onTap: () {
+                        controller.selectSource(context);
+                      },
+                    ),
                   ),
-                ),
                 // 供应商 - 文本选择
+                if (controller.canOperate.value)
+                  Obx(
+                    () => CommonFormItem(
+                      type: CommonFormItemType.textSelect,
+                      title: '供应商',
+                      hint: controller.getSupplierHint(),
+                      isRequire: controller.isSupplierSourceSelected(),
+                      isEdit: !controller.isSupplierDisabled.value,
+                      rules: controller.getFieldRules('supplier'),
+                      backgroundColor: controller.isSupplierDisabled.value
+                          ? const Color(0xFFF5F5F5)
+                          : null,
+                      value:
+                          controller.form['supplierName']?.toString().isEmpty ??
+                              true
+                          ? null
+                          : controller.form['supplierName'],
+                      onTap: () {
+                        controller.openSupplierSelector();
+                      },
+                    ),
+                  ),
+                // 过期日期 - 文本选择
                 Obx(
                   () => CommonFormItem(
                     type: CommonFormItemType.textSelect,
-                    title: '供应商',
-                    hint: controller.getSupplierHint(),
-                    isRequire: controller.isSupplierSourceSelected(),
-                    isEdit: !controller.isSupplierDisabled.value,
-                    error: controller.formErrors['supplier'] ?? '',
-                    backgroundColor: controller.isSupplierDisabled.value
-                        ? const Color(0xFFF5F5F5)
+                    title: '过期日期',
+                    hint: '请选择过期日期',
+                    isRequire: false,
+                    isEdit: controller.canOperate.value,
+                    value: controller.form['expiresAt'],
+                    onTap: controller.canOperate.value
+                        ? () => controller.selectDate(context, 'expiresAt')
                         : null,
-                    value:
-                        controller.form['supplierName']?.toString().isEmpty ??
-                            true
-                        ? null
-                        : controller.form['supplierName'],
-                    onTap: () {
-                      controller.openSupplierSelector();
-                      controller.formErrors.remove('supplier');
-                    },
                   ),
-                ),
-                // 过期日期 - 文本选择
-                CommonFormItem(
-                  type: CommonFormItemType.textSelect,
-                  title: '过期日期',
-                  hint: '请选择过期日期',
-                  isRequire: false,
-                  isEdit: true,
-                  value: controller.form['expiresAt'],
-                  onTap: () => controller.selectDate(context, 'expiresAt'),
                 ),
                 // 规格 - 文本输入
-                CommonFormItem(
-                  type: CommonFormItemType.text,
-                  title: '规格',
-                  hint: '请输入规格',
-                  isRequire: false,
-                  controller:
-                      TextEditingController(
-                          text: controller.form['specifications'] ?? '',
-                        )
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset: (controller.form['specifications'] ?? '')
-                                .length,
-                          ),
-                        ),
-                  onChanged: (v) => controller.form['specifications'] = v,
+                Obx(
+                  () => CommonFormItem(
+                    type: CommonFormItemType.text,
+                    title: '规格',
+                    hint: '请输入规格',
+                    isRequire: false,
+                    isEdit: controller.canOperate.value,
+                    controller: controller.specificationsController,
+                    onChanged: (v) {
+                      controller.form['specifications'] = v;
+                    },
+                  ),
                 ),
                 // 检验报告编号 - 文本输入
                 Obx(
@@ -269,63 +244,54 @@ class FoodAddView extends GetView<FoodAddController> {
                     title: '检验报告编号',
                     hint: '请输入检验报告编号',
                     isRequire: controller.isMeatCategory.value,
-                    error: controller.formErrors['inspectionReportNo'] ?? '',
-                    controller:
-                        TextEditingController(
-                            text: controller.form['inspectionReportNo'] ?? '',
-                          )
-                          ..selection = TextSelection.fromPosition(
-                            TextPosition(
-                              offset:
-                                  (controller.form['inspectionReportNo'] ?? '')
-                                      .length,
-                            ),
-                          ),
+                    isEdit: controller.canOperate.value,
+                    controller: controller.inspectionReportNoController,
                     onChanged: (v) {
                       controller.form['inspectionReportNo'] = v;
-                      controller.formErrors.remove('inspectionReportNo');
                     },
                   ),
                 ),
                 // 是否清真 - 横向单选
-                CommonFormItem(
-                  type: CommonFormItemType.radio,
-                  title: '是否清真',
-                  isRequire: false,
-                  value: controller.halalOptions.firstWhereOrNull(
-                    (opt) => opt['value'] == controller.form['isHalalUi'],
-                  )?['label'],
-                  options: controller.halalOptions
-                      .map((opt) => opt['label'] as String)
-                      .toList(),
-                  onRadioChanged: (oldValue, newValue) {
-                    if (newValue != null) {
-                      final selectedOption = controller.halalOptions
-                          .firstWhereOrNull((opt) => opt['label'] == newValue);
-                      if (selectedOption != null) {
-                        controller.form['isHalalUi'] = selectedOption['value'];
-                      }
-                    }
-                  },
+                Obx(
+                  () => CommonFormItem(
+                    type: CommonFormItemType.radio,
+                    title: '是否清真',
+                    isRequire: false,
+                    isEdit: controller.canOperate.value,
+                    value: controller.halalOptions.firstWhereOrNull(
+                      (opt) => opt['value'] == controller.form['isHalalUi'],
+                    )?['label'],
+                    options: controller.halalOptions
+                        .map((opt) => opt['label'] as String)
+                        .toList(),
+                    onRadioChanged: controller.canOperate.value
+                        ? (oldValue, newValue) {
+                            if (newValue != null) {
+                              final selectedOption = controller.halalOptions
+                                  .firstWhereOrNull(
+                                    (opt) => opt['label'] == newValue,
+                                  );
+                              if (selectedOption != null) {
+                                controller.form['isHalalUi'] =
+                                    selectedOption['value'];
+                              }
+                            }
+                          }
+                        : null,
+                  ),
                 ),
                 // 配料表 - 多行文本输入
-                CommonFormItem(
-                  type: CommonFormItemType.textBlock,
-                  title: '配料表',
-                  hint: '请输入配料表',
-                  isRequire: false,
-                  maxCharCount: 500,
-                  controller:
-                      TextEditingController(
-                          text: controller.form['ingredients'] ?? '',
-                        )
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset:
-                                (controller.form['ingredients'] ?? '').length,
-                          ),
-                        ),
-                  onChanged: (v) => controller.form['ingredients'] = v,
+                Obx(
+                  () => CommonFormItem(
+                    type: CommonFormItemType.textBlock,
+                    title: '配料表',
+                    hint: '请输入配料表',
+                    isRequire: false,
+                    isEdit: controller.canOperate.value,
+                    maxCharCount: 500,
+                    controller: controller.ingredientsController,
+                    onChanged: (v) => controller.form['ingredients'] = v,
+                  ),
                 ),
               ],
             ),
@@ -336,106 +302,177 @@ class FoodAddView extends GetView<FoodAddController> {
   }
 
   Widget _buildCooperativeEnterprises(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
-        border: Border.all(color: const Color(0xFFF1F6FF), width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 使用 SectionTitle 组件
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
-            child: SectionTitle(title: '合作企业', marginBottom: 0),
-          ),
-          const Divider(height: 1, color: Color(0xFFF1F6FF)),
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
-            child: Column(
-              children: [
-                Obx(() {
-                  if (controller.cooperativeEnterprises.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.all(AppConstants.spacingLarge),
-                      child: Text(
-                        '暂无合作企业',
-                        style: TextStyle(color: Color(0xFF999999)),
-                      ),
-                    );
-                  }
-                  return Column(
-                    children: controller.cooperativeEnterprises
-                        .map(
-                          (e) => Container(
-                            margin: const EdgeInsets.only(
-                              bottom: AppConstants.spacingSmall,
-                            ),
-                            padding: const EdgeInsets.all(
-                              AppConstants.spacingMedium,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF5F5F5),
-                              borderRadius: BorderRadius.circular(
-                                AppConstants.radiusSmall - 2,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(child: Text(e['name'] ?? '')),
-                                GestureDetector(
-                                  onTap: () =>
-                                      controller.removeCooperativeEnterprise(
-                                        (e['id'] as num).toInt(),
-                                      ),
-                                  child: const Icon(
-                                    Icons.delete_outline,
-                                    size: 18,
-                                    color: Color(0xFFFF4D4F),
+    return Column(
+      children: [
+        // 供应商模块（仅在 canOperate 为 false 时显示）
+        if (!controller.canOperate.value)
+          Obx(() {
+            final food = controller.foodDetail.value;
+            if (food?.supplierList == null || food!.supplierList!.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return Container(
+              margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
+                border: Border.all(color: const Color(0xFFF1F6FF), width: 1),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(AppConstants.spacingLarge),
+                    child: SectionTitle(title: '供应商', marginBottom: 0),
+                  ),
+                  const Divider(height: 1, color: Color(0xFFF1F6FF)),
+                  Padding(
+                    padding: const EdgeInsets.all(AppConstants.spacingLarge),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: (food.supplierList as List).asMap().entries.map(
+                        (entry) {
+                          final isLast =
+                              entry.key ==
+                              (food.supplierList as List).length - 1;
+                          final supplier = entry.value;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: AppConstants.spacingSmall,
+                                ),
+                                child: Text(
+                                  supplier.name ?? '-',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Color(0xFF333333),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  );
-                }),
-                const SizedBox(height: AppConstants.spacingMedium),
-                GestureDetector(
-                  onTap: () => controller.openEnterpriseSelector(),
-                  child: Container(
-                    padding: const EdgeInsets.all(AppConstants.spacingMedium),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xFF3C6FD1)),
-                      borderRadius: BorderRadius.circular(
-                        AppConstants.radiusSmall - 2,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.add,
-                          size: 18,
-                          color: Color(0xFF3C6FD1),
-                        ),
-                        const SizedBox(width: AppConstants.spacingSmall),
-                        const Text(
-                          '添加合作企业',
-                          style: TextStyle(color: Color(0xFF3C6FD1)),
-                        ),
-                      ],
+                              ),
+                              if (!isLast)
+                                const Divider(
+                                  height: 1,
+                                  color: Color(0xFFF1F6FF),
+                                ),
+                            ],
+                          );
+                        },
+                      ).toList(),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            );
+          }),
+        // 合作企业模块
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
+            border: Border.all(color: const Color(0xFFF1F6FF), width: 1),
           ),
-        ],
-      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 使用 SectionTitle 组件
+              Padding(
+                padding: const EdgeInsets.all(AppConstants.spacingLarge),
+                child: SectionTitle(title: '合作企业', marginBottom: 0),
+              ),
+              const Divider(height: 1, color: Color(0xFFF1F6FF)),
+              Padding(
+                padding: const EdgeInsets.all(AppConstants.spacingLarge),
+                child: Column(
+                  children: [
+                    Obx(() {
+                      if (controller.cooperativeEnterprises.isEmpty) {
+                        return const Padding(
+                          padding: EdgeInsets.all(AppConstants.spacingLarge),
+                          child: Text(
+                            '暂无合作企业',
+                            style: TextStyle(color: Color(0xFF999999)),
+                          ),
+                        );
+                      }
+                      return Column(
+                        children: controller.cooperativeEnterprises
+                            .map(
+                              (e) => Container(
+                                margin: const EdgeInsets.only(
+                                  bottom: AppConstants.spacingSmall,
+                                ),
+                                padding: const EdgeInsets.all(
+                                  AppConstants.spacingMedium,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF5F5F5),
+                                  borderRadius: BorderRadius.circular(
+                                    AppConstants.radiusSmall - 2,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(child: Text(e['name'] ?? '')),
+                                    GestureDetector(
+                                      onTap: () => controller
+                                          .removeCooperativeEnterprise(
+                                            (e['id'] as num).toInt(),
+                                          ),
+                                      child: const Icon(
+                                        Icons.delete_outline,
+                                        size: 18,
+                                        color: Color(0xFFFF4D4F),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      );
+                    }),
+                    const SizedBox(height: AppConstants.spacingMedium),
+                    if (controller.canOperate.value)
+                      GestureDetector(
+                        onTap: () => controller.openEnterpriseSelector(),
+                        child: Container(
+                          padding: const EdgeInsets.all(
+                            AppConstants.spacingMedium,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: const Color(0xFF3C6FD1)),
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.radiusSmall - 2,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.add,
+                                size: 18,
+                                color: Color(0xFF3C6FD1),
+                              ),
+                              const SizedBox(width: AppConstants.spacingSmall),
+                              const Text(
+                                '添加合作企业',
+                                style: TextStyle(color: Color(0xFF3C6FD1)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -504,39 +541,118 @@ class FoodAddView extends GetView<FoodAddController> {
           ],
         ),
         const SizedBox(height: AppConstants.spacingSmall),
-        GestureDetector(
-          onTap: () {
-            onTap();
-            if (errorText != null) {
-              controller.formErrors.remove('inspectionReport');
-            }
-          },
-          child: Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFD8D8D8)),
-              borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
-              color: const Color(0xFFFAFAFA),
-            ),
-            child: imageUrl != null && imageUrl.isNotEmpty
-                ? ClipRRect(
+        imageUrl != null && imageUrl.isNotEmpty
+            ? Stack(
+                children: [
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xFFD8D8D8)),
+                      borderRadius: BorderRadius.circular(
+                        AppConstants.radiusSmall,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        AppConstants.radiusSmall,
+                      ),
+                      child: Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (c, e, s) => const Icon(Icons.image),
+                      ),
+                    ),
+                  ),
+                  // 预览按钮
+                  Positioned(
+                    bottom: 4,
+                    left: 4,
+                    child: GestureDetector(
+                      onTap: () {
+                        Get.to(() => ImagePreview(imageUrl: imageUrl));
+                      },
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.black.withOpacity(0.6),
+                        ),
+                        child: const Icon(
+                          Icons.visibility,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // 删除按钮
+                  if (controller.canOperate.value)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: GestureDetector(
+                        onTap: () {
+                          controller.form['inspectionReportUrl'] = '';
+                          controller.formErrors.remove('inspectionReport');
+                        },
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.red,
+                          ),
+                          child: const Icon(
+                            Icons.close,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              )
+            : GestureDetector(
+                onTap: () {
+                  if (!controller.canOperate.value) {
+                    Get.snackbar('提示', '非自建食品不能上传$label');
+                    return;
+                  }
+                  onTap();
+                  if (errorText != null) {
+                    controller.formErrors.remove('inspectionReport');
+                  }
+                },
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: controller.canOperate.value
+                          ? const Color(0xFFD8D8D8)
+                          : const Color(0xFFE8E8E8),
+                    ),
                     borderRadius: BorderRadius.circular(
                       AppConstants.radiusSmall,
                     ),
-                    child: Image.network(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (c, e, s) => _buildPlaceholder(),
-                    ),
-                  )
-                : _buildPlaceholder(),
-          ),
-        ),
+                    color: controller.canOperate.value
+                        ? const Color(0xFFFAFAFA)
+                        : const Color(0xFFF5F5F5),
+                  ),
+                  child: _buildPlaceholder(),
+                ),
+              ),
         const SizedBox(height: AppConstants.spacingXSmall),
-        const Text(
+        Text(
           '仅支持图片格式（JPG、PNG等），单个文件不超过10MB',
-          style: TextStyle(fontSize: 12, color: Color(0xFF999999)),
+          style: TextStyle(
+            fontSize: 12,
+            color: controller.canOperate.value
+                ? const Color(0xFF999999)
+                : const Color(0xFFCCCCCC),
+          ),
         ),
         // 错误提示
         if (errorText != null && errorText.isNotEmpty) ...[
@@ -563,48 +679,66 @@ class FoodAddView extends GetView<FoodAddController> {
               spacing: AppConstants.spacingSmall,
               runSpacing: AppConstants.spacingSmall,
               children: controller.attachments.asMap().entries.map((entry) {
+                final index = entry.key;
                 return Stack(
                   children: [
-                    Container(
-                      width: 70,
-                      height: 70,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(
-                          AppConstants.radiusSmall - 2,
-                        ),
-                        color: const Color(0xFFF5F5F5),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                          AppConstants.radiusSmall - 2,
-                        ),
-                        child: Image.network(
-                          entry.value['fileUrl'] ?? '',
-                          fit: BoxFit.cover,
-                          errorBuilder: (c, e, s) => const Icon(Icons.image),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: GestureDetector(
-                        onTap: () => controller.removeAttachment(entry.key),
-                        child: Container(
-                          width: 20,
-                          height: 20,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.red,
+                    GestureDetector(
+                      onTap: () {
+                        // 多张图片预览
+                        final imageUrls = controller.attachments
+                            .map((a) => a['fileUrl'] as String? ?? '')
+                            .where((url) => url.isNotEmpty)
+                            .toList()
+                            .cast<String>();
+                        Get.to(
+                          () => ImageGalleryPreview(
+                            imageUrls: imageUrls,
+                            initialIndex: index,
                           ),
-                          child: const Icon(
-                            Icons.close,
-                            size: 12,
-                            color: Colors.white,
+                        );
+                      },
+                      child: Container(
+                        width: 70,
+                        height: 70,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            AppConstants.radiusSmall - 2,
+                          ),
+                          color: const Color(0xFFF5F5F5),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            AppConstants.radiusSmall - 2,
+                          ),
+                          child: Image.network(
+                            entry.value['fileUrl'] ?? '',
+                            fit: BoxFit.cover,
+                            errorBuilder: (c, e, s) => const Icon(Icons.image),
                           ),
                         ),
                       ),
                     ),
+                    if (controller.canOperate.value)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: GestureDetector(
+                          onTap: () => controller.removeAttachment(entry.key),
+                          child: Container(
+                            width: 20,
+                            height: 20,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.red,
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              size: 12,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 );
               }).toList(),

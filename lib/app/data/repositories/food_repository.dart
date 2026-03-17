@@ -46,16 +46,16 @@ class FoodRepository {
     await _provider.deleteFood(id);
   }
 
-  /// 获取食品列表（简化版，用于选择器）
-  Future<List<FoodModel>> getFoods({
-    String? foodName,
-    int pageSize = 100,
-  }) async {
-    final result = await getFoodList(
-      pageNum: 1,
-      pageSize: pageSize,
-      foodName: foodName,
-    );
-    return result.list;
+  /// 检查合作企业是否可以删除
+  Future<Map<String, dynamic>> checkPartnerCanDelete(
+    int foodId,
+    int partnerId,
+  ) async {
+    return await _provider.checkPartnerCanDelete(foodId, partnerId);
+  }
+
+  /// 检查食品是否存在进货台账
+  Future<bool> checkPurchaseLedgerExists(int foodId) async {
+    return await _provider.checkPurchaseLedgerExists(foodId);
   }
 }

@@ -68,8 +68,8 @@ class AuthProvider {
     required String oldPassword,
     required String newPassword,
   }) async {
-    await _client.post<void>(
-      '/auth/change-password',
+    await _client.put<void>(
+      '/user/password/change',
       data: {'oldPassword': oldPassword, 'newPassword': newPassword},
     );
   }

@@ -16,9 +16,9 @@
     <uses-feature android:name="android.hardware.camera.autofocus" />
     
     <application
-        android:label="cloud_coding_archiving"
+        android:label="智慧食安"
         android:name=".MyApplication"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/launcher_icon"
         android:requestLegacyExternalStorage="true"
         android:usesCleartextTraffic="true"
         tools:replace="android:appComponentFactory"

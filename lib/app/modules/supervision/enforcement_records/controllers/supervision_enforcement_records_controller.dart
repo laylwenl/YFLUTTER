@@ -5,6 +5,7 @@ import '../../../../data/models/enforcement_file.dart';
 import '../../../../services/file_storage_service.dart';
 import '../../../../services/file_upload_service.dart';
 import '../../../../core/utils/toast_util.dart';
+import '../../../../widgets/index.dart';
 
 /// 执法文件（用于显示）
 class EnforcementFileDisplay {
@@ -382,6 +383,21 @@ class SupervisionEnforcementRecordsController extends GetxController {
     } finally {
       _isUploading = false;
     }
+  }
+
+  /// 预览图片
+  void previewImage(EnforcementFileDisplay file) {
+    if (file.type != FileType.photo) {
+      ToastUtil.warning('只支持预览图片');
+      return;
+    }
+
+    // 从存储中获取原始文件记录
+    final allFiles = fileStorageService.getAllFiles();
+    final originalFile = allFiles.firstWhere((f) => f.id == file.id);
+
+    // 使用统一的图片预览组件，本地文件使用 file:// 协议
+    Get.to(() => ImagePreview(imageUrl: 'file://${originalFile.filePath}'));
   }
 
   /// 删除文件

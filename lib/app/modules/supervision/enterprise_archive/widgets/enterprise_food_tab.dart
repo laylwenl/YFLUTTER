@@ -140,8 +140,8 @@ class _EnterpriseFoodTabState extends State<EnterpriseFoodTab> {
   Widget _buildInfoItem(String label, String value) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: AppConstants.spacingMedium,
-        vertical: AppConstants.spacingMedium,
+        horizontal: AppConstants.spacingSmall,
+        vertical: AppConstants.spacingXSmall,
       ),
       decoration: BoxDecoration(color: const Color(0xFFF1F6FF)),
       child: Row(
@@ -157,7 +157,7 @@ class _EnterpriseFoodTabState extends State<EnterpriseFoodTab> {
             child: Text(
               value,
               style: const TextStyle(fontSize: 14, color: Color(0xFF333333)),
-              textAlign: TextAlign.left,
+              textAlign: TextAlign.right,
             ),
           ),
         ],

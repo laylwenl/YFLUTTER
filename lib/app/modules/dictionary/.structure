@@ -36,7 +36,7 @@ dictionary/
 
 使用方式
 --------
-import 'package:cloud_coding_archiving/app/modules/dictionary/index.dart';
+import 'package:food_app/app/modules/dictionary/index.dart';
 
 参考
 ----

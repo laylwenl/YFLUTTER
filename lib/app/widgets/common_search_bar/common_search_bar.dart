@@ -1,4 +1,4 @@
-import 'package:cloud_coding_archiving/app/core/constants/app_constants.dart';
+import 'package:food_app/app/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 
 /// 通用搜索框组件 - 完全按照 uni 项目 SearchBar 样式

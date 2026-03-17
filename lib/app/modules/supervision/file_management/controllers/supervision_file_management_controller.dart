@@ -8,12 +8,15 @@ import 'package:open_file/open_file.dart';
 import 'dart:io';
 import '../../../../data/models/law_record_model.dart';
 import '../../../../data/providers/law_record_provider.dart';
+import '../../../../widgets/index.dart';
 
 class SupervisionFileManagementController extends GetxController {
   final LawRecordProvider _provider = LawRecordProvider();
-  
+
   // Android 平台通道
-  static const platform = MethodChannel('com.example.cloud_coding_archiving/gallery');
+  static const platform = MethodChannel(
+    'com.example.food_app/gallery',
+  );
 
   // 查询参数
   final fileName = ''.obs;
@@ -36,7 +39,7 @@ class SupervisionFileManagementController extends GetxController {
   // 批量管理模式
   final isBatchMode = false.obs;
   final selectedIds = <dynamic>[].obs;
-  
+
   // 下载状态标志
   bool _isDownloading = false;
 
@@ -60,27 +63,10 @@ class SupervisionFileManagementController extends GetxController {
         value: '',
         title: '文件类型',
         children: [
-          BrnSelectionEntity(
-            key: '',
-            value: '',
-            title: '全部',
-            isSelected: true,
-          ),
-          BrnSelectionEntity(
-            key: 'video',
-            value: 'video',
-            title: '视频',
-          ),
-          BrnSelectionEntity(
-            key: 'image',
-            value: 'image',
-            title: '图片',
-          ),
-          BrnSelectionEntity(
-            key: 'audio',
-            value: 'audio',
-            title: '音频',
-          ),
+          BrnSelectionEntity(key: '', value: '', title: '全部', isSelected: true),
+          BrnSelectionEntity(key: 'video', value: 'video', title: '视频'),
+          BrnSelectionEntity(key: 'image', value: 'image', title: '图片'),
+          BrnSelectionEntity(key: 'audio', value: 'audio', title: '音频'),
         ],
       ),
       // 文件名筛选（输入框）
@@ -222,22 +208,22 @@ class SupervisionFileManagementController extends GetxController {
       Get.showOverlay(
         asyncFunction: () async {
           final urls = await _provider.getLawRecordUrls(item.id);
-          
+
           // 根据文件类型处理预览
           if (item.fileCategory == 'image') {
-            // 图片使用内置预览
-            Get.to(() => ImagePreviewPage(
-              imageUrl: urls.previewUrl,
-              fileName: item.fileName,
-            ));
-          } else if (item.fileCategory == 'video' || item.fileCategory == 'audio') {
+            // 图片使用公共预览组件
+            Get.to(() => ImagePreview(imageUrl: urls.previewUrl));
+          } else if (item.fileCategory == 'video' ||
+              item.fileCategory == 'audio') {
             // 视频和音频：下载后用系统播放器打开
-            await _downloadAndOpenFile(urls.previewUrl, item.fileName, item.fileCategory);
+            await _downloadAndOpenFile(
+              urls.previewUrl,
+              item.fileName,
+              item.fileCategory,
+            );
           }
         },
-        loadingWidget: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loadingWidget: const Center(child: CircularProgressIndicator()),
       );
     } catch (e) {
       Get.snackbar('错误', '获取预览链接失败: $e');
@@ -245,7 +231,11 @@ class SupervisionFileManagementController extends GetxController {
   }
 
   /// 下载文件并用系统播放器打开
-  Future<void> _downloadAndOpenFile(String url, String fileName, String fileType) async {
+  Future<void> _downloadAndOpenFile(
+    String url,
+    String fileName,
+    String fileType,
+  ) async {
     try {
       // 显示下载进度
       Get.dialog(
@@ -265,10 +255,7 @@ class SupervisionFileManagementController extends GetxController {
                   SizedBox(height: 20),
                   Text(
                     '正在下载...',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Color(0xFF333333),
-                    ),
+                    style: TextStyle(fontSize: 16, color: Color(0xFF333333)),
                   ),
                 ],
               ),
@@ -281,16 +268,16 @@ class SupervisionFileManagementController extends GetxController {
       // 获取临时目录
       final tempDir = await getTemporaryDirectory();
       final filePath = '${tempDir.path}/$fileName';
-      
+
       // 下载文件
       final dio = Dio();
       await dio.download(url, filePath);
-      
+
       Get.back(); // 关闭下载进度对话框
 
       // 使用 open_file 打开文件
       final result = await OpenFile.open(filePath);
-      
+
       if (result.type != ResultType.done) {
         Get.snackbar(
           '提示',
@@ -313,10 +300,10 @@ class SupervisionFileManagementController extends GetxController {
       Get.snackbar('提示', '正在下载中，请稍候...');
       return;
     }
-    
+
     _isDownloading = true;
     bool dialogOpened = false;
-    
+
     try {
       // 使用 showDialog 而不是 Get.dialog，这样更容易控制
       showDialog(
@@ -338,10 +325,7 @@ class SupervisionFileManagementController extends GetxController {
                   SizedBox(height: 20),
                   Text(
                     '正在下载...',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Color(0xFF333333),
-                    ),
+                    style: TextStyle(fontSize: 16, color: Color(0xFF333333)),
                   ),
                 ],
               ),
@@ -354,11 +338,15 @@ class SupervisionFileManagementController extends GetxController {
       final urls = await _provider.getLawRecordUrls(item.id);
       String message = '';
       bool success = false;
-      
+
       try {
         if (item.fileCategory == 'image' || item.fileCategory == 'video') {
           // 图片和视频：保存到相册
-          await _saveToGallery(urls.downloadUrl, item.fileName, item.fileCategory);
+          await _saveToGallery(
+            urls.downloadUrl,
+            item.fileName,
+            item.fileCategory,
+          );
           message = '${item.fileCategory == 'image' ? '图片' : '视频'}已保存到相册';
           success = true;
         } else {
@@ -371,29 +359,21 @@ class SupervisionFileManagementController extends GetxController {
         message = '$e';
         success = false;
       }
-      
+
       // 关闭对话框
       if (dialogOpened) {
         Navigator.of(Get.context!).pop();
         dialogOpened = false;
       }
-      
+
       // 等待对话框完全关闭后再显示 snackbar
       await Future.delayed(const Duration(milliseconds: 300));
-      
+
       // 显示结果
       if (success) {
-        Get.snackbar(
-          '下载成功',
-          message,
-          duration: const Duration(seconds: 3),
-        );
+        Get.snackbar('下载成功', message, duration: const Duration(seconds: 3));
       } else {
-        Get.snackbar(
-          '下载失败',
-          message,
-          duration: const Duration(seconds: 3),
-        );
+        Get.snackbar('下载失败', message, duration: const Duration(seconds: 3));
       }
     } catch (e) {
       // 关闭对话框
@@ -404,10 +384,10 @@ class SupervisionFileManagementController extends GetxController {
           // 忽略
         }
       }
-      
+
       // 等待对话框完全关闭后再显示 snackbar
       await Future.delayed(const Duration(milliseconds: 300));
-      
+
       Get.snackbar('下载失败', '$e', duration: const Duration(seconds: 3));
     } finally {
       // 重置下载状态
@@ -416,9 +396,13 @@ class SupervisionFileManagementController extends GetxController {
   }
 
   /// 保存图片或视频到相册
-  Future<void> _saveToGallery(String url, String fileName, String fileType) async {
+  Future<void> _saveToGallery(
+    String url,
+    String fileName,
+    String fileType,
+  ) async {
     Directory? directory;
-    
+
     if (Platform.isAndroid) {
       // Android: 保存到 Pictures 目录（系统相册会自动扫描）
       if (fileType == 'image') {
@@ -429,24 +413,26 @@ class SupervisionFileManagementController extends GetxController {
     } else if (Platform.isIOS) {
       // iOS: 使用应用文档目录
       directory = await getApplicationDocumentsDirectory();
-      directory = Directory('${directory.path}/执法${fileType == 'image' ? '图片' : '视频'}');
+      directory = Directory(
+        '${directory.path}/执法${fileType == 'image' ? '图片' : '视频'}',
+      );
     }
-    
+
     if (directory == null) {
       throw '无法获取存储目录';
     }
-    
+
     // 创建目录（如果不存在）
     if (!await directory.exists()) {
       await directory.create(recursive: true);
     }
-    
+
     final filePath = '${directory.path}/$fileName';
-    
+
     // 下载文件
     final dio = Dio();
     await dio.download(url, filePath);
-    
+
     // 通知系统扫描新文件
     if (Platform.isAndroid) {
       await _notifyMediaStore(filePath);
@@ -465,7 +451,7 @@ class SupervisionFileManagementController extends GetxController {
   /// 保存音频到自定义目录
   Future<void> _saveAudio(String url, String fileName) async {
     Directory? directory;
-    
+
     if (Platform.isAndroid) {
       // Android: 保存到 Download 目录
       directory = Directory('/storage/emulated/0/Download/执法音频');
@@ -474,18 +460,18 @@ class SupervisionFileManagementController extends GetxController {
       directory = await getApplicationDocumentsDirectory();
       directory = Directory('${directory.path}/执法音频');
     }
-    
+
     if (directory == null) {
       throw '无法获取存储目录';
     }
-    
+
     // 创建目录（如果不存在）
     if (!await directory.exists()) {
       await directory.create(recursive: true);
     }
-    
+
     final filePath = '${directory.path}/$fileName';
-    
+
     // 下载文件
     final dio = Dio();
     await dio.download(url, filePath);
@@ -512,9 +498,7 @@ class SupervisionFileManagementController extends GetxController {
               finished.value = false;
               await fetchFileList(false);
             },
-            loadingWidget: const Center(
-              child: CircularProgressIndicator(),
-            ),
+            loadingWidget: const Center(child: CircularProgressIndicator()),
           );
         } catch (e) {
           Get.snackbar('错误', '删除失败: $e');
@@ -554,9 +538,7 @@ class SupervisionFileManagementController extends GetxController {
               finished.value = false;
               await fetchFileList(false);
             },
-            loadingWidget: const Center(
-              child: CircularProgressIndicator(),
-            ),
+            loadingWidget: const Center(child: CircularProgressIndicator()),
           );
         } catch (e) {
           Get.snackbar('错误', '批量删除失败: $e');
@@ -580,82 +562,5 @@ class SupervisionFileManagementController extends GetxController {
       default:
         return 'image';
     }
-  }
-}
-
-// ==================== 预览页面 ====================
-
-/// 图片预览页面
-class ImagePreviewPage extends StatelessWidget {
-  final String imageUrl;
-  final String fileName;
-
-  const ImagePreviewPage({
-    super.key,
-    required this.imageUrl,
-    required this.fileName,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: Text(
-          fileName,
-          style: const TextStyle(color: Colors.white),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.close, color: Colors.white),
-          onPressed: () => Get.back(),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.download, color: Colors.white),
-            onPressed: () {
-              Get.snackbar('提示', '下载功能开发中');
-            },
-          ),
-        ],
-      ),
-      body: Center(
-        child: InteractiveViewer(
-          minScale: 0.5,
-          maxScale: 4.0,
-          child: Image.network(
-            imageUrl,
-            fit: BoxFit.contain,
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return Center(
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  value: loadingProgress.expectedTotalBytes != null
-                      ? loadingProgress.cumulativeBytesLoaded /
-                          loadingProgress.expectedTotalBytes!
-                      : null,
-                ),
-              );
-            },
-            errorBuilder: (context, error, stackTrace) {
-              return const Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error_outline, color: Colors.white, size: 64),
-                    SizedBox(height: 16),
-                    Text(
-                      '图片加载失败',
-                      style: TextStyle(color: Colors.white, fontSize: 16),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
   }
 }

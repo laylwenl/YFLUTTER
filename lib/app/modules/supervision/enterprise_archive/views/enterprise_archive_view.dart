@@ -1,4 +1,4 @@
-import 'package:cloud_coding_archiving/app/core/constants/app_constants.dart';
+import 'package:food_app/app/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../widgets/index.dart';

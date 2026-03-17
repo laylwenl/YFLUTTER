@@ -12,62 +12,113 @@ class FoodDetailView extends GetView<FoodDetailController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CommonAppBar(
-        title: '食品详情',
-        actions: controller.readOnly
-            ? null
-            : [
-                IconButton(
-                  key: _actionKey,
-                  icon: const Icon(Icons.more_vert),
-                  onPressed: () {
-                    CommonPopupMenu.show(
-                      context: context,
-                      anchorKey: _actionKey,
-                      items: ['修改', '删除'],
-                      onItemTap: (index, item) {
-                        if (index == 0) {
-                          // 修改
-                          Get.toNamed(
-                            '/shared/food-add',
-                            arguments: controller.foodId,
-                          );
-                        } else if (index == 1) {
-                          // 删除
-                          _showDeleteDialog(context);
-                        }
-                      },
-                      offsetY: -40,
-                    );
-                  },
-                ),
-              ],
-      ),
-      body: Obx(() {
-        if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+    print('食品详情页视图: readOnly=${controller.readOnly}');
+    return PopScope(
+      canPop: false, // 禁止直接返回
+      onPopInvokedWithResult: (didPop, result) async {
+        if (!didPop) {
+          // 用户尝试返回，手动处理
+          Get.back(result: controller.needRefreshList);
         }
-
-        final food = controller.foodDetail.value;
-        if (food == null) {
-          return const Center(child: CommonEmptyState(title: '暂无数据'));
-        }
-
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(AppConstants.spacingMedium),
-          child: Column(
-            children: [
-              _buildInfoSection(food),
-              if (food.attachments != null && food.attachments!.isNotEmpty) ...[
-                SizedBox(height: AppConstants.spacingMedium),
-                _buildAttachmentsSection(food),
-              ],
-            ],
+      },
+      child: Scaffold(
+        appBar: CommonAppBar(
+          title: '食品详情',
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              // 返回时传递刷新标志
+              Get.back(result: controller.needRefreshList);
+            },
           ),
-        );
-      }),
+          actions: controller.readOnly
+              ? null
+              : [
+                  IconButton(
+                    key: _actionKey,
+                    icon: const Icon(Icons.more_vert),
+                    onPressed: () {
+                      final food = controller.foodDetail.value;
+                      final canDelete = food?.canOperate ?? true;
+                      final items = canDelete ? ['修改', '删除'] : ['修改'];
+
+                      CommonPopupMenu.show(
+                        context: context,
+                        anchorKey: _actionKey,
+                        items: items,
+                        onItemTap: (index, item) {
+                          if (item == '修改') {
+                            // 修改
+                            _handleEdit();
+                          } else if (item == '删除') {
+                            // 删除
+                            _showDeleteDialog(context);
+                          }
+                        },
+                        offsetY: -40,
+                      );
+                    },
+                  ),
+                ],
+        ),
+        body: Obx(() {
+          if (controller.isLoading.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final food = controller.foodDetail.value;
+          if (food == null) {
+            return const Center(child: CommonEmptyState(title: '暂无数据'));
+          }
+
+          return SingleChildScrollView(
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            child: Column(
+              children: [
+                _buildInfoSection(food),
+                // 供应商模块
+                if (food.supplierList != null &&
+                    food.supplierList!.isNotEmpty) ...[
+                  SizedBox(height: AppConstants.spacingMedium),
+                  _buildSupplierSection(food),
+                ],
+                // 合作企业模块
+                if (food.enterpriseList != null &&
+                    food.enterpriseList!.isNotEmpty) ...[
+                  SizedBox(height: AppConstants.spacingMedium),
+                  _buildCooperativeEnterprises(food),
+                ],
+                // 检验报告模块
+                if (food.inspectionReportUrl != null &&
+                    food.inspectionReportUrl!.isNotEmpty) ...[
+                  SizedBox(height: AppConstants.spacingMedium),
+                  _buildInspectionReportSection(food),
+                ],
+                // 附件模块
+                if (food.attachments != null &&
+                    food.attachments!.isNotEmpty) ...[
+                  SizedBox(height: AppConstants.spacingMedium),
+                  _buildAttachmentsSection(food),
+                ],
+              ],
+            ),
+          );
+        }),
+      ),
     );
+  }
+
+  Future<void> _handleEdit() async {
+    final result = await Get.toNamed(
+      '/shared/food-add',
+      arguments: controller.foodId,
+    );
+
+    // 如果从编辑页返回，刷新数据并标记需要刷新列表
+    if (result == true) {
+      await controller.fetchFoodDetail();
+      controller.needRefreshList = true;
+    }
   }
 
   void _showDeleteDialog(BuildContext context) {
@@ -98,27 +149,33 @@ class FoodDetailView extends GetView<FoodDetailController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingLarge),
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: SectionTitle(title: '基本信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingLarge),
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: Column(
               children: [
                 _buildInfoRow('食品名称', food.foodName ?? '-'),
                 _buildInfoRow('生产厂家', food.manufacturer ?? '-'),
                 _buildInfoRow('生产批次', food.batchNumber ?? '-'),
                 _buildInfoRow('生产日期', food.createdAt ?? '-'),
-                _buildInfoRow('类别', _getCategoryLabel(food.category)),
-                _buildInfoRow('食品来源', _getSourceLabel(food.source)),
-                if (food.supplierName != null && food.supplierName!.isNotEmpty)
-                  _buildInfoRow('供应商', food.supplierName!),
+                Obx(
+                  () => _buildInfoRow(
+                    '类别',
+                    controller.getCategoryLabel(food.category),
+                  ),
+                ),
+                Obx(
+                  () => _buildInfoRow(
+                    '食品来源',
+                    controller.getSourceLabel(food.source),
+                  ),
+                ),
                 if (food.expiresAt != null && food.expiresAt!.isNotEmpty)
                   _buildInfoRow('过期日期', food.expiresAt!),
-                if (food.specification != null &&
-                    food.specification!.isNotEmpty)
-                  _buildInfoRow('规格', food.specification!),
+                _buildInfoRow('规格', food.specifications ?? '-'),
                 if (food.inspectionReportNo != null &&
                     food.inspectionReportNo!.isNotEmpty)
                   _buildInfoRow('检验报告编号', food.inspectionReportNo!),
@@ -135,7 +192,7 @@ class FoodDetailView extends GetView<FoodDetailController> {
 
   Widget _buildInfoRow(String label, String value, {bool isLast = false}) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
+      padding: EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
       decoration: BoxDecoration(
         border: isLast
             ? null
@@ -164,6 +221,107 @@ class FoodDetailView extends GetView<FoodDetailController> {
     );
   }
 
+  Widget _buildCooperativeEnterprises(food) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
+        border: Border.all(color: const Color(0xFFF1F6FF), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            child: SectionTitle(title: '合作企业', marginBottom: 0),
+          ),
+          const Divider(height: 1, color: Color(0xFFF1F6FF)),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppConstants.spacingMedium,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: (food.enterpriseList as List).asMap().entries.map((
+                entry,
+              ) {
+                final isLast =
+                    entry.key == (food.enterpriseList as List).length - 1;
+                final enterprise = entry.value;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: AppConstants.spacingMedium,
+                      ),
+                      child: Text(
+                        enterprise.name ?? '-',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF333333),
+                        ),
+                      ),
+                    ),
+                    if (!isLast)
+                      const Divider(height: 1, color: Color(0xFFF1F6FF)),
+                  ],
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInspectionReportSection(food) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
+        border: Border.all(color: const Color(0xFFF1F6FF), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            child: SectionTitle(title: '检验报告', marginBottom: 0),
+          ),
+          const Divider(height: 1, color: Color(0xFFF1F6FF)),
+          Padding(
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            child: GestureDetector(
+              onTap: () {
+                // 单张图片预览
+                Get.to(
+                  () => ImagePreview(imageUrl: food.inspectionReportUrl ?? ''),
+                );
+              },
+              child: Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
+                  border: Border.all(color: const Color(0xFFE5E5E5)),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
+                  child: Image.network(
+                    food.inspectionReportUrl ?? '',
+                    fit: BoxFit.cover,
+                    errorBuilder: (c, e, s) => const Icon(Icons.image),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAttachmentsSection(food) {
     return Container(
       decoration: BoxDecoration(
@@ -175,22 +333,40 @@ class FoodDetailView extends GetView<FoodDetailController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingLarge),
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: SectionTitle(title: '附件', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingLarge),
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: Wrap(
-              spacing: AppConstants.spacingSmall,
-              runSpacing: AppConstants.spacingSmall,
-              children: (food.attachments as List).map((attachment) {
+              spacing: AppConstants.spacingMedium,
+              runSpacing: AppConstants.spacingMedium,
+              children: (food.attachments as List).asMap().entries.map((entry) {
+                final index = entry.key;
+                final attachment = entry.value;
+                final fileUrl = attachment is Map
+                    ? attachment['fileUrl'] as String?
+                    : attachment.fileUrl;
                 return GestureDetector(
                   onTap: () {
-                    // 预览图片
-                    Get.toNamed(
-                      '/image-preview',
-                      arguments: {'imageUrl': attachment['fileUrl']},
+                    // 多张图片预览
+                    final imageUrls = (food.attachments as List)
+                        .map(
+                          (a) =>
+                              (a is Map
+                                  ? a['fileUrl'] as String?
+                                  : a.fileUrl) ??
+                              '',
+                        )
+                        .where((url) => url.isNotEmpty)
+                        .toList()
+                        .cast<String>();
+                    Get.to(
+                      () => ImageGalleryPreview(
+                        imageUrls: imageUrls,
+                        initialIndex: index,
+                      ),
                     );
                   },
                   child: Container(
@@ -207,7 +383,7 @@ class FoodDetailView extends GetView<FoodDetailController> {
                         AppConstants.radiusSmall,
                       ),
                       child: Image.network(
-                        attachment['fileUrl'] ?? '',
+                        fileUrl ?? '',
                         fit: BoxFit.cover,
                         errorBuilder: (c, e, s) => const Icon(Icons.image),
                       ),
@@ -222,45 +398,57 @@ class FoodDetailView extends GetView<FoodDetailController> {
     );
   }
 
-  String _getCategoryLabel(String? category) {
-    const categoryMap = {
-      '01': '粮食加工品',
-      '02': '食用油、油脂及其制品',
-      '03': '调味品',
-      '04': '肉制品',
-      '05': '乳制品',
-      '06': '饮料',
-      '07': '方便食品',
-      '08': '饼干',
-      '09': '罐头',
-      '10': '冷冻饮品',
-      '11': '速冻食品',
-      '12': '薯类和膨化食品',
-      '13': '糖果制品',
-      '14': '茶叶及相关制品',
-      '15': '酒类',
-      '16': '蔬菜制品',
-      '17': '水果制品',
-      '18': '炒货食品及坚果制品',
-      '19': '蛋制品',
-      '20': '可可及焙烤咖啡产品',
-      '21': '食糖',
-      '22': '水产制品',
-      '23': '淀粉及淀粉制品',
-      '24': '糕点',
-      '25': '豆制品',
-      '26': '蜂产品',
-      '27': '保健食品',
-      '28': '特殊医学用途配方食品',
-      '29': '婴幼儿配方食品',
-      '30': '特殊膳食食品',
-      '31': '其他食品',
-    };
-    return categoryMap[category] ?? '-';
-  }
-
-  String _getSourceLabel(String? source) {
-    const sourceMap = {'1': '自产', '2': '供应商'};
-    return sourceMap[source] ?? '-';
+  Widget _buildSupplierSection(food) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
+        border: Border.all(color: const Color(0xFFF1F6FF), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            child: SectionTitle(title: '供应商', marginBottom: 0),
+          ),
+          const Divider(height: 1, color: Color(0xFFF1F6FF)),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppConstants.spacingMedium,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: (food.supplierList as List).asMap().entries.map((
+                entry,
+              ) {
+                final isLast =
+                    entry.key == (food.supplierList as List).length - 1;
+                final supplier = entry.value;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: AppConstants.spacingSmall,
+                      ),
+                      child: Text(
+                        supplier.name ?? '-',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF333333),
+                        ),
+                      ),
+                    ),
+                    if (!isLast)
+                      const Divider(height: 1, color: Color(0xFFF1F6FF)),
+                  ],
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

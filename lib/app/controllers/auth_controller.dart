@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../core/constants/app_constants.dart';
+import '../core/network/api_exception.dart';
 import '../core/utils/toast_util.dart';
 import '../core/utils/route_util.dart';
 import '../data/models/auth_model.dart';
@@ -68,8 +69,11 @@ class AuthController extends GetxController {
 
       // 不在这里显示提示，由调用方显示
       return true;
+    } on ApiException catch (e) {
+      ToastUtil.error(e.message);
+      return false;
     } catch (e) {
-      ToastUtil.error('登录失败: ${e.toString()}');
+      ToastUtil.error('登录失败');
       return false;
     } finally {
       isLoading.value = false;
@@ -107,8 +111,10 @@ class AuthController extends GetxController {
       Get.offAllNamed(AppConstants.routeLogin);
 
       ToastUtil.success('已退出登录');
+    } on ApiException catch (e) {
+      ToastUtil.error(e.message);
     } catch (e) {
-      ToastUtil.error('退出登录失败: ${e.toString()}');
+      ToastUtil.error('退出登录失败');
     } finally {
       isLoading.value = false;
     }
@@ -119,8 +125,10 @@ class AuthController extends GetxController {
     try {
       final user = await _repository.getUserInfo();
       currentUser.value = user;
+    } on ApiException catch (e) {
+      ToastUtil.error(e.message);
     } catch (e) {
-      ToastUtil.error('刷新用户信息失败: ${e.toString()}');
+      ToastUtil.error('刷新用户信息失败');
     }
   }
 
@@ -137,14 +145,22 @@ class AuthController extends GetxController {
         newPassword: newPassword,
       );
 
+      isLoading.value = false;
+
       ToastUtil.success('密码修改成功，请重新登录');
+
+      // 延迟一下再退出登录，确保提示显示
+      await Future.delayed(const Duration(milliseconds: 1500));
 
       // 退出登录
       await logout();
 
       return true;
+    } on ApiException catch (e) {
+      ToastUtil.error(e.message);
+      return false;
     } catch (e) {
-      ToastUtil.error('修改密码失败: ${e.toString()}');
+      ToastUtil.error('修改密码失败');
       return false;
     } finally {
       isLoading.value = false;
@@ -160,8 +176,11 @@ class AuthController extends GetxController {
 
       ToastUtil.success('注册成功，请登录');
       return true;
+    } on ApiException catch (e) {
+      ToastUtil.error(e.message);
+      return false;
     } catch (e) {
-      ToastUtil.error('注册失败: ${e.toString()}');
+      ToastUtil.error('注册失败');
       return false;
     } finally {
       isLoading.value = false;
@@ -223,4 +242,10 @@ class AuthController extends GetxController {
       roleCode: userRoleCode,
     );
   }
+
+  /// 获取企业类型
+  String? get enterpriseType => enterprise.value?.enterpriseType;
+
+  /// 获取用户信息
+  UserModel? get userInfo => currentUser.value;
 }

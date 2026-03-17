@@ -2,33 +2,33 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_constants.dart';
 
 /// 带后缀图标的通用表单项组件
-/// 
+///
 /// 与 CommonFormItem 样式保持一致，但支持在输入框右侧添加自定义图标
 class CommonFormItemWithSuffix extends StatelessWidget {
   /// 录入项标题
   final String title;
-  
+
   /// 录入项是否为必填项
   final bool isRequire;
-  
+
   /// 录入项错误提示
   final String error;
-  
+
   /// 提示文案
   final String? hint;
-  
+
   /// TextEditingController
   final TextEditingController? controller;
-  
+
   /// 输入变化回调
   final ValueChanged<String>? onChanged;
-  
+
   /// 后缀图标
   final Widget? suffixIcon;
-  
+
   /// 后缀图标点击回调
   final VoidCallback? onSuffixTap;
-  
+
   /// 背景色
   final Color? backgroundColor;
 
@@ -61,24 +61,18 @@ class CommonFormItemWithSuffix extends StatelessWidget {
               if (isRequire)
                 const Text(
                   '*',
-                  style: TextStyle(
-                    color: Color(0xFFFF4D4F),
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Color(0xFFFF4D4F), fontSize: 14),
                 ),
               if (isRequire) const SizedBox(width: 4),
-              
+
               // 标题
               Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF262626),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF262626)),
               ),
-              
+
               const Spacer(),
-              
+
               // 输入框
               Expanded(
                 flex: 2,
@@ -89,14 +83,14 @@ class CommonFormItemWithSuffix extends StatelessWidget {
                         controller: controller,
                         textAlign: TextAlign.right,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 12,
                           color: Color(0xFF262626),
                         ),
                         decoration: InputDecoration(
                           hintText: hint,
                           hintStyle: const TextStyle(
                             color: Color(0xFF999999),
-                            fontSize: 14,
+                            fontSize: 12,
                           ),
                           border: InputBorder.none,
                           isDense: true,
@@ -105,14 +99,11 @@ class CommonFormItemWithSuffix extends StatelessWidget {
                         onChanged: onChanged,
                       ),
                     ),
-                    
+
                     // 后缀图标
                     if (suffixIcon != null) ...[
                       const SizedBox(width: AppConstants.spacingSmall),
-                      GestureDetector(
-                        onTap: onSuffixTap,
-                        child: suffixIcon!,
-                      ),
+                      GestureDetector(onTap: onSuffixTap, child: suffixIcon!),
                     ],
                   ],
                 ),
@@ -120,7 +111,7 @@ class CommonFormItemWithSuffix extends StatelessWidget {
             ],
           ),
         ),
-        
+
         // 错误提示
         if (error.isNotEmpty)
           Container(
@@ -148,13 +139,9 @@ class CommonFormItemWithSuffix extends StatelessWidget {
               ],
             ),
           ),
-        
+
         // 分割线
-        const Divider(
-          height: 1,
-          thickness: 1,
-          color: Color(0xFFF1F6FF),
-        ),
+        const Divider(height: 1, thickness: 1, color: Color(0xFFF1F6FF)),
       ],
     );
   }

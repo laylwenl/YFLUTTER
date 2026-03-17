@@ -33,6 +33,7 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
         _dictController.getDictionaryOptionsMap(
           DictionaryTypes.enterpriseStatus,
         ),
+        _dictController.getDictionaryOptionsMap(DictionaryTypes.ocrType),
       ]);
 
       final labels = <String, String>{};
@@ -244,13 +245,25 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
                       if (cert['imageUrl'] != null &&
                           cert['imageUrl'].toString().isNotEmpty) ...[
                         SizedBox(height: AppConstants.spacingMedium),
-                        CommonNetworkImage(
-                          imageUrl: cert['imageUrl'].toString(),
-                          height: 200,
-                          borderRadius: BorderRadius.circular(
-                            AppConstants.radiusSmall,
+                        GestureDetector(
+                          onTap: () {
+                            Get.to(
+                              () => ImagePreview(
+                                imageUrl: cert['imageUrl'].toString(),
+                              ),
+                            );
+                          },
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: CommonNetworkImage(
+                              imageUrl: cert['imageUrl'].toString(),
+                              height: 200,
+                              borderRadius: BorderRadius.circular(
+                                AppConstants.radiusSmall,
+                              ),
+                              errorText: '证照图片加载失败',
+                            ),
                           ),
-                          errorText: '证照图片加载失败',
                         ),
                       ] else ...[
                         SizedBox(height: AppConstants.spacingMedium),

@@ -1,4 +1,4 @@
-package com.nxjwxx.cloud_coding_archiving
+package com.nxjwxx.food_app
 
 import android.content.Intent
 import android.media.MediaScannerConnection
@@ -11,7 +11,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     companion object {
         private const val TAG = "MainActivity"
-        private const val CHANNEL = "com.example.cloud_coding_archiving/gallery"
+        private const val CHANNEL = "com.example.food_app/gallery"
     }
     
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

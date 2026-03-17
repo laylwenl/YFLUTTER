@@ -5,7 +5,7 @@ class FoodModel {
   final String? foodCode;
   final String? category;
   final String? brand;
-  final String? specification;
+  final String? specifications;
   final String? unit;
   final String? productionLicense;
   final String? manufacturer;
@@ -35,6 +35,7 @@ class FoodModel {
   final List<EnterpriseItem>? enterprises;
   final List<EnterpriseItem>? enterpriseList;
   final List<EnterpriseItem>? supplierList;
+  final bool? canOperate;
 
   FoodModel({
     this.id,
@@ -42,7 +43,7 @@ class FoodModel {
     this.foodCode,
     this.category,
     this.brand,
-    this.specification,
+    this.specifications,
     this.unit,
     this.productionLicense,
     this.manufacturer,
@@ -71,6 +72,7 @@ class FoodModel {
     this.enterprises,
     this.enterpriseList,
     this.supplierList,
+    this.canOperate,
   });
 
   factory FoodModel.fromJson(Map<String, dynamic> json) {
@@ -80,7 +82,7 @@ class FoodModel {
       foodCode: json['foodCode'] as String?,
       category: json['category'] as String?,
       brand: json['brand'] as String?,
-      specification: json['specification'] as String?,
+      specifications: json['specifications'] as String?,
       unit: json['unit'] as String?,
       productionLicense: json['productionLicense'] as String?,
       manufacturer: json['manufacturer'] as String?,
@@ -111,20 +113,24 @@ class FoodModel {
       enterprises: _parseEnterprises(json['enterprises']),
       enterpriseList: _parseEnterprises(json['enterpriseList']),
       supplierList: _parseEnterprises(json['supplierList']),
+      canOperate: json['canOperate'] as bool?,
     );
   }
 
   static List<EnterpriseItem>? _parseEnterprises(dynamic data) {
     if (data == null) return null;
     if (data is List<dynamic>) {
-      return data.map((e) {
-        if (e is Map<String, dynamic>) {
-          return EnterpriseItem.fromJson(e);
-        } else if (e is int) {
-          return EnterpriseItem(id: e);
-        }
-        return null;
-      }).whereType<EnterpriseItem>().toList();
+      return data
+          .map((e) {
+            if (e is Map<String, dynamic>) {
+              return EnterpriseItem.fromJson(e);
+            } else if (e is int) {
+              return EnterpriseItem(id: e);
+            }
+            return null;
+          })
+          .whereType<EnterpriseItem>()
+          .toList();
     }
     return null;
   }
@@ -136,7 +142,7 @@ class FoodModel {
       'foodCode': foodCode,
       'category': category,
       'brand': brand,
-      'specification': specification,
+      'specifications': specifications,
       'unit': unit,
       'productionLicense': productionLicense,
       'manufacturer': manufacturer,
@@ -159,6 +165,10 @@ class FoodModel {
       'inspectionReportUrl': inspectionReportUrl,
       'isHalal': isHalal,
       'source': source,
+      if (attachments != null)
+        'attachments': attachments!.map((a) => a.toJson()).toList(),
+      if (enterprises != null)
+        'enterprises': enterprises!.map((e) => e.id).toList(),
     };
   }
 }
@@ -205,10 +215,7 @@ class EnterpriseItem {
   final int? id;
   final String? name;
 
-  EnterpriseItem({
-    this.id,
-    this.name,
-  });
+  EnterpriseItem({this.id, this.name});
 
   factory EnterpriseItem.fromJson(Map<String, dynamic> json) {
     return EnterpriseItem(
@@ -218,9 +225,6 @@ class EnterpriseItem {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-    };
+    return {if (id != null) 'id': id, if (name != null) 'name': name};
   }
 }

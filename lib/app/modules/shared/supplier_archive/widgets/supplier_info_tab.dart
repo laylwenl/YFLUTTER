@@ -194,20 +194,27 @@ class _SupplierInfoTabState extends State<SupplierInfoTab> {
               if (cert['imageUrl'] != null &&
                   cert['imageUrl'].toString().isNotEmpty) ...[
                 const SizedBox(height: AppConstants.spacingSmall),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(
-                    AppConstants.spacingXSmall + 2,
-                  ),
-                  child: Image.network(
-                    cert['imageUrl'].toString(),
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        height: 100,
-                        color: const Color(0xFFE0E0E0),
-                        child: const Center(child: Text('图片加载失败')),
-                      );
-                    },
+                GestureDetector(
+                  onTap: () {
+                    Get.to(
+                      () => ImagePreview(imageUrl: cert['imageUrl'].toString()),
+                    );
+                  },
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.spacingXSmall + 2,
+                    ),
+                    child: Image.network(
+                      cert['imageUrl'].toString(),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          height: 100,
+                          color: const Color(0xFFE0E0E0),
+                          child: const Center(child: Text('图片加载失败')),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],

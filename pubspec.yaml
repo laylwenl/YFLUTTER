@@ -1,10 +1,10 @@
-name: cloud_coding_archiving
-description: "A Flutter project template with GetX, Dio, and Bruno UI"
+name: food_app
+description: "智慧食安"
 publish_to: 'none'
 version: 1.0.0+1
-homepage: https://github.com/yourusername/cloud_coding_archiving
-repository: https://github.com/yourusername/cloud_coding_archiving
-issue_tracker: https://github.com/yourusername/cloud_coding_archiving/issues
+homepage: https://github.com/yourusername/food_app
+repository: https://github.com/yourusername/food_app
+issue_tracker: https://github.com/yourusername/food_app/issues
 
 environment:
   sdk: ^3.12.0-90.0.dev
@@ -40,6 +40,7 @@ dependencies:
   flutter_html: ^3.0.0-beta.2     # HTML 渲染
   photo_view: ^0.15.0             # 图片预览
   connectivity_plus: ^5.0.2       # 网络连接监听
+  package_info_plus: ^4.2.0       # 应用信息（版本号等）
   
   # 执法仪功能依赖
   web_socket_channel: ^2.4.0      # WebSocket通信
@@ -79,9 +80,16 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
   
   assets:
     - assets/images/
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/logo.png"
+  min_sdk_android: 21

@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../../../../controllers/auth_controller.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/supplier_model.dart';
@@ -7,6 +8,7 @@ import 'supplier_archive_controller.dart';
 
 class SupplierDetailController extends GetxController {
   final SupplierRepository _repository = SupplierRepository();
+  final AuthController _authController = Get.find<AuthController>();
 
   final supplierDetail = Rxn<SupplierModel>();
   final isLoading = false.obs;
@@ -14,7 +16,7 @@ class SupplierDetailController extends GetxController {
 
   late int supplierId;
   late bool readOnly;
-  
+
   // 标记是否需要刷新列表页
   bool needRefreshList = false;
 
@@ -27,12 +29,15 @@ class SupplierDetailController extends GetxController {
 
     if (args is Map) {
       supplierId = args['supplierId'] as int? ?? 0;
-      readOnly = args['readOnly'] as bool? ?? false;
+      readOnly = args['readOnly'] as bool? ?? !_authController.isBusiness;
       print('供应商详情: Map格式 - supplierId=$supplierId, readOnly=$readOnly');
     } else {
       supplierId = args as int? ?? 0;
-      readOnly = false;
-      print('供应商详情: Int格式 - supplierId=$supplierId');
+      // 只有企业侧用户可以编辑，监管侧和超级管理员都是只读
+      readOnly = !_authController.isBusiness;
+      print(
+        '供应商详情: Int格式 - supplierId=$supplierId, readOnly=$readOnly (企业侧=${_authController.isBusiness})',
+      );
     }
 
     if (supplierId > 0) {
@@ -69,7 +74,7 @@ class SupplierDetailController extends GetxController {
   void onTabChange(int index) {
     currentTabIndex.value = index;
   }
-  
+
   @override
   void onClose() {
     // 如果需要刷新列表，在关闭时通知列表控制器

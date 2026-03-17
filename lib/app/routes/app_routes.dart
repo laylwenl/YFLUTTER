@@ -18,6 +18,10 @@ abstract class Routes {
   static const ME = _Paths.ME;
   static const CHANGE_PASSWORD = _Paths.CHANGE_PASSWORD;
 
+  // 协议相关
+  static const USER_AGREEMENT = _Paths.USER_AGREEMENT;
+  static const PRIVACY_POLICY = _Paths.PRIVACY_POLICY;
+
   // 执法相关
   static const SUPERVISION_FILE_MANAGEMENT = _Paths.SUPERVISION_FILE_MANAGEMENT;
   static const SUPERVISION_LOCATION_CENTER = _Paths.SUPERVISION_LOCATION_CENTER;
@@ -28,6 +32,12 @@ abstract class Routes {
   static const ENTERPRISE_ARCHIVE = _Paths.ENTERPRISE_ARCHIVE;
   static const ENTERPRISE_DETAIL = _Paths.ENTERPRISE_DETAIL;
   static const ENTERPRISE_ADD = _Paths.ENTERPRISE_ADD;
+
+  // 追溯查询
+  static const TRACE_QUERY = _Paths.TRACE_QUERY;
+  static const TRACE_DETAIL = _Paths.TRACE_DETAIL;
+  static const SUPPLIER_FOODS = _Paths.SUPPLIER_FOODS;
+  static const FOOD_TRACE_TIMELINE = _Paths.FOOD_TRACE_TIMELINE;
 
   // 食品档案
   static const FOOD_ARCHIVE = _Paths.FOOD_ARCHIVE;
@@ -60,6 +70,7 @@ abstract class Routes {
 
   // 公共组件
   static const COMMON_SELECTOR = _Paths.COMMON_SELECTOR;
+  static const PAGINATED_SELECTOR = _Paths.PAGINATED_SELECTOR;
 }
 
 abstract class _Paths {
@@ -80,6 +91,10 @@ abstract class _Paths {
   static const ME = '/me';
   static const CHANGE_PASSWORD = '/me/change-password';
 
+  // 协议相关
+  static const USER_AGREEMENT = '/agreement/user';
+  static const PRIVACY_POLICY = '/agreement/privacy';
+
   // 执法相关
   static const SUPERVISION_FILE_MANAGEMENT = '/supervision/file-management';
   static const SUPERVISION_LOCATION_CENTER = '/supervision/location-center';
@@ -90,6 +105,12 @@ abstract class _Paths {
   static const ENTERPRISE_ARCHIVE = '/supervision/enterprise-archive';
   static const ENTERPRISE_DETAIL = '/supervision/enterprise-detail';
   static const ENTERPRISE_ADD = '/supervision/enterprise-add';
+
+  // 追溯查询
+  static const TRACE_QUERY = '/supervision/trace-query';
+  static const TRACE_DETAIL = '/supervision/trace-detail';
+  static const SUPPLIER_FOODS = '/supervision/supplier-foods';
+  static const FOOD_TRACE_TIMELINE = '/supervision/food-trace-timeline';
 
   // 食品档案
   static const FOOD_ARCHIVE = '/shared/food-archive';
@@ -122,4 +143,5 @@ abstract class _Paths {
 
   // 公共组件
   static const COMMON_SELECTOR = '/common/selector';
+  static const PAGINATED_SELECTOR = '/common/paginated-selector';
 }

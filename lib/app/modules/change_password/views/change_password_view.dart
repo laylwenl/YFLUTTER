@@ -1,7 +1,7 @@
 import 'package:bruno/bruno.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../widgets/index.dart';
 import '../controllers/change_password_controller.dart';
 
@@ -12,102 +12,184 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: CommonAppBar(title: '修改密码'),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(30.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 20.h),
-              _buildForm(),
-              SizedBox(height: 40.h),
-              _buildSubmitButton(),
-            ],
+      appBar: CommonAppBar(
+        title: '修改密码',
+        actions: [
+          InkWell(
+            onTap: controller.generatePassword,
+            child: Padding(
+              padding: const EdgeInsets.only(right: AppConstants.spacingMedium),
+              child: Center(
+                child: Text(
+                  '生成密码',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Theme.of(context).primaryColor,
+                  ),
+                ),
+              ),
+            ),
           ),
+        ],
+      ),
+      body: GestureDetector(
+        onTap: () {
+          FocusScope.of(context).unfocus();
+        },
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
+                child: _buildFormSection(context),
+              ),
+            ),
+            _buildBottomButton(),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildForm() {
-    return Column(
-      children: [
-        Obx(
-          () => _buildPasswordField(
-            controller: controller.oldPasswordController,
-            hintText: '请输入旧密码',
-            obscureText: controller.obscureOldPassword.value,
-            onToggleVisibility: controller.toggleOldPasswordVisibility,
-          ),
-        ),
-        SizedBox(height: 20.h),
-        Obx(
-          () => _buildPasswordField(
-            controller: controller.newPasswordController,
-            hintText: '请输入新密码（至少6位）',
-            obscureText: controller.obscureNewPassword.value,
-            onToggleVisibility: controller.toggleNewPasswordVisibility,
-          ),
-        ),
-        SizedBox(height: 20.h),
-        Obx(
-          () => _buildPasswordField(
-            controller: controller.confirmPasswordController,
-            hintText: '请再次输入新密码',
-            obscureText: controller.obscureConfirmPassword.value,
-            onToggleVisibility: controller.toggleConfirmPasswordVisibility,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPasswordField({
-    required TextEditingController controller,
-    required String hintText,
-    required bool obscureText,
-    required VoidCallback onToggleVisibility,
-  }) {
+  Widget _buildFormSection(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F7FF),
-        borderRadius: BorderRadius.circular(22.r),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppConstants.spacingMedium),
+        border: Border.all(color: const Color(0xFFF1F6FF), width: 1),
       ),
-      child: TextField(
-        controller: controller,
-        obscureText: obscureText,
-        decoration: InputDecoration(
-          hintText: hintText,
-          hintStyle: TextStyle(fontSize: 14.sp, color: const Color(0xFF999999)),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 12.w,
-            vertical: 14.h,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
+            child: SectionTitle(title: '密码信息', marginBottom: 0),
           ),
-          suffixIcon: IconButton(
-            icon: Icon(
-              obscureText ? Icons.visibility_off : Icons.visibility,
-              color: const Color(0xFF999999),
-              size: 20.sp,
-            ),
-            onPressed: onToggleVisibility,
+          const Divider(height: 1, color: Color(0xFFF1F6FF)),
+          Column(
+            children: [
+              Obx(
+                () => CommonFormItem(
+                  type: CommonFormItemType.text,
+                  title: '旧密码',
+                  hint: '请输入旧密码',
+                  isRequire: true,
+                  controller: controller.oldPasswordController,
+                  keyboardType: TextInputType.visiblePassword,
+                  obscureText: controller.obscureOldPassword.value,
+                  rules: controller.getFieldRules('oldPassword'),
+                  suffixWidget: GestureDetector(
+                    onTap: controller.toggleOldPasswordVisibility,
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      child: Icon(
+                        controller.obscureOldPassword.value
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        size: 20,
+                        color: const Color(0xFF666666),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Obx(
+                () => CommonFormItem(
+                  type: CommonFormItemType.text,
+                  title: '新密码',
+                  hint: '请输入新密码',
+                  isRequire: true,
+                  controller: controller.newPasswordController,
+                  keyboardType: TextInputType.visiblePassword,
+                  obscureText: controller.obscureNewPassword.value,
+                  rules: controller.getFieldRules('newPassword'),
+                  suffixWidget: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InkWell(
+                        onTap: controller.copyPassword,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Icon(
+                            Icons.copy,
+                            size: 20,
+                            color: Theme.of(context).primaryColor,
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: controller.toggleNewPasswordVisibility,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Icon(
+                            controller.obscureNewPassword.value
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            size: 20,
+                            color: const Color(0xFF666666),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Obx(
+                () => CommonFormItem(
+                  type: CommonFormItemType.text,
+                  title: '确认密码',
+                  hint: '请再次输入新密码',
+                  isRequire: true,
+                  controller: controller.confirmPasswordController,
+                  keyboardType: TextInputType.visiblePassword,
+                  obscureText: controller.obscureConfirmPassword.value,
+                  rules: controller.getFieldRules('confirmPassword'),
+                  suffixWidget: InkWell(
+                    onTap: controller.toggleConfirmPasswordVisibility,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Icon(
+                        controller.obscureConfirmPassword.value
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        size: 20,
+                        color: const Color(0xFF666666),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildSubmitButton() {
-    return Obx(
-      () => SizedBox(
-        width: double.infinity,
-        height: 44.h,
-        child: BrnBigMainButton(
-          title: controller.isLoading.value ? '提交中...' : '确认修改',
-          isEnable: !controller.isLoading.value,
-          onTap: controller.submit,
+  Widget _buildBottomButton() {
+    return Container(
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Obx(
+          () => BrnBigMainButton(
+            title: controller.isLoading.value ? '提交中...' : '确认修改',
+            onTap: controller.isLoading.value ? null : controller.submit,
+          ),
         ),
       ),
     );

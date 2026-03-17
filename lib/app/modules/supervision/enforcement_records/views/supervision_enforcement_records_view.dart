@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:bruno/bruno.dart';
 import '../../../../widgets/index.dart';
 import '../../../../data/models/enforcement_file.dart';
 import '../controllers/supervision_enforcement_records_controller.dart';
@@ -164,137 +163,153 @@ class SupervisionEnforcementRecordsView
       final isBatchMode = controller.isBatchMode.value;
       final isSelected = controller.selectedFiles.contains(file.id);
 
-      return Container(
-        margin: EdgeInsets.only(bottom: 12.h),
-        padding: EdgeInsets.all(12.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // 多选框
-            if (isBatchMode)
-              GestureDetector(
-                onTap: () => controller.toggleSelect(file.id),
-                child: Container(
-                  width: 22.w,
-                  height: 22.w,
-                  margin: EdgeInsets.only(right: 12.w),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
+      return GestureDetector(
+        // 只在非批量模式且是照片类型时才能点击预览
+        onTap: (!isBatchMode && file.type == FileType.photo)
+            ? () => controller.previewImage(file)
+            : null,
+        child: Container(
+          margin: EdgeInsets.only(bottom: 12.h),
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8.r),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              // 多选框
+              if (isBatchMode)
+                GestureDetector(
+                  onTap: () => controller.toggleSelect(file.id),
+                  child: Container(
+                    width: 22.w,
+                    height: 22.w,
+                    margin: EdgeInsets.only(right: 12.w),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? const Color(0xFF1890FF)
+                            : const Color(0xFFD9D9D9),
+                        width: 2,
+                      ),
                       color: isSelected
                           ? const Color(0xFF1890FF)
-                          : const Color(0xFFD9D9D9),
-                      width: 2,
+                          : Colors.white,
                     ),
-                    color: isSelected ? const Color(0xFF1890FF) : Colors.white,
+                    child: isSelected
+                        ? const Icon(Icons.check, size: 14, color: Colors.white)
+                        : null,
                   ),
-                  child: isSelected
-                      ? const Icon(Icons.check, size: 14, color: Colors.white)
-                      : null,
                 ),
-              ),
 
-            // 文件图标
-            _buildFileIcon(file.type),
-            SizedBox(width: 12.w),
+              // 文件图标
+              _buildFileIcon(file.type),
+              SizedBox(width: 12.w),
 
-            // 文件信息
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    file.fileName,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF333333),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: 4.h),
-                  Row(
-                    children: [
-                      Text(
-                        controller.formatFileSize(file.fileSize),
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: const Color(0xFF999999),
-                        ),
+              // 文件信息
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      file.fileName,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF333333),
                       ),
-                      if (file.duration != null) ...[
-                        SizedBox(width: 8.w),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 4.h),
+                    Row(
+                      children: [
                         Text(
-                          controller.formatDuration(file.duration!),
+                          controller.formatFileSize(file.fileSize),
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: const Color(0xFF999999),
                           ),
                         ),
+                        if (file.duration != null) ...[
+                          SizedBox(width: 8.w),
+                          Text(
+                            controller.formatDuration(file.duration!),
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: const Color(0xFF999999),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                  Text(
-                    file.createTime,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: const Color(0xFF999999),
                     ),
-                  ),
-                ],
+                    Text(
+                      file.createTime,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: const Color(0xFF999999),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
 
-            // 操作按钮或状态
-            if (!isBatchMode)
-              Row(
-                children: [
-                  // 上传状态或上传按钮
-                  if (file.uploaded)
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 4.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE6F7FF),
-                        borderRadius: BorderRadius.circular(4.r),
-                      ),
-                      child: Text(
-                        '已上传',
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: const Color(0xFF52C41A),
+              // 操作按钮或状态
+              if (!isBatchMode)
+                Row(
+                  children: [
+                    // 上传状态或上传按钮
+                    if (file.uploaded)
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 4.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE6F7FF),
+                          borderRadius: BorderRadius.circular(4.r),
+                        ),
+                        child: Text(
+                          '已上传',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: const Color(0xFF52C41A),
+                          ),
+                        ),
+                      )
+                    else
+                      GestureDetector(
+                        onTap: () => controller.uploadFile(file),
+                        behavior: HitTestBehavior.opaque,
+                        child: _buildActionButton(
+                          icon: Icons.upload,
+                          color: const Color(0xFF1890FF),
+                          onTap: () => controller.uploadFile(file),
                         ),
                       ),
-                    )
-                  else
-                    _buildActionButton(
-                      icon: Icons.upload,
-                      color: const Color(0xFF1890FF),
-                      onTap: () => controller.uploadFile(file),
+                    SizedBox(width: 8.w),
+                    // 删除按钮（始终显示）
+                    GestureDetector(
+                      onTap: () => controller.deleteFile(file),
+                      behavior: HitTestBehavior.opaque,
+                      child: _buildActionButton(
+                        icon: Icons.delete,
+                        color: const Color(0xFFFF4D4F),
+                        onTap: () => controller.deleteFile(file),
+                      ),
                     ),
-                  SizedBox(width: 8.w),
-                  // 删除按钮（始终显示）
-                  _buildActionButton(
-                    icon: Icons.delete,
-                    color: const Color(0xFFFF4D4F),
-                    onTap: () => controller.deleteFile(file),
-                  ),
-                ],
-              ),
-          ],
+                  ],
+                ),
+            ],
+          ),
         ),
       );
     });

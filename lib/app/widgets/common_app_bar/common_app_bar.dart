@@ -63,18 +63,29 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1)),
+      decoration: BoxDecoration(
+        color: backgroundColor ?? Colors.white,
+        border: Border(
+          bottom: bottom == null
+              ? const BorderSide(color: Color(0xFFE5E5E5), width: 1)
+              : BorderSide.none,
+        ),
       ),
       child: BrnAppBar(
         title: titleWidget ?? title,
         leading: _buildLeading(),
         actions: _buildActions(),
-        backgroundColor: backgroundColor ?? Colors.white,
+        backgroundColor: Colors.transparent,
         automaticallyImplyLeading: false,
-        bottom: bottom,
+        bottom: bottom != null ? _buildBottomWithDivider(bottom!) : null,
       ),
     );
+  }
+
+  PreferredSizeWidget _buildBottomWithDivider(
+    PreferredSizeWidget bottomWidget,
+  ) {
+    return _BottomWithDivider(child: bottomWidget);
   }
 
   Widget? _buildLeading() {
@@ -112,5 +123,28 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize {
     final bottomHeight = bottom?.preferredSize.height ?? 0;
     return Size.fromHeight(kToolbarHeight + bottomHeight);
+  }
+}
+
+class _BottomWithDivider extends StatelessWidget
+    implements PreferredSizeWidget {
+  final PreferredSizeWidget child;
+
+  const _BottomWithDivider({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(height: 1, color: const Color(0xFFE5E5E5)),
+        child,
+      ],
+    );
+  }
+
+  @override
+  Size get preferredSize {
+    return Size.fromHeight(child.preferredSize.height + 1);
   }
 }

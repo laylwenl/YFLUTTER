@@ -68,6 +68,13 @@ class AppConstants {
   static const double radiusLarge = 16.0; // 大圆角
   static const double radiusXLarge = 20.0; // 超大圆角
 
+  // 字体大小常量
+  static const double fontSizeSmall = 12.0; // 小字体（辅助文本）
+  static const double fontSizeNormal = 13.0; // 标准字体（表单标题、输入框）
+  static const double fontSizeMedium = 14.0; // 中等字体（标题）
+  static const double fontSizeLarge = 16.0; // 大字体（页面标题）
+  static const double fontSizeXLarge = 18.0; // 超大字体
+
   // 卡片阴影
   static const double cardElevation = 2.0; // 卡片阴影高度
 }

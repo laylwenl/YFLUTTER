@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:bruno/bruno.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -50,25 +51,25 @@ class SupplierAddView extends GetView<SupplierAddController> {
                 ],
               ),
             ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(AppConstants.spacingMedium),
-              child: Obx(
-                () => BrnBigMainButton(
-                  title: controller.isEdit.value ? '保存修改' : '保存供应商信息',
-                  onTap: controller.submitting.value
-                      ? null
-                      : controller.handleSubmit,
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                color: Colors.white,
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
+                child: Obx(
+                  () => BrnBigMainButton(
+                    title: controller.isEdit.value ? '保存修改' : '保存供应商信息',
+                    onTap: controller.submitting.value
+                        ? null
+                        : controller.handleSubmit,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -97,8 +98,8 @@ class SupplierAddView extends GetView<SupplierAddController> {
                   title: '供应商名称',
                   hint: '请输入供应商名称',
                   isRequire: true,
-                  error: controller.formErrors['name'] ?? '',
                   controller: controller.nameController,
+                  rules: controller.getFieldRules('name'),
                 ),
               ),
               Obx(
@@ -107,8 +108,9 @@ class SupplierAddView extends GetView<SupplierAddController> {
                   title: '统一社会信用代码',
                   hint: '请输入统一社会信用代码',
                   isRequire: true,
-                  error: controller.formErrors['creditCode'] ?? '',
                   controller: controller.creditCodeController,
+                  maxCharCount: 18,
+                  rules: controller.getFieldRules('creditCode'),
                 ),
               ),
               Obx(
@@ -117,8 +119,8 @@ class SupplierAddView extends GetView<SupplierAddController> {
                   title: '联系人',
                   hint: '请输入联系人',
                   isRequire: true,
-                  error: controller.formErrors['legalPersonName'] ?? '',
                   controller: controller.legalPersonNameController,
+                  rules: controller.getFieldRules('legalPersonName'),
                 ),
               ),
               Obx(
@@ -127,8 +129,8 @@ class SupplierAddView extends GetView<SupplierAddController> {
                   title: '联系电话',
                   hint: '请输入联系电话',
                   isRequire: true,
-                  error: controller.formErrors['contactNumber'] ?? '',
                   controller: controller.contactNumberController,
+                  rules: controller.getFieldRules('contactNumber'),
                 ),
               ),
               Obx(
@@ -138,12 +140,11 @@ class SupplierAddView extends GetView<SupplierAddController> {
                   hint: '请选择成立日期',
                   isRequire: true,
                   isEdit: true,
-                  error: controller.formErrors['establishedAt'] ?? '',
                   value: controller.form['establishedAt'],
                   onTap: () {
                     controller.selectDate(context, 'establishedAt');
-                    controller.formErrors.remove('establishedAt');
                   },
+                  rules: controller.getFieldRules('establishedAt'),
                 ),
               ),
               Obx(
@@ -153,8 +154,8 @@ class SupplierAddView extends GetView<SupplierAddController> {
                   hint: '请输入地址',
                   isRequire: true,
                   maxCharCount: 500,
-                  error: controller.formErrors['businessAddress'] ?? '',
                   controller: controller.businessAddressController,
+                  rules: controller.getFieldRules('businessAddress'),
                 ),
               ),
             ],

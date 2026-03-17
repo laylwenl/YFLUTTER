@@ -93,8 +93,8 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   title: '企业全称',
                   hint: '请输入企业全称',
                   isRequire: true,
-                  error: controller.formErrors['name'] ?? '',
                   controller: controller.nameController,
+                  rules: controller.getFieldRules('name'),
                 ),
               ),
               Obx(
@@ -103,8 +103,8 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   title: '统一社会信用代码',
                   hint: '请输入统一社会信用代码',
                   isRequire: true,
-                  error: controller.formErrors['creditCode'] ?? '',
                   controller: controller.creditCodeController,
+                  rules: controller.getFieldRules('creditCode'),
                 ),
               ),
               Obx(
@@ -113,8 +113,8 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   title: '法定代表人',
                   hint: '请输入法定代表人',
                   isRequire: true,
-                  error: controller.formErrors['legalPersonName'] ?? '',
                   controller: controller.legalPersonNameController,
+                  rules: controller.getFieldRules('legalPersonName'),
                 ),
               ),
               Obx(
@@ -123,8 +123,8 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   title: '联系电话',
                   hint: '请输入联系电话',
                   isRequire: true,
-                  error: controller.formErrors['contactNumber'] ?? '',
                   controller: controller.contactNumberController,
+                  rules: controller.getFieldRules('contactNumber'),
                 ),
               ),
               Obx(
@@ -134,12 +134,11 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   hint: '请选择成立日期',
                   isRequire: true,
                   isEdit: true,
-                  error: controller.formErrors['establishedAt'] ?? '',
                   value: controller.form['establishedAt'],
                   onTap: () {
                     controller.selectDate(context, 'establishedAt');
-                    controller.formErrors.remove('establishedAt');
                   },
+                  rules: controller.getFieldRules('establishedAt'),
                 ),
               ),
               Obx(() {
@@ -182,7 +181,6 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   hint: '请选择登记状态',
                   isRequire: true,
                   isEdit: true,
-                  error: controller.formErrors['registerStatus'] ?? '',
                   value: controller.registerStatusOptions.firstWhereOrNull(
                     (opt) =>
                         opt['value'].toString() ==
@@ -190,8 +188,8 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   )?['label'],
                   onTap: () {
                     controller.selectRegisterStatus(context);
-                    controller.formErrors.remove('registerStatus');
                   },
+                  rules: controller.getFieldRules('registerStatus'),
                 ),
               ),
               Obx(
@@ -200,8 +198,8 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   title: '许可证号',
                   hint: '请输入许可证号',
                   isRequire: true,
-                  error: controller.formErrors['licenseNumber'] ?? '',
                   controller: controller.licenseNumberController,
+                  rules: controller.getFieldRules('licenseNumber'),
                 ),
               ),
               Obx(
@@ -211,12 +209,11 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   hint: '请选择许可有效期',
                   isRequire: true,
                   isEdit: true,
-                  error: controller.formErrors['licenseExpireDate'] ?? '',
                   value: controller.form['licenseExpireDate'],
                   onTap: () {
                     controller.selectDate(context, 'licenseExpireDate');
-                    controller.formErrors.remove('licenseExpireDate');
                   },
+                  rules: controller.getFieldRules('licenseExpireDate'),
                 ),
               ),
               ...(_buildTypeSpecificFields(context)),
@@ -227,7 +224,6 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   hint: '请选择主体类型',
                   isRequire: true,
                   isEdit: true,
-                  error: controller.formErrors['subjectType'] ?? '',
                   value: controller.subjectTypeOptions.firstWhereOrNull(
                     (opt) =>
                         opt['value'].toString() ==
@@ -235,8 +231,8 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   )?['label'],
                   onTap: () {
                     controller.selectSubjectType(context);
-                    controller.formErrors.remove('subjectType');
                   },
+                  rules: controller.getFieldRules('subjectType'),
                 ),
               ),
               Obx(
@@ -268,7 +264,6 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   type: CommonFormItemType.radio,
                   title: '是否清真',
                   isRequire: true,
-                  error: controller.formErrors['isHalal'] ?? '',
                   value: controller.isHalalOptions.firstWhereOrNull(
                     (opt) =>
                         opt['value'].toString() ==
@@ -283,10 +278,10 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                           .firstWhereOrNull((opt) => opt['label'] == newValue);
                       if (selectedOption != null) {
                         controller.form['isHalal'] = selectedOption['value'];
-                        controller.formErrors.remove('isHalal');
                       }
                     }
                   },
+                  rules: controller.getFieldRules('isHalal'),
                 ),
               ),
               Obx(
@@ -296,8 +291,8 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   hint: '请输入经营地址',
                   isRequire: true,
                   maxCharCount: 500,
-                  error: controller.formErrors['businessAddress'] ?? '',
                   controller: controller.businessAddressController,
+                  rules: controller.getFieldRules('businessAddress'),
                 ),
               ),
               CommonFormItem(
@@ -327,12 +322,11 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
             hint: '请选择食品类别',
             isRequire: true,
             isEdit: true,
-            error: controller.formErrors['foodCategory'] ?? '',
             value: controller.getFoodCategoryLabel(),
             onTap: () {
               controller.selectFoodCategory(context);
-              controller.formErrors.remove('foodCategory');
             },
+            rules: controller.getFieldRules('foodCategory'),
           ),
         ),
         CommonFormItem(
@@ -352,14 +346,17 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
             type: CommonFormItemType.textSelect,
             title: '经营项目',
             hint: '请选择经营项目',
-            isRequire: false,
+            isRequire: true,
             isEdit: true,
             value: controller.circulationBusinessItemsOptions.firstWhereOrNull(
               (opt) =>
                   opt['value'].toString() ==
                   controller.form['businessItems']?.toString(),
             )?['label'],
-            onTap: () => controller.selectBusinessItems(context),
+            onTap: () {
+              controller.selectBusinessItems(context);
+            },
+            rules: controller.getFieldRules('businessItems'),
           ),
         ),
         CommonFormItem(
@@ -379,14 +376,17 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
             type: CommonFormItemType.textSelect,
             title: '主体业态',
             hint: '请选择主体业态',
-            isRequire: false,
+            isRequire: true,
             isEdit: true,
             value: controller.cateringBusinessFormatOptions.firstWhereOrNull(
               (opt) =>
                   opt['value'].toString() ==
                   controller.form['businessFormat']?.toString(),
             )?['label'],
-            onTap: () => controller.selectBusinessFormat(context),
+            onTap: () {
+              controller.selectBusinessFormat(context);
+            },
+            rules: controller.getFieldRules('businessFormat'),
           ),
         ),
         CommonFormItem(

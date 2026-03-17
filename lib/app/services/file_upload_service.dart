@@ -73,13 +73,18 @@ class FileUploadService extends GetxService {
         return {'success': false, 'error': message ?? '上传失败'};
       }
 
-      // 提取数据
+      // 提取数据 - 处理 data 为 null 的情况
       final data = responseData['data'] as Map<String, dynamic>?;
+
+      if (data == null) {
+        print('[FileUpload] ⚠️ 响应数据为空，可能上传失败');
+        return {'success': false, 'error': '上传失败：服务器未返回文件信息'};
+      }
 
       return {
         'success': true,
-        'url': data?['url'] ?? data?['fileUrl'] ?? '',
-        'id': data?['id'] ?? data?['fileId'] ?? '',
+        'url': data['url'] ?? data['fileUrl'] ?? '',
+        'id': data['id'] ?? data['fileId'] ?? '',
       };
     } catch (e) {
       isUploading[file.id] = false;

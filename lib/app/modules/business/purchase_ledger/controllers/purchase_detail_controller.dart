@@ -3,15 +3,21 @@ import 'package:bruno/bruno.dart';
 import '../../../../data/models/purchase_model.dart';
 import '../../../../data/repositories/purchase_repository.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/utils/toast_util.dart';
+import '../../../dictionary/index.dart';
+import 'purchase_ledger_controller.dart';
 
 /// 进货台账详情控制器
 class PurchaseDetailController extends GetxController {
   final PurchaseRepository _repository = PurchaseRepository();
+  final DictionaryController _dictController = Get.find<DictionaryController>();
 
   final purchaseDetail = Rxn<PurchaseModel>();
   final isLoading = false.obs;
+  final voucherTypeLabel = ''.obs;
   late int purchaseId;
+
+  // 标记是否需要刷新列表页
+  bool needRefreshList = false;
 
   @override
   void onInit() {
@@ -23,11 +29,28 @@ class PurchaseDetailController extends GetxController {
     }
   }
 
+  @override
+  void onClose() {
+    super.onClose();
+  }
+
   Future<void> fetchPurchaseDetail() async {
     isLoading.value = true;
     try {
       final data = await _repository.getPurchaseDetail(purchaseId);
       purchaseDetail.value = data;
+
+      // 转换采购凭证类型
+      if (data.voucherType != null && data.voucherType!.isNotEmpty) {
+        voucherTypeLabel.value =
+            await _dictController.getDictionaryLabel(
+              'VOUCHER_TYPE',
+              data.voucherType!,
+            ) ??
+            data.voucherType!;
+      } else {
+        voucherTypeLabel.value = '';
+      }
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
     } catch (e) {
@@ -40,12 +63,13 @@ class PurchaseDetailController extends GetxController {
   Future<void> deletePurchase() async {
     try {
       await _repository.deletePurchase(purchaseId);
-      // 统一处理删除成功后的提示与返回
-      await ToastUtil.successAndBack('删除成功');
+      Get.snackbar('成功', '删除成功');
+      // 删除成功后跳转到列表页面
+      Get.offNamed('/business/purchase-ledger');
     } on ApiException catch (e) {
-      ToastUtil.error(e.message);
+      Get.snackbar('错误', e.message);
     } catch (e) {
-      ToastUtil.error('删除失败');
+      Get.snackbar('错误', '删除失败');
     }
   }
 
@@ -66,14 +90,11 @@ class PurchaseDetailController extends GetxController {
     );
   }
 
+  void backWithRefresh() {
+    Get.back(result: needRefreshList);
+  }
+
   void editPurchase() {
-    Get.toNamed(
-      '/business/purchase-add',
-      arguments: purchaseId,
-    )?.then((result) {
-      if (result == true) {
-        fetchPurchaseDetail();
-      }
-    });
+    Get.toNamed('/business/purchase-add', arguments: purchaseId);
   }
 }

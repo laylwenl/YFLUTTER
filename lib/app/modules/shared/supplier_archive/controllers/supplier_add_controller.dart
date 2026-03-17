@@ -5,15 +5,13 @@ import '../../../../widgets/index.dart';
 import '../../../../data/repositories/supplier_repository.dart';
 import '../../../../data/models/supplier_model.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/utils/validator_util.dart';
 import '../../../../core/utils/toast_util.dart';
+import '../../../../core/mixins/form_validation_mixin.dart';
 import '../../../../controllers/auth_controller.dart';
 import '../widgets/supplier_certificate_upload.dart';
-import '../../../dictionary/index.dart';
 
-class SupplierAddController extends GetxController {
+class SupplierAddController extends GetxController with FormValidationMixin {
   final SupplierRepository _repository = SupplierRepository();
-  final DictionaryController _dictController = Get.find<DictionaryController>();
   final AuthController _authController = Get.find<AuthController>();
 
   final form = <String, dynamic>{
@@ -23,10 +21,9 @@ class SupplierAddController extends GetxController {
     'contactNumber': '',
     'establishedAt': null,
     'businessAddress': '',
-    'enterpriseType': null, // 企业类型：2-供应商，3-餐饮企业
+    'enterpriseType': null,
   }.obs;
 
-  final formErrors = <String, String>{}.obs;
   final isEdit = false.obs;
   final submitting = false.obs;
   final certificates = <CertificateInfo>[].obs;
@@ -35,10 +32,8 @@ class SupplierAddController extends GetxController {
   late DateTime maxDate;
   int? supplierId;
 
-  // 证件上传组件的 GlobalKey
   final certificateUploadKey = GlobalKey<SupplierCertificateUploadState>();
 
-  // 创建持久的 TextEditingController
   late final TextEditingController nameController;
   late final TextEditingController creditCodeController;
   late final TextEditingController legalPersonNameController;
@@ -52,39 +47,64 @@ class SupplierAddController extends GetxController {
     minDate = DateTime(now.year - 50, 1, 1);
     maxDate = DateTime(now.year + 50, 12, 31);
 
-    // 初始化 TextEditingController
     nameController = TextEditingController();
     creditCodeController = TextEditingController();
     legalPersonNameController = TextEditingController();
     contactNumberController = TextEditingController();
     businessAddressController = TextEditingController();
 
-    // 监听 controller 变化并更新 form
-    nameController.addListener(() {
-      form['name'] = nameController.text;
-      formErrors.remove('name');
-    });
+    // 限制统一社会信用代码最多18位
     creditCodeController.addListener(() {
-      form['creditCode'] = creditCodeController.text;
-      formErrors.remove('creditCode');
-    });
-    legalPersonNameController.addListener(() {
-      form['legalPersonName'] = legalPersonNameController.text;
-      formErrors.remove('legalPersonName');
-    });
-    contactNumberController.addListener(() {
-      form['contactNumber'] = contactNumberController.text;
-      formErrors.remove('contactNumber');
-    });
-    businessAddressController.addListener(() {
-      form['businessAddress'] = businessAddressController.text;
-      formErrors.remove('businessAddress');
+      if (creditCodeController.text.length > 18) {
+        creditCodeController.text = creditCodeController.text.substring(0, 18);
+        creditCodeController.selection = TextSelection.fromPosition(
+          TextPosition(offset: creditCodeController.text.length),
+        );
+      }
     });
 
-    // 自动设置企业类型（从当前登录用户的企业信息中获取）
+    // 添加字段校验
+    addFieldValidation(
+      'name',
+      nameController,
+      FormValidators.required(() => nameController.text, fieldName: '供应商名称'),
+    );
+
+    addFieldValidation(
+      'creditCode',
+      creditCodeController,
+      FormValidators.creditCode(creditCodeController),
+    );
+
+    addFieldValidation(
+      'legalPersonName',
+      legalPersonNameController,
+      FormValidators.required(
+        () => legalPersonNameController.text,
+        fieldName: '联系人',
+      ),
+    );
+
+    addFieldValidation(
+      'contactNumber',
+      contactNumberController,
+      FormValidators.phone(contactNumberController),
+    );
+
+    addFieldValidation(
+      'businessAddress',
+      businessAddressController,
+      FormValidators.required(
+        () => businessAddressController.text,
+        fieldName: '地址',
+      ),
+    );
+
+    // 自动设置企业类型
     final enterpriseTypeStr = _authController.enterprise.value?.enterpriseType;
     if (enterpriseTypeStr != null && enterpriseTypeStr.isNotEmpty) {
-      form['enterpriseType'] = int.tryParse(enterpriseTypeStr.toString()) ??
+      form['enterpriseType'] =
+          int.tryParse(enterpriseTypeStr.toString()) ??
           (enterpriseTypeStr is int ? enterpriseTypeStr : null);
     }
 
@@ -98,7 +118,6 @@ class SupplierAddController extends GetxController {
 
   @override
   void onClose() {
-    // 释放 TextEditingController
     nameController.dispose();
     creditCodeController.dispose();
     legalPersonNameController.dispose();
@@ -110,7 +129,7 @@ class SupplierAddController extends GetxController {
   Future<void> _loadSupplierDetail(int id) async {
     try {
       final supplier = await _repository.getSupplierDetail(id);
-      
+
       nameController.text = supplier.name;
       creditCodeController.text = supplier.creditCode ?? '';
       legalPersonNameController.text = supplier.legalPersonName ?? '';
@@ -125,9 +144,9 @@ class SupplierAddController extends GetxController {
         }
       }
 
-      // 设置企业类型
       if (supplier.enterpriseType != null) {
-        form['enterpriseType'] = int.tryParse(supplier.enterpriseType.toString()) ??
+        form['enterpriseType'] =
+            int.tryParse(supplier.enterpriseType.toString()) ??
             (supplier.enterpriseType is int ? supplier.enterpriseType : null);
       }
 
@@ -149,7 +168,6 @@ class SupplierAddController extends GetxController {
     }
   }
 
-  /// 更新 TextEditingController 的值（用于 OCR 识别结果）
   void _updateControllerText(TextEditingController controller, String text) {
     if (controller.text != text) {
       controller.value = TextEditingValue(
@@ -159,7 +177,6 @@ class SupplierAddController extends GetxController {
     }
   }
 
-  /// 处理 OCR 识别结果
   void handleOcrResult(Map<String, dynamic> ocrData) {
     if (ocrData['companyName'] != null &&
         ocrData['companyName'].toString().isNotEmpty) {
@@ -167,15 +184,24 @@ class SupplierAddController extends GetxController {
     }
     if (ocrData['creditCode'] != null &&
         ocrData['creditCode'].toString().isNotEmpty) {
-      _updateControllerText(creditCodeController, ocrData['creditCode'].toString());
+      _updateControllerText(
+        creditCodeController,
+        ocrData['creditCode'].toString(),
+      );
     }
     if (ocrData['legalPerson'] != null &&
         ocrData['legalPerson'].toString().isNotEmpty) {
-      _updateControllerText(legalPersonNameController, ocrData['legalPerson'].toString());
+      _updateControllerText(
+        legalPersonNameController,
+        ocrData['legalPerson'].toString(),
+      );
     }
     if (ocrData['businessAddress'] != null &&
         ocrData['businessAddress'].toString().isNotEmpty) {
-      _updateControllerText(businessAddressController, ocrData['businessAddress'].toString());
+      _updateControllerText(
+        businessAddressController,
+        ocrData['businessAddress'].toString(),
+      );
     }
     if (ocrData['registrationDate'] != null &&
         ocrData['registrationDate'].toString().isNotEmpty) {
@@ -199,7 +225,6 @@ class SupplierAddController extends GetxController {
     }
   }
 
-  /// 处理相机图标点击 - 拍照识别
   Future<void> handleCameraClick() async {
     const defaultCertType = 'business-license';
 
@@ -237,7 +262,6 @@ class SupplierAddController extends GetxController {
     );
   }
 
-  /// 证件列表变化回调
   void onCertificatesChanged(List<CertificateInfo> newCertificates) {
     certificates.value = newCertificates;
   }
@@ -250,73 +274,37 @@ class SupplierAddController extends GetxController {
       maxDate: maxDate,
       onConfirm: (selectedDate) {
         form[field] = CommonDatePicker.formatDate(selectedDate);
+        // 触发成立日期字段校验
+        validateField('establishedAt');
       },
     );
   }
 
   Future<void> handleSubmit() async {
-    formErrors.clear();
-
-    bool hasError = false;
-
-    final nameError = ValidatorUtil.validateRequired(
-      form['name'],
-      fieldName: '供应商名称',
-    );
-    if (nameError != null) {
-      formErrors['name'] = nameError;
-      hasError = true;
+    // 校验所有字段
+    if (!validateAllFields()) {
+      ToastUtil.warning('请检查表单填写');
+      return;
     }
 
-    final creditCodeError = ValidatorUtil.validateCreditCode(
-      form['creditCode'],
-    );
-    if (creditCodeError != null) {
-      formErrors['creditCode'] = creditCodeError;
-      hasError = true;
-    }
-
-    final legalPersonError = ValidatorUtil.validateRequired(
-      form['legalPersonName'],
-      fieldName: '法人姓名',
-    );
-    if (legalPersonError != null) {
-      formErrors['legalPersonName'] = legalPersonError;
-      hasError = true;
-    }
-
-    final contactNumberError = ValidatorUtil.validatePhone(
-      form['contactNumber'],
-    );
-    if (contactNumberError != null) {
-      formErrors['contactNumber'] = contactNumberError;
-      hasError = true;
-    }
-
+    // 校验成立日期
     if (form['establishedAt'] == null) {
-      formErrors['establishedAt'] = '请选择成立日期';
-      hasError = true;
-    }
-
-    final addressError = ValidatorUtil.validateRequired(
-      form['businessAddress'],
-      fieldName: '经营地址',
-    );
-    if (addressError != null) {
-      formErrors['businessAddress'] = addressError;
-      hasError = true;
-    }
-
-    if (hasError) {
-      BrnToast.show('请填写完整的表单信息', Get.context!);
+      setFieldError('establishedAt', '请选择成立日期');
+      ToastUtil.warning('请选择成立日期');
       return;
     }
 
     try {
       submitting.value = true;
 
-      final certificatesJson = certificates.map((c) => c.toJson()).toList();
+      // 从 TextEditingController 中获取最新的值
+      final name = nameController.text.trim();
+      final creditCode = creditCodeController.text.trim();
+      final legalPersonName = legalPersonNameController.text.trim();
+      final contactNumber = contactNumberController.text.trim();
+      final businessAddress = businessAddressController.text.trim();
 
+      final certificatesJson = certificates.map((c) => c.toJson()).toList();
       final enterpriseType = form['enterpriseType'] as int?;
 
       if (enterpriseType == null) {
@@ -325,12 +313,12 @@ class SupplierAddController extends GetxController {
 
       final supplierModel = SupplierModel(
         id: isEdit.value ? supplierId : null,
-        name: form['name'] ?? '',
-        creditCode: form['creditCode'] ?? '',
-        legalPersonName: form['legalPersonName'] ?? '',
-        contactNumber: form['contactNumber'] ?? '',
+        name: name,
+        creditCode: creditCode,
+        legalPersonName: legalPersonName,
+        contactNumber: contactNumber,
         establishedAt: form['establishedAt'],
-        businessAddress: form['businessAddress'] ?? '',
+        businessAddress: businessAddress,
         enterpriseType: enterpriseType,
         certificates: certificatesJson.isNotEmpty ? certificatesJson : null,
       );
@@ -343,15 +331,17 @@ class SupplierAddController extends GetxController {
 
       submitting.value = false;
 
-      await ToastUtil.successAndBack(
-        isEdit.value ? '供应商信息更新成功' : '供应商信息新增成功',
-      );
+      await ToastUtil.successAndBack(isEdit.value ? '供应商信息更新成功' : '供应商信息新增成功');
     } on ApiException catch (e) {
       submitting.value = false;
-      ToastUtil.error('错误: ${e.message}');
+      ToastUtil.error(e.message);
     } catch (e) {
       submitting.value = false;
       ToastUtil.error(e.toString().replaceAll('Exception: ', ''));
     }
+  }
+
+  void setFieldError(String fieldName, String error) {
+    fieldErrors[fieldName]?.value = error;
   }
 }

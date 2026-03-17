@@ -1,4 +1,4 @@
-package com.nxjwxx.cloud_coding_archiving
+package com.nxjwxx.food_app
 
 import android.content.Context
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -16,7 +16,7 @@ class AudioPlayerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private var context: Context? = null
     
     companion object {
-        private const val CHANNEL_NAME = "com.nxjwxx.cloud_coding_archiving/audio_player"
+        private const val CHANNEL_NAME = "com.nxjwxx.food_app/audio_player"
         private const val TAG = "AudioPlayerPlugin"
     }
     

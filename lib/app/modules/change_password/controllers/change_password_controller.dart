@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../controllers/auth_controller.dart';
 import '../../../core/utils/toast_util.dart';
+import '../../../core/mixins/form_validation_mixin.dart';
 
 /// 修改密码控制器
-class ChangePasswordController extends GetxController {
+class ChangePasswordController extends GetxController with FormValidationMixin {
   final AuthController authController = Get.find<AuthController>();
 
   final oldPasswordController = TextEditingController();
@@ -15,6 +17,35 @@ class ChangePasswordController extends GetxController {
   final obscureNewPassword = true.obs;
   final obscureConfirmPassword = true.obs;
   final isLoading = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // 使用 FormValidationMixin 添加字段校验
+    addFieldValidation(
+      'oldPassword',
+      oldPasswordController,
+      FormValidators.required(
+        () => oldPasswordController.text,
+        fieldName: '旧密码',
+      ),
+    );
+
+    addFieldValidation(
+      'newPassword',
+      newPasswordController,
+      FormValidators.password(newPasswordController),
+    );
+
+    addFieldValidation(
+      'confirmPassword',
+      confirmPasswordController,
+      FormValidators.confirmPassword(
+        newPasswordController,
+        confirmPasswordController,
+      ),
+    );
+  }
 
   @override
   void onClose() {
@@ -39,39 +70,39 @@ class ChangePasswordController extends GetxController {
     obscureConfirmPassword.value = !obscureConfirmPassword.value;
   }
 
+  /// 生成随机密码（默认12位）
+  void generatePassword() {
+    final password = FormValidators.generatePassword(length: 12);
+    newPasswordController.text = password;
+    confirmPasswordController.text = password;
+    ToastUtil.success('密码已生成');
+  }
+
+  /// 复制密码
+  void copyPassword() {
+    if (newPasswordController.text.isEmpty) {
+      ToastUtil.warning('密码为空');
+      return;
+    }
+    Clipboard.setData(ClipboardData(text: newPasswordController.text));
+    ToastUtil.success('密码已复制');
+  }
+
   /// 提交修改密码
   Future<void> submit() async {
+    // 校验所有字段
+    if (!validateAllFields()) {
+      ToastUtil.warning('请检查表单填写');
+      return;
+    }
+
     final oldPassword = oldPasswordController.text.trim();
     final newPassword = newPasswordController.text.trim();
-    final confirmPassword = confirmPasswordController.text.trim();
 
-    if (oldPassword.isEmpty) {
-      ToastUtil.error('请输入旧密码');
-      return;
-    }
-
-    if (newPassword.isEmpty) {
-      ToastUtil.error('请输入新密码');
-      return;
-    }
-
-    if (newPassword.length < 6) {
-      ToastUtil.error('新密码长度不能少于6位');
-      return;
-    }
-
-    if (confirmPassword.isEmpty) {
-      ToastUtil.error('请确认新密码');
-      return;
-    }
-
-    if (newPassword != confirmPassword) {
-      ToastUtil.error('两次输入的密码不一致');
-      return;
-    }
-
+    // 新旧密码不能相同
     if (oldPassword == newPassword) {
-      ToastUtil.error('新密码不能与旧密码相同');
+      setFieldError('newPassword', '新密码不能与旧密码相同');
+      ToastUtil.warning('新密码不能与旧密码相同');
       return;
     }
 
@@ -85,5 +116,10 @@ class ChangePasswordController extends GetxController {
     if (success) {
       Get.back();
     }
+  }
+
+  /// 设置字段错误
+  void setFieldError(String fieldName, String error) {
+    fieldErrors[fieldName]?.value = error;
   }
 }

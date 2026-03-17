@@ -20,7 +20,6 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
       ),
       body: GestureDetector(
         onTap: () {
-          // 点击空白处收起键盘
           FocusScope.of(context).unfocus();
         },
         child: Stack(
@@ -46,25 +45,25 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                 ],
               ),
             ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(AppConstants.spacingMedium),
-              child: Obx(
-                () => BrnBigMainButton(
-                  title: controller.isEdit.value ? '保存修改' : '保存进货台账',
-                  onTap: controller.submitting.value
-                      ? null
-                      : controller.handleSubmit,
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                color: Colors.white,
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
+                child: Obx(
+                  () => BrnBigMainButton(
+                    title: controller.isEdit.value ? '保存修改' : '保存进货台账',
+                    onTap: controller.submitting.value
+                        ? null
+                        : controller.handleSubmit,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -89,23 +88,20 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
             () => Column(
               children: [
                 // 食品名称
-                Obx(
-                  () => CommonFormItem(
-                    type: CommonFormItemType.textSelect,
-                    title: '食品名称',
-                    hint: '请选择食品',
-                    isRequire: true,
-                    isEdit: !controller.isFromFoodPage.value,
-                    error: controller.formErrors['foodId'] ?? '',
-                    value: controller.form['foodName'],
-                    backgroundColor: controller.isFromFoodPage.value
-                        ? const Color(0xFFF5F5F5)
-                        : null,
-                    onTap: () {
-                      controller.openFoodSelector();
-                      controller.formErrors.remove('foodId');
-                    },
-                  ),
+                CommonFormItem(
+                  type: CommonFormItemType.textSelect,
+                  title: '食品名称',
+                  hint: '请选择食品',
+                  isRequire: true,
+                  isEdit: !controller.isFromFoodPage.value,
+                  rules: controller.getFieldRules('foodId'),
+                  value: controller.form['foodName'],
+                  backgroundColor: controller.isFromFoodPage.value
+                      ? const Color(0xFFF5F5F5)
+                      : null,
+                  onTap: () {
+                    controller.openFoodSelector();
+                  },
                 ),
                 // 食品编码
                 CommonFormItem(
@@ -114,9 +110,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   hint: controller.form['foodId'] != null ? '暂无' : '选择食品后自动填充',
                   isRequire: false,
                   isEdit: false,
-                  controller: TextEditingController(
-                    text: controller.form['foodCode'] ?? '',
-                  ),
+                  controller: controller.foodCodeController,
                   backgroundColor: const Color(0xFFF5F5F5),
                 ),
                 // 规格型号
@@ -126,9 +120,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   hint: controller.form['foodId'] != null ? '暂无' : '选择食品后自动填充',
                   isRequire: false,
                   isEdit: false,
-                  controller: TextEditingController(
-                    text: controller.form['specification'] ?? '',
-                  ),
+                  controller: controller.specificationController,
                   backgroundColor: const Color(0xFFF5F5F5),
                 ),
                 // 生产厂家
@@ -138,9 +130,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   hint: controller.form['foodId'] != null ? '暂无' : '选择食品后自动填充',
                   isRequire: false,
                   isEdit: false,
-                  controller: TextEditingController(
-                    text: controller.form['manufacturer'] ?? '',
-                  ),
+                  controller: controller.manufacturerController,
                   backgroundColor: const Color(0xFFF5F5F5),
                 ),
                 // 生产批号
@@ -150,9 +140,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   hint: controller.form['foodId'] != null ? '暂无' : '选择食品后自动填充',
                   isRequire: false,
                   isEdit: false,
-                  controller: TextEditingController(
-                    text: controller.form['batchNumber'] ?? '',
-                  ),
+                  controller: controller.batchNumberController,
                   backgroundColor: const Color(0xFFF5F5F5),
                 ),
                 // 生产日期
@@ -162,9 +150,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   hint: controller.form['foodId'] != null ? '暂无' : '选择食品后自动填充',
                   isRequire: false,
                   isEdit: false,
-                  controller: TextEditingController(
-                    text: controller.form['productionDate'] ?? '',
-                  ),
+                  controller: controller.productionDateController,
                   backgroundColor: const Color(0xFFF5F5F5),
                 ),
                 // 保质期至
@@ -174,9 +160,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   hint: controller.form['foodId'] != null ? '暂无' : '选择食品后自动填充',
                   isRequire: false,
                   isEdit: false,
-                  controller: TextEditingController(
-                    text: controller.form['expiryDate'] ?? '',
-                  ),
+                  controller: controller.expiryDateController,
                   backgroundColor: const Color(0xFFF5F5F5),
                 ),
               ],
@@ -207,36 +191,27 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
             () => Column(
               children: [
                 // 供应商名称
-                Obx(
-                  () => CommonFormItem(
-                    type: CommonFormItemType.textSelect,
-                    title: '供应商名称',
-                    hint: controller.getSupplierHint(),
-                    isRequire: false,
-                    isEdit: !controller.isSupplierDisabled.value,
-                    backgroundColor: controller.isSupplierDisabled.value
-                        ? const Color(0xFFF5F5F5)
-                        : null,
-                    value:
-                        controller.form['supplierName']?.toString().isEmpty ??
-                            true
-                        ? null
-                        : controller.form['supplierName'],
-                    onTap: () {
-                      controller.openSupplierSelector();
-                    },
-                  ),
+                CommonFormItem(
+                  type: CommonFormItemType.textSelect,
+                  title: '供应商名称',
+                  hint: controller.getSupplierHint(),
+                  isRequire: false,
+                  isEdit: true,
+                  value: controller.supplierName.value.isEmpty
+                      ? null
+                      : controller.supplierName.value,
+                  onTap: () {
+                    controller.openSupplierSelector();
+                  },
                 ),
                 // 供应商电话
                 CommonFormItem(
                   type: CommonFormItemType.text,
                   title: '供应商电话',
-                  hint: controller.isSelfProduced.value ? '自产食品' : '选择供应商后自动填充',
+                  hint: '选择供应商后自动填充',
                   isRequire: false,
                   isEdit: false,
-                  controller: TextEditingController(
-                    text: controller.form['supplierPhone'] ?? '',
-                  ),
+                  controller: controller.supplierPhoneController,
                   backgroundColor: const Color(0xFFF5F5F5),
                 ),
               ],
@@ -267,45 +242,26 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
             () => Column(
               children: [
                 // 采购日期
-                Obx(
-                  () => CommonFormItem(
-                    type: CommonFormItemType.textSelect,
-                    title: '采购日期',
-                    hint: '请选择采购日期',
-                    isRequire: true,
-                    isEdit: true,
-                    error: controller.formErrors['purchaseDate'] ?? '',
-                    value: controller.form['purchaseDate'],
-                    onTap: () {
-                      controller.selectPurchaseDate(context);
-                    },
-                  ),
+                CommonFormItem(
+                  type: CommonFormItemType.textSelect,
+                  title: '采购日期',
+                  hint: '请选择采购日期',
+                  isRequire: true,
+                  isEdit: true,
+                  rules: controller.getFieldRules('purchaseDate'),
+                  value: controller.form['purchaseDate'],
+                  onTap: () {
+                    controller.selectPurchaseDate(context);
+                  },
                 ),
                 // 采购数量
-                Obx(
-                  () => CommonFormItem(
-                    type: CommonFormItemType.text,
-                    title: '采购数量',
-                    hint: '请输入采购数量',
-                    isRequire: true,
-                    error: controller.formErrors['quantity'] ?? '',
-                    controller:
-                        TextEditingController(
-                            text: controller.form['quantity']?.toString() ?? '',
-                          )
-                          ..selection = TextSelection.fromPosition(
-                            TextPosition(
-                              offset:
-                                  (controller.form['quantity']?.toString() ??
-                                          '')
-                                      .length,
-                            ),
-                          ),
-                    onChanged: (v) {
-                      controller.form['quantity'] = v;
-                      controller.formErrors.remove('quantity');
-                    },
-                  ),
+                CommonFormItem(
+                  type: CommonFormItemType.text,
+                  title: '采购数量',
+                  hint: '请输入采购数量',
+                  isRequire: true,
+                  rules: controller.getFieldRules('quantity'),
+                  controller: controller.quantityController,
                 ),
                 // 单位
                 CommonFormItem(
@@ -313,14 +269,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   title: '单位',
                   hint: '请输入单位',
                   isRequire: false,
-                  controller:
-                      TextEditingController(text: controller.form['unit'] ?? '')
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset: (controller.form['unit'] ?? '').length,
-                          ),
-                        ),
-                  onChanged: (v) => controller.form['unit'] = v,
+                  controller: controller.unitController,
                 ),
                 // 验收结果
                 CommonFormItem(
@@ -366,17 +315,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   title: '采购凭证编号',
                   hint: '请输入采购凭证编号',
                   isRequire: false,
-                  controller:
-                      TextEditingController(
-                          text: controller.form['voucherNumber'] ?? '',
-                        )
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset:
-                                (controller.form['voucherNumber'] ?? '').length,
-                          ),
-                        ),
-                  onChanged: (v) => controller.form['voucherNumber'] = v,
+                  controller: controller.voucherNumberController,
                 ),
                 // 验收人
                 CommonFormItem(
@@ -384,16 +323,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   title: '验收人',
                   hint: '请输入验收人',
                   isRequire: false,
-                  controller:
-                      TextEditingController(
-                          text: controller.form['inspector'] ?? '',
-                        )
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset: (controller.form['inspector'] ?? '').length,
-                          ),
-                        ),
-                  onChanged: (v) => controller.form['inspector'] = v,
+                  controller: controller.inspectorController,
                 ),
                 // 存储条件
                 CommonFormItem(
@@ -401,17 +331,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                   title: '存储条件',
                   hint: '请输入存储条件',
                   isRequire: false,
-                  controller:
-                      TextEditingController(
-                          text: controller.form['storageConditions'] ?? '',
-                        )
-                        ..selection = TextSelection.fromPosition(
-                          TextPosition(
-                            offset: (controller.form['storageConditions'] ?? '')
-                                .length,
-                          ),
-                        ),
-                  onChanged: (v) => controller.form['storageConditions'] = v,
+                  controller: controller.storageConditionsController,
                 ),
               ],
             ),
@@ -511,9 +431,37 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                               ),
                             ),
                           ),
+                          // 预览按钮
                           Positioned(
-                            top: 0,
-                            right: 0,
+                            bottom: 2,
+                            left: 2,
+                            child: GestureDetector(
+                              onTap: () {
+                                Get.to(
+                                  () => ImagePreview(
+                                    imageUrl: entry.value['fileUrl'] ?? '',
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                width: 20,
+                                height: 20,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.black.withOpacity(0.6),
+                                ),
+                                child: const Icon(
+                                  Icons.visibility,
+                                  size: 12,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                          // 删除按钮
+                          Positioned(
+                            top: 2,
+                            right: 2,
                             child: GestureDetector(
                               onTap: () =>
                                   controller.removeAttachment(entry.key),

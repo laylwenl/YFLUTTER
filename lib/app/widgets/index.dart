@@ -13,6 +13,7 @@ library;
 
 // 图片预览
 export 'image_preview/image_preview.dart';
+export 'image_preview/image_gallery_preview.dart';
 
 // 搜索框
 export 'common_search_bar/common_search_bar.dart';

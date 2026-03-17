@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:bruno/bruno.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../data/models/law_record_model.dart';
 import '../../../../widgets/index.dart';
 import '../controllers/supervision_file_management_controller.dart';
 
@@ -371,185 +372,161 @@ class SupervisionFileManagementView
   }
 
   /// 文件项
-  Widget _buildFileItem(item) {
+  Widget _buildFileItem(LawRecordItem item) {
     return Obx(() {
       final isBatchMode = controller.isBatchMode.value;
       final isSelected = controller.selectedIds.contains(item.id);
 
-      return Container(
-        margin: EdgeInsets.only(bottom: 12.h),
-        padding: EdgeInsets.all(12.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
+      return CommonCard(
+        title: item.fileName,
+        icon: null,
+        iconColor: _getFileTypeColor(item.fileCategory),
+        iconSize: 24,
+        headerRight: isBatchMode ? _buildCheckbox(item.id, isSelected) : null,
+        content: Column(
+          children: [
+            _buildInfoItem('执法人员', item.officerName),
+            _buildInfoItem('所属机构', item.orgName),
+            _buildInfoItem('上传时间', item.uploadTime),
+            if (item.deviceId.isNotEmpty) _buildInfoItem('设备ID', item.deviceId),
           ],
         ),
-        child: Row(
-          children: [
-            // 多选框
-            if (isBatchMode)
-              GestureDetector(
-                onTap: () => controller.toggleSelect(item.id),
-                child: Container(
-                  width: 22.w,
-                  height: 22.w,
-                  margin: EdgeInsets.only(right: 12.w),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? const Color(0xFF1890FF)
-                          : const Color(0xFFD9D9D9),
-                      width: 2,
+        footer: isBatchMode
+            ? null
+            : Padding(
+                padding: EdgeInsets.only(
+                  right: AppConstants.spacingMedium,
+                  bottom: AppConstants.spacingMedium,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    _buildActionButton(
+                      Icons.visibility_rounded,
+                      const Color(0xFF1890FF),
+                      '预览',
+                      () => controller.handlePreview(item),
                     ),
-                    color: isSelected ? const Color(0xFF1890FF) : Colors.white,
-                  ),
-                  child: isSelected
-                      ? const Icon(Icons.check, size: 14, color: Colors.white)
-                      : null,
+                    SizedBox(width: 8.w),
+                    _buildActionButton(
+                      Icons.download_rounded,
+                      const Color(0xFF52C41A),
+                      '下载',
+                      () => controller.handleDownload(item),
+                    ),
+                    SizedBox(width: 8.w),
+                    _buildActionButton(
+                      Icons.delete_rounded,
+                      const Color(0xFFFF4D4F),
+                      '删除',
+                      () => controller.handleDelete(item),
+                    ),
+                  ],
                 ),
               ),
-
-            // 文件图标
-            _buildFileIcon(item.fileCategory),
-            SizedBox(width: 12.w),
-
-            // 文件信息
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.fileName,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF333333),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    '${item.officerName} ${item.badgeNumber}',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: const Color(0xFF999999),
-                    ),
-                  ),
-                  Text(
-                    item.orgName,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: const Color(0xFF999999),
-                    ),
-                  ),
-                  Text(
-                    item.uploadTime,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: const Color(0xFF999999),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // 操作按钮
-            if (!isBatchMode) _buildActionButtons(item),
-          ],
-        ),
       );
     });
   }
 
-  /// 文件图标
-  Widget _buildFileIcon(String type) {
-    Color bgColor;
-    Color iconColor;
-    IconData icon;
-
-    switch (type) {
-      case 'video':
-        bgColor = const Color(0xFFFFE5E5);
-        iconColor = const Color(0xFFFF4D4F);
-        icon = Icons.videocam;
-        break;
-      case 'image':
-        bgColor = const Color(0xFFFFF7E6);
-        iconColor = const Color(0xFFFFA500);
-        icon = Icons.image;
-        break;
-      case 'audio':
-        bgColor = const Color(0xFFE6F7FF);
-        iconColor = const Color(0xFF52C41A);
-        icon = Icons.audiotrack;
-        break;
-      default:
-        bgColor = const Color(0xFFF0F0F0);
-        iconColor = const Color(0xFF999999);
-        icon = Icons.insert_drive_file;
-    }
-
-    return Container(
-      width: 48.w,
-      height: 48.w,
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(8.r),
+  /// 多选框
+  Widget _buildCheckbox(dynamic id, bool isSelected) {
+    return GestureDetector(
+      onTap: () => controller.toggleSelect(id),
+      child: Container(
+        width: 22.w,
+        height: 22.w,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isSelected
+                ? const Color(0xFF1890FF)
+                : const Color(0xFFD9D9D9),
+            width: 2,
+          ),
+          color: isSelected ? const Color(0xFF1890FF) : Colors.white,
+        ),
+        child: isSelected
+            ? const Icon(Icons.check, size: 14, color: Colors.white)
+            : null,
       ),
-      child: Icon(icon, size: 24.sp, color: iconColor),
+    );
+  }
+
+  /// 信息项
+  Widget _buildInfoItem(String label, String value) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppConstants.spacingXSmall,
+        vertical: AppConstants.spacingXSmall,
+      ),
+      decoration: const BoxDecoration(color: Color(0xFFF1F6FF)),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 80,
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 14, color: Color(0xFF999999)),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value.isEmpty ? '-' : value,
+              style: const TextStyle(fontSize: 14, color: Color(0xFF333333)),
+              textAlign: TextAlign.right,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   /// 操作按钮
-  Widget _buildActionButtons(item) {
-    return Column(
-      children: [
-        _buildActionButton(
-          icon: Icons.visibility,
-          color: const Color(0xFF1890FF),
-          onTap: () => controller.handlePreview(item),
-        ),
-        SizedBox(height: 8.h),
-        _buildActionButton(
-          icon: Icons.download,
-          color: const Color(0xFF52C41A),
-          onTap: () => controller.handleDownload(item),
-        ),
-        SizedBox(height: 8.h),
-        _buildActionButton(
-          icon: Icons.delete,
-          color: const Color(0xFFFF4D4F),
-          onTap: () => controller.handleDelete(item),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionButton({
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
+  Widget _buildActionButton(
+    IconData icon,
+    Color color,
+    String label,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 32.w,
-        height: 32.w,
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(4.r),
+          borderRadius: BorderRadius.circular(6.r),
         ),
-        child: Icon(icon, size: 18.sp, color: color),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16.sp, color: color),
+            SizedBox(width: 4.w),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: color,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  /// 获取文件类型颜色
+  Color _getFileTypeColor(String type) {
+    switch (type) {
+      case 'video':
+        return const Color(0xFFFF4D4F);
+      case 'image':
+        return const Color(0xFFFFA500);
+      case 'audio':
+        return const Color(0xFF52C41A);
+      default:
+        return const Color(0xFF999999);
+    }
   }
 
   /// 空状态

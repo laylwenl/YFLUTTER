@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../controllers/auth_controller.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/supplier_model.dart';
@@ -9,20 +10,33 @@ import 'enterprise_archive_controller.dart';
 class EnterpriseDetailController extends GetxController
     with GetSingleTickerProviderStateMixin {
   final EnterpriseRepository _repository = EnterpriseRepository();
+  final AuthController _authController = Get.find<AuthController>();
 
   final enterpriseDetail = Rxn<SupplierModel>();
   final isLoading = false.obs;
 
   late int enterpriseId;
+  late bool readOnly;
   late TabController tabController;
-  
+
   // 标记是否需要刷新列表页
   bool needRefreshList = false;
 
   @override
   void onInit() {
     super.onInit();
-    enterpriseId = Get.arguments as int? ?? 0;
+    // 支持两种参数格式：直接传 int 或传 Map
+    final args = Get.arguments;
+
+    if (args is Map) {
+      enterpriseId = args['enterpriseId'] as int? ?? args['id'] as int? ?? 0;
+      readOnly = args['readOnly'] as bool? ?? !_authController.isBusiness;
+    } else {
+      enterpriseId = args as int? ?? 0;
+      // 只有企业侧用户可以编辑，监管侧和超级管理员都是只读
+      readOnly = !_authController.isBusiness;
+    }
+
     tabController = TabController(length: 3, vsync: this);
     if (enterpriseId > 0) {
       fetchEnterpriseDetail();

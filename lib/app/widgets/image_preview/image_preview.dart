@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:photo_view/photo_view.dart';
@@ -8,17 +9,38 @@ class ImagePreview extends StatelessWidget {
 
   const ImagePreview({super.key, required this.imageUrl});
 
+  /// 判断是否为本地文件
+  bool get isLocalFile {
+    return imageUrl.startsWith('file://') ||
+        imageUrl.startsWith('/') ||
+        !imageUrl.startsWith('http');
+  }
+
+  /// 获取图片提供者
+  ImageProvider get imageProvider {
+    if (isLocalFile) {
+      // 本地文件，移除 file:// 前缀
+      final path = imageUrl.startsWith('file://')
+          ? imageUrl.substring(7)
+          : imageUrl;
+      return FileImage(File(path));
+    } else {
+      // 网络图片
+      return CachedNetworkImageProvider(imageUrl);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: Colors.white),
         elevation: 0,
       ),
       body: PhotoView(
-        imageProvider: CachedNetworkImageProvider(imageUrl),
+        imageProvider: imageProvider,
         minScale: PhotoViewComputedScale.contained,
         maxScale: PhotoViewComputedScale.covered * 2,
         loadingBuilder: (context, event) => Center(

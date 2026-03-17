@@ -25,7 +25,7 @@ dictionary/
 ### 1. 导入模块
 
 ```dart
-import 'package:cloud_coding_archiving/app/modules/dictionary/index.dart';
+import 'package:food_app/app/modules/dictionary/index.dart';
 ```
 
 ### 2. 注册控制器
