@@ -659,11 +659,11 @@ class RealtimeEnforcementController extends GetxController
         print('[Controller] 开始RTMP推流...');
         final success = await rtmpStreamingService.startStreaming(
           rtmpUrl: selectedUrl,
-          width: 1280,
-          height: 720,
-          fps: 25,
+          width: 1920,
+          height: 1080,
+          fps: 60,
           videoBitrate: 1200, // kbps
-          audioBitrate: 128, // kbps
+          audioBitrate: 256, // kbps
         );
 
         print('[Controller] RTMP推流调用完成，结果: $success');
@@ -687,6 +687,13 @@ class RealtimeEnforcementController extends GetxController
           print(
             '[Controller] ❌ RTMP推流启动失败: ${rtmpStreamingService.lastError.value}',
           );
+          // 推流失败时，重置状态
+          isPushing.value = false;
+          isDispatched.value = false;
+          pushUrl.value = '';
+          networkStatus.value = '已连接';
+          networkColor.value = '#00FF00';
+
           ToastUtil.error('调度启动失败');
           webSocketService.sendPushStatus(
             'error',
@@ -757,12 +764,6 @@ class RealtimeEnforcementController extends GetxController
       return;
     }
 
-    // 如果已经不在推流状态，也忽略
-    if (!isPushing.value) {
-      print('[Controller] 已不在推流状态，忽略停止推流指令');
-      return;
-    }
-
     _isHandlingStopPush = true;
 
     try {
@@ -771,20 +772,27 @@ class RealtimeEnforcementController extends GetxController
       // 停止推流状态监控
       _stopPushStatusMonitor();
 
-      // 停止RTMP推流
-      if (rtmpStreamingService.isPushing.value) {
-        print('[Controller] 停止RTMP推流...');
+      // 停止RTMP推流（强制停止，确保状态完全重置）
+      print('[Controller] 停止RTMP推流...');
+      try {
         await rtmpStreamingService.stopStreaming();
+      } catch (e) {
+        print('[Controller] ⚠️ 停止推流异常: $e');
       }
 
-      isDispatched.value = false;
+      // 确保推流状态完全重置
       isPushing.value = false;
+      rtmpStreamingService.isPushing.value = false;
+
+      isDispatched.value = false;
       pushUrl.value = '';
       networkStatus.value = '已连接';
       networkColor.value = '#00FF00';
 
       webSocketService.sendPushStatus('stopped');
       ToastUtil.info('调度已结束');
+
+      print('[Controller] ✅ 停止推流完成');
     } finally {
       // 延迟重置标志
       Future.delayed(const Duration(milliseconds: 500), () {
