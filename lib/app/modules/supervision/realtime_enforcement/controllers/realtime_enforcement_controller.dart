@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert'; // 用于 JSON 编码
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -13,6 +14,7 @@ import '../../../../services/enforcement_session_service.dart';
 import '../../../../services/file_upload_service.dart';
 import '../../../../services/rtmp_streaming_service.dart'; // 使用RTMP推流服务
 import '../../../../services/audio_player_service.dart'; // 音频播放服务（对讲接收）
+import '../../../../services/audio_mode_service.dart'; // 音频模式服务（回声消除）
 import '../../../../services/voice_announcement_service.dart'; // 语音播报服务
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/utils/toast_util.dart'; // Toast 工具类
@@ -30,6 +32,7 @@ class RealtimeEnforcementController extends GetxController
   late FileUploadService uploadService;
   late RtmpStreamingService rtmpStreamingService; // 使用RTMP推流服务
   late AudioPlayerService audioPlayerService; // 音频播放服务（对讲接收）
+  late AudioModeService audioModeService; // 音频模式服务（回声消除）
   late VoiceAnnouncementService voiceService; // 语音播报服务
 
   // 相机控制器（通过rtmpStreamingService获取）
@@ -304,6 +307,10 @@ class RealtimeEnforcementController extends GetxController
       // 恢复对讲（如果之前在对讲）
       if (isTalking.value && audioPlayerService.currentUrl != null) {
         print('[Controller] 检测到之前在对讲，准备恢复对讲...');
+
+        // 先启用对讲模式（AEC）
+        await audioModeService.enableIntercomMode();
+
         final success = await audioPlayerService.startPlaying(
           audioPlayerService.currentUrl!,
         );
@@ -313,6 +320,8 @@ class RealtimeEnforcementController extends GetxController
           print('[Controller] ❌ 对讲恢复失败');
           isTalking.value = false;
           talkStatus.value = '';
+          // 恢复失败，禁用对讲模式
+          await audioModeService.disableIntercomMode();
         }
       }
     } catch (e) {
@@ -347,6 +356,7 @@ class RealtimeEnforcementController extends GetxController
       uploadService = Get.put(FileUploadService());
       rtmpStreamingService = Get.put(RtmpStreamingService()); // 使用RTMP推流服务
       audioPlayerService = Get.put(AudioPlayerService()); // 音频播放服务
+      audioModeService = Get.put(AudioModeService()); // 音频模式服务（回声消除）
       voiceService = Get.put(VoiceAnnouncementService()); // 语音播报服务
       print('[Controller] ✅ 服务初始化完成');
 
@@ -812,7 +822,9 @@ class RealtimeEnforcementController extends GetxController
 
     try {
       print('[Controller] ========== 收到对讲指令 ==========');
-      print('[Controller] 消息内容: $message');
+      print('[Controller] 完整消息 JSON:');
+      print('[Controller] ${jsonEncode(message)}');
+      print('[Controller] ==========================================');
 
       final data = message['data'] as Map<String, dynamic>?;
       if (data == null) {
@@ -821,6 +833,10 @@ class RealtimeEnforcementController extends GetxController
         webSocketService.sendTalkStatus('error', errMsg: '对讲指令数据为空');
         return;
       }
+
+      print('[Controller] data 字段内容:');
+      print('[Controller] ${jsonEncode(data)}');
+      print('[Controller] ==========================================');
 
       // 获取对讲地址
       final urls = data['urls'] as Map<String, dynamic>?;
@@ -831,53 +847,131 @@ class RealtimeEnforcementController extends GetxController
         return;
       }
 
+      print('[Controller] urls 字段完整内容:');
+      print('[Controller] ${jsonEncode(urls)}');
+      print('[Controller] ==========================================');
+
       print('[Controller] 对讲URLs: $urls');
+      print('[Controller] URL对象的所有键: ${urls.keys.toList()}');
 
-      // 尝试多种URL格式（按优先级）
-      dynamic selectedPullUrlData;
-      String? selectedPullUrl;
-
-      // 1. 优先 HTTP-FLV（ExoPlayer 支持最好，延迟低）
-      if (urls['flv'] != null) {
-        selectedPullUrlData = urls['flv'];
-        print('[Controller] 选择FLV拉流数据: $selectedPullUrlData');
-      }
-      // 2. 尝试 pull_https_flv（Uniapp 使用的字段）
-      else if (urls['pull_https_flv'] != null) {
-        selectedPullUrlData = urls['pull_https_flv'];
-        print('[Controller] 选择pull_https_flv拉流数据: $selectedPullUrlData');
-      }
-      // 3. 尝试 HLS
-      else if (urls['hls'] != null) {
-        selectedPullUrlData = urls['hls'];
-        print('[Controller] 选择HLS拉流数据: $selectedPullUrlData');
-      }
-      // 4. 最后 RTMP（ExoPlayer 支持有限）
-      else if (urls['rtmp'] != null) {
-        selectedPullUrlData = urls['rtmp'];
-        print('[Controller] 选择RTMP拉流数据（可能不支持）: $selectedPullUrlData');
-      }
-
-      // 提取URL字符串
-      if (selectedPullUrlData != null) {
-        if (selectedPullUrlData is String) {
-          selectedPullUrl = selectedPullUrlData;
-        } else if (selectedPullUrlData is Map) {
-          // 如果是Map，提取url字段
-          selectedPullUrl = selectedPullUrlData['url']?.toString();
+      // 打印每个字段的详细信息
+      urls.forEach((key, value) {
+        print('[Controller] urls[$key]: $value');
+        if (value is Map) {
+          print('[Controller] urls[$key] 的子字段: ${value.keys.toList()}');
         }
+      });
+
+      // ========== 选择拉流URL（接收PC音频）==========
+      // 使用与 Uniapp 相同的优先级和字段名称
+      String? selectedPullUrl;
+      String pullProtocol = '';
+
+      // 辅助函数：安全获取Map中的字符串值
+      String? getMapUrl(dynamic data, String key) {
+        if (data is Map) {
+          final value = data[key];
+          return value?.toString();
+        }
+        return null;
+      }
+
+      // 1. 优先 FLV (flv.url) - Uniapp 第一优先级
+      final flvData = urls['flv'];
+      if (flvData is Map) {
+        final flvUrl = getMapUrl(flvData, 'url');
+        if (flvUrl != null && flvUrl.isNotEmpty) {
+          selectedPullUrl = flvUrl;
+          pullProtocol = 'FLV (flv.url)';
+          print('[Controller] ✅ 拉流选择 FLV (flv.url): $selectedPullUrl');
+        }
+      }
+
+      // 2. FLV 字符串格式
+      if (selectedPullUrl == null && flvData is String && flvData.isNotEmpty) {
+        selectedPullUrl = flvData;
+        pullProtocol = 'FLV (flv字符串)';
+        print('[Controller] ✅ 拉流选择 FLV (flv字符串): $selectedPullUrl');
+      }
+
+      // 3. pull_flv - Uniapp 第二优先级
+      if (selectedPullUrl == null && urls['pull_flv'] != null) {
+        selectedPullUrl = urls['pull_flv'].toString();
+        pullProtocol = 'FLV (pull_flv)';
+        print('[Controller] ✅ 拉流选择 FLV (pull_flv): $selectedPullUrl');
+      }
+
+      // 4. rtmp.pull_url - Uniapp 第三优先级
+      final rtmpData = urls['rtmp'];
+      if (selectedPullUrl == null && rtmpData is Map) {
+        final rtmpPullUrl = getMapUrl(rtmpData, 'pull_url');
+        if (rtmpPullUrl != null && rtmpPullUrl.isNotEmpty) {
+          selectedPullUrl = rtmpPullUrl;
+          pullProtocol = 'RTMP (rtmp.pull_url)';
+          print('[Controller] ✅ 拉流选择 RTMP (rtmp.pull_url): $selectedPullUrl');
+        }
+      }
+
+      // 5. rtmp.url
+      if (selectedPullUrl == null && rtmpData is Map) {
+        final rtmpUrl = getMapUrl(rtmpData, 'url');
+        if (rtmpUrl != null && rtmpUrl.isNotEmpty) {
+          selectedPullUrl = rtmpUrl;
+          pullProtocol = 'RTMP (rtmp.url)';
+          print('[Controller] ✅ 拉流选择 RTMP (rtmp.url): $selectedPullUrl');
+        }
+      }
+
+      // 6. pull_rtmp
+      if (selectedPullUrl == null && urls['pull_rtmp'] != null) {
+        selectedPullUrl = urls['pull_rtmp'].toString();
+        pullProtocol = 'RTMP (pull_rtmp)';
+        print('[Controller] ✅ 拉流选择 RTMP (pull_rtmp): $selectedPullUrl');
+      }
+
+      // 7. HLS (延迟较高，最后选择)
+      final hlsData = urls['hls'];
+      if (selectedPullUrl == null && hlsData is Map) {
+        final hlsUrl = getMapUrl(hlsData, 'url');
+        if (hlsUrl != null && hlsUrl.isNotEmpty) {
+          selectedPullUrl = hlsUrl;
+          pullProtocol = 'HLS (hls.url)';
+          print('[Controller] ⚠️ 拉流选择 HLS (hls.url)（延迟较高）: $selectedPullUrl');
+        }
+      }
+
+      if (selectedPullUrl == null && hlsData is String && hlsData.isNotEmpty) {
+        selectedPullUrl = hlsData;
+        pullProtocol = 'HLS (hls字符串)';
+        print('[Controller] ⚠️ 拉流选择 HLS (hls字符串)（延迟较高）: $selectedPullUrl');
+      }
+
+      if (selectedPullUrl == null && urls['pull_hls'] != null) {
+        selectedPullUrl = urls['pull_hls'].toString();
+        pullProtocol = 'HLS (pull_hls)';
+        print('[Controller] ⚠️ 拉流选择 HLS (pull_hls)（延迟较高）: $selectedPullUrl');
       }
 
       if (selectedPullUrl == null || selectedPullUrl.isEmpty) {
         print('[Controller] ❌ 没有可用的拉流地址');
-        print('[Controller] 可用的URL字段: ${urls.keys.toList()}');
-        print('[Controller] URL数据类型: ${selectedPullUrlData.runtimeType}');
-        Get.snackbar('错误', '没有可用的对讲地址\n可用字段: ${urls.keys.join(", ")}');
+        print(
+          '[Controller] 已尝试的字段: flv.url, flv, pull_flv, rtmp.pull_url, rtmp.url, pull_rtmp, hls.url, hls, pull_hls',
+        );
+        print('[Controller] 实际收到的字段: ${urls.keys.toList()}');
+        Get.snackbar('错误', '没有可用的对讲地址\n收到的字段: ${urls.keys.join(", ")}');
         webSocketService.sendTalkStatus('error', errMsg: '没有可用的拉流地址');
         return;
       }
 
-      print('[Controller] 最终选择的拉流地址: $selectedPullUrl');
+      print('[Controller] ========================================');
+      print('[Controller] 拉流协议: $pullProtocol');
+      print('[Controller] 拉流URL: $selectedPullUrl');
+      print('[Controller] ========================================');
+
+      // 🔍 额外调试：测试 URL 是否可访问
+      print('[Controller] 🔍 请手动测试此 URL 是否可以播放：');
+      print('[Controller] 🔍 使用 VLC 或浏览器打开: $selectedPullUrl');
+      print('[Controller] 🔍 如果 URL 无法播放，说明服务器端有问题');
 
       // 检查音频播放器是否已初始化（应该在服务启动时已初始化）
       if (!audioPlayerService.isInitialized.value) {
@@ -896,8 +990,18 @@ class RealtimeEnforcementController extends GetxController
         print('[Controller] 播放器已初始化，跳过初始化步骤');
       }
 
+      // 🎙️ 启用对讲模式（启用系统级AEC回声消除）
+      print('[Controller] 🎙️ 启用对讲模式（AEC回声消除）...');
+      await audioModeService.enableIntercomMode();
+
       // 开始播放音频流（接收调度中心的音频）
       print('[Controller] 开始播放音频流...');
+      print('[Controller] ⏳ 等待 2 秒，让服务器创建流...');
+
+      // 等待 2 秒，让服务器有时间创建流
+      await Future.delayed(const Duration(seconds: 2));
+
+      print('[Controller] 开始尝试播放...');
 
       final success = await audioPlayerService.startPlaying(selectedPullUrl);
 
@@ -916,6 +1020,10 @@ class RealtimeEnforcementController extends GetxController
         ToastUtil.success('对讲已开始');
       } else {
         print('[Controller] ❌ 对讲启动失败: ${audioPlayerService.lastError.value}');
+
+        // 对讲启动失败，禁用对讲模式
+        await audioModeService.disableIntercomMode();
+
         ToastUtil.error('对讲启动失败');
         webSocketService.sendTalkStatus(
           'error',
@@ -961,6 +1069,10 @@ class RealtimeEnforcementController extends GetxController
 
       isTalking.value = false;
       talkStatus.value = '';
+
+      // 🎙️ 禁用对讲模式（恢复正常音频模式）
+      print('[Controller] 🎙️ 禁用对讲模式...');
+      await audioModeService.disableIntercomMode();
 
       // 发送对讲停止状态
       webSocketService.sendTalkStatus('stopped');
@@ -1337,6 +1449,11 @@ class RealtimeEnforcementController extends GetxController
     // 停止对讲
     if (isTalking.value && audioPlayerService.isPlaying.value) {
       audioPlayerService.stopPlaying();
+    }
+
+    // 禁用对讲模式（恢复正常音频模式）
+    if (isTalking.value) {
+      audioModeService.disableIntercomMode();
     }
 
     // 释放音频播放器资源

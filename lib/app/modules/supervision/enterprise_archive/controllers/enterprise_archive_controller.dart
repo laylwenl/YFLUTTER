@@ -11,6 +11,7 @@ class EnterpriseArchiveController extends GetxController {
   final isLoadingMore = false.obs;
   final hasMore = true.obs;
   final selectedStatus = Rxn<String>(); // 选中的企业状态
+  final enterpriseType = Rxn<String>(); // 企业类型（从路由参数获取）
 
   int _pageNum = 1;
   final int _pageSize = 10;
@@ -19,6 +20,17 @@ class EnterpriseArchiveController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+
+    // 从路由参数获取企业类型
+    final args = Get.arguments;
+    print('企业档案列表 - 接收到的参数: $args');
+    if (args is Map<String, dynamic> && args['type'] != null) {
+      enterpriseType.value = args['type'].toString();
+      print('企业档案列表 - 企业类型: ${enterpriseType.value}');
+    } else {
+      print('企业档案列表 - 没有企业类型参数');
+    }
+
     fetchEnterpriseList();
   }
 
@@ -39,11 +51,15 @@ class EnterpriseArchiveController extends GetxController {
     }
 
     try {
+      print(
+        '企业档案列表 - 调用接口参数: pageNum=$_pageNum, pageSize=$_pageSize, name=$_searchKeyword, enterpriseStatus=${selectedStatus.value}, enterpriseType=${enterpriseType.value}',
+      );
       final result = await _repository.getEnterpriseList(
         pageNum: _pageNum,
         pageSize: _pageSize,
         name: _searchKeyword.isEmpty ? null : _searchKeyword,
         enterpriseStatus: selectedStatus.value,
+        enterpriseType: enterpriseType.value, // 添加企业类型参数
       );
 
       if (isRefresh) {

@@ -11,60 +11,73 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CommonAppBar(
-        titleWidget: Obx(() => Text(controller.pageTitle)),
-        title: '',
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.camera_alt),
-            onPressed: controller.handleCameraClick,
-            tooltip: '拍照识别',
+    return PopScope(
+      canPop: false, // 禁止直接返回
+      onPopInvokedWithResult: (didPop, result) async {
+        if (!didPop) {
+          // 用户尝试返回，手动处理
+          controller.handleBack();
+        }
+      },
+      child: Scaffold(
+        appBar: CommonAppBar(
+          titleWidget: Obx(() => Text(controller.pageTitle)),
+          title: '',
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: controller.handleBack,
           ),
-        ],
-      ),
-      body: GestureDetector(
-        onTap: () {
-          // 点击空白处收起键盘
-          FocusScope.of(context).unfocus();
-        },
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              padding: const EdgeInsets.only(
-                left: AppConstants.spacingMedium,
-                right: AppConstants.spacingMedium,
-                top: AppConstants.spacingMedium,
-                bottom: 62,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildFormSection(context),
-                  const SizedBox(height: AppConstants.spacingMedium),
-                  _buildCertificateUpload(),
-                  const SizedBox(height: AppConstants.spacingXLarge),
-                ],
-              ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.camera_alt),
+              onPressed: controller.handleCameraClick,
+              tooltip: '拍照识别',
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                color: Colors.white,
-                padding: const EdgeInsets.all(AppConstants.spacingMedium),
-                child: Obx(
-                  () => BrnBigMainButton(
-                    title: controller.isEdit.value ? '保存修改' : '保存企业信息',
-                    onTap: controller.submitting.value
-                        ? null
-                        : controller.handleSubmit,
+          ],
+        ),
+        body: GestureDetector(
+          onTap: () {
+            // 点击空白处收起键盘
+            FocusScope.of(context).unfocus();
+          },
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                padding: const EdgeInsets.only(
+                  left: AppConstants.spacingMedium,
+                  right: AppConstants.spacingMedium,
+                  top: AppConstants.spacingMedium,
+                  bottom: 62,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildFormSection(context),
+                    const SizedBox(height: AppConstants.spacingMedium),
+                    _buildCertificateUpload(),
+                    const SizedBox(height: AppConstants.spacingXLarge),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  color: Colors.white,
+                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
+                  child: Obx(
+                    () => BrnBigMainButton(
+                      title: controller.isEdit.value ? '保存修改' : '保存企业信息',
+                      onTap: controller.submitting.value
+                          ? null
+                          : controller.handleSubmit,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -235,16 +248,20 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   rules: controller.getFieldRules('subjectType'),
                 ),
               ),
-              Obx(
-                () => CommonFormItem(
-                  type: CommonFormItemType.radio,
+              Obx(() {
+                // 获取当前选中的 label
+                final currentValue = controller.form['riskLevel']?.toString();
+                final selectedOption = controller.riskLevelOptions
+                    .firstWhereOrNull(
+                      (opt) => opt['value'].toString() == currentValue,
+                    );
+                final selectedLabel = selectedOption?['label'] as String?;
+
+                return CommonFormItem(
+                  type: CommonFormItemType.radioPortrait,
                   title: '风险等级',
                   isRequire: false,
-                  value: controller.riskLevelOptions.firstWhereOrNull(
-                    (opt) =>
-                        opt['value'].toString() ==
-                        controller.form['riskLevel']?.toString(),
-                  )?['label'],
+                  value: selectedLabel,
                   options: controller.riskLevelOptions
                       .map((opt) => opt['label'] as String)
                       .toList(),
@@ -257,8 +274,8 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                       }
                     }
                   },
-                ),
-              ),
+                );
+              }),
               Obx(
                 () => CommonFormItem(
                   type: CommonFormItemType.radio,

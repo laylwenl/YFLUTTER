@@ -96,21 +96,30 @@ class EnterpriseProvider {
   }
 
   /// 检查重复企业数据
-  Future<List<dynamic>> checkDuplicateEnterprise({
+  Future<List<SupplierModel>> checkDuplicateEnterprise({
     required String creditCode,
     required String licenseNumber,
     required String name,
     required String enterpriseType,
   }) async {
-    return await _client.get<List<dynamic>>(
-      '/trace/enterprise/duplicate',
+    return await _client.get<List<SupplierModel>>(
+      '/trace/enterprise',
       queryParameters: {
         'creditCode': creditCode,
         'licenseNumber': licenseNumber,
         'name': name,
         'enterpriseType': enterpriseType,
       },
-      parser: (data) => data as List<dynamic>,
+      parser: (data) {
+        if (data is List) {
+          return data
+              .map(
+                (item) => SupplierModel.fromJson(item as Map<String, dynamic>),
+              )
+              .toList();
+        }
+        return [];
+      },
     );
   }
 

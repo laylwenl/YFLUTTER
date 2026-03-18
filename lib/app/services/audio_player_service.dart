@@ -6,48 +6,55 @@ import 'package:audio_session/audio_session.dart' as audio_session;
 /// 音频播放服务（用于对讲接收）
 /// 使用原生 ExoPlayer 播放实时音频流（RTMP/FLV/HLS）
 class AudioPlayerService extends GetxService {
-  static const MethodChannel _channel = MethodChannel('com.nxjwxx.food_app/audio_player');
-  
+  static const MethodChannel _channel = MethodChannel(
+    'com.nxjwxx.food_app/audio_player',
+  );
+
   final isPlaying = false.obs;
   final playStatus = ''.obs;
   final lastError = ''.obs;
   final isInitialized = false.obs;
-  
+
   String? _currentUrl;
-  
+
   @override
   void onInit() {
     super.onInit();
     // 服务创建时立即初始化，避免第一次播放失败
     _preInitialize();
   }
-  
+
   /// 预初始化（在服务启动时执行）
   Future<void> _preInitialize() async {
     try {
       print('[AudioPlayer] 预初始化音频播放器...');
-      
+
       // 配置音频会话（关键！避免与 RTMP 推流冲突）
       try {
         final session = await audio_session.AudioSession.instance;
-        await session.configure(const audio_session.AudioSessionConfiguration(
-          avAudioSessionCategory: audio_session.AVAudioSessionCategory.playAndRecord,
-          avAudioSessionMode: audio_session.AVAudioSessionMode.voiceChat,
-          androidAudioAttributes: audio_session.AndroidAudioAttributes(
-            contentType: audio_session.AndroidAudioContentType.speech,
-            usage: audio_session.AndroidAudioUsage.voiceCommunication,
+        await session.configure(
+          const audio_session.AudioSessionConfiguration(
+            avAudioSessionCategory:
+                audio_session.AVAudioSessionCategory.playAndRecord,
+            avAudioSessionMode: audio_session.AVAudioSessionMode.voiceChat,
+            androidAudioAttributes: audio_session.AndroidAudioAttributes(
+              contentType: audio_session.AndroidAudioContentType.speech,
+              usage: audio_session.AndroidAudioUsage.voiceCommunication,
+            ),
+            // 🔧 修复：使用 gain 而不是 gainTransient，避免被推流抢占焦点
+            androidAudioFocusGainType:
+                audio_session.AndroidAudioFocusGainType.gain,
+            androidWillPauseWhenDucked: false,
           ),
-          androidAudioFocusGainType: audio_session.AndroidAudioFocusGainType.gainTransientMayDuck,
-          androidWillPauseWhenDucked: false,
-        ));
-        print('[AudioPlayer] ✅ 音频会话配置成功（语音通信模式）');
+        );
+        print('[AudioPlayer] ✅ 音频会话配置成功（语音通信模式 + 永久焦点）');
       } catch (e) {
         print('[AudioPlayer] ⚠️ 音频会话配置失败: $e');
       }
-      
+
       // 调用原生初始化
       final result = await _channel.invokeMethod<bool>('initialize');
-      
+
       if (result == true) {
         isInitialized.value = true;
         print('[AudioPlayer] ✅ 原生 ExoPlayer 预初始化成功');
@@ -59,14 +66,14 @@ class AudioPlayerService extends GetxService {
       lastError.value = e.toString();
     }
   }
-  
+
   /// 初始化音频播放器（保持兼容性，但现在只是检查状态）
   Future<bool> initialize() async {
     if (isInitialized.value) {
       print('[AudioPlayer] 播放器已初始化，跳过');
       return true;
     }
-    
+
     // 如果未初始化，重新初始化
     await _preInitialize();
     return isInitialized.value;
@@ -78,15 +85,15 @@ class AudioPlayerService extends GetxService {
       print('[AudioPlayer] ========== 开始播放音频流 ==========');
       print('[AudioPlayer] URL: $url');
       print('[AudioPlayer] URL 类型: ${_getUrlType(url)}');
-      
+
       _currentUrl = url;
       playStatus.value = '正在连接...';
-      
+
       // 调用原生播放
       final result = await _channel.invokeMethod<bool>('startPlaying', {
         'url': url,
       });
-      
+
       if (result == true) {
         print('[AudioPlayer] ✅ 原生播放器已启动');
         isPlaying.value = true;
@@ -108,7 +115,7 @@ class AudioPlayerService extends GetxService {
       return false;
     }
   }
-  
+
   /// 获取 URL 类型
   String _getUrlType(String url) {
     if (url.startsWith('rtmp://')) return 'RTMP';
@@ -122,13 +129,13 @@ class AudioPlayerService extends GetxService {
   Future<bool> stopPlaying() async {
     try {
       print('[AudioPlayer] ========== 停止播放 ==========');
-      
+
       final result = await _channel.invokeMethod<bool>('stopPlaying');
-      
+
       isPlaying.value = false;
       playStatus.value = '';
       _currentUrl = null;
-      
+
       print('[AudioPlayer] ✅ 播放已停止');
       return result == true;
     } catch (e) {
@@ -137,19 +144,17 @@ class AudioPlayerService extends GetxService {
       return false;
     }
   }
-  
+
   /// 设置音量（0.0 - 1.0）
   Future<void> setVolume(double volume) async {
     try {
-      await _channel.invokeMethod('setVolume', {
-        'volume': volume,
-      });
+      await _channel.invokeMethod('setVolume', {'volume': volume});
       print('[AudioPlayer] 音量设置为: $volume');
     } catch (e) {
       print('[AudioPlayer] 设置音量失败: $e');
     }
   }
-  
+
   /// 测试音频输出
   Future<bool> testSound() async {
     try {
@@ -169,7 +174,7 @@ class AudioPlayerService extends GetxService {
     if (isPlaying.value) {
       await stopPlaying();
     }
-    
+
     try {
       await _channel.invokeMethod('dispose');
       print('[AudioPlayer] 资源已释放');

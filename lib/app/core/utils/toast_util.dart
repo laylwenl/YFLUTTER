@@ -39,15 +39,20 @@ class ToastUtil {
   ///
   /// [message] 成功提示文案
   /// [withResult] 是否通过 result 传递 true，便于列表页根据返回结果刷新
+  /// [backRoute] 可选的返回路由，如果指定则使用 offAllNamed 返回到指定路由
   ///
   /// 注意：此方法会先关闭当前页面，然后在返回后的页面上显示成功提示
   /// 这样可以避免 Toast 阻止页面关闭的问题
   static Future<void> successAndBack(
     String message, {
     bool withResult = true,
+    String? backRoute,
   }) async {
     // 先关闭页面
-    if (withResult) {
+    if (backRoute != null) {
+      // 如果指定了返回路由，使用 offAllNamed 返回到指定页面
+      Get.offAllNamed(backRoute);
+    } else if (withResult) {
       Get.back(result: true);
     } else {
       Get.back();

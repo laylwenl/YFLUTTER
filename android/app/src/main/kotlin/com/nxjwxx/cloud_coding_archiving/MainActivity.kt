@@ -12,17 +12,43 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val CHANNEL = "com.example.food_app/gallery"
+        private const val AUDIO_MODE_CHANNEL = "com.nxjwxx.food_app/audio_mode"
     }
+    
+    private var audioModeManager: AudioModeManager? = null
     
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         
         Log.d(TAG, "Configuring Flutter engine...")
         
+        // 初始化音频模式管理器
+        audioModeManager = AudioModeManager(this)
+        
         // 注册音频播放插件（对讲接收）
         val audioPlugin = AudioPlayerPlugin()
         flutterEngine.plugins.add(audioPlugin)
         Log.d(TAG, "✅ Audio player plugin registered")
+        
+        // 注册音频模式控制通道
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_MODE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "enableIntercomMode" -> {
+                        audioModeManager?.enableIntercomMode()
+                        result.success(true)
+                    }
+                    "disableIntercomMode" -> {
+                        audioModeManager?.disableIntercomMode()
+                        result.success(true)
+                    }
+                    "isInIntercomMode" -> {
+                        val isInMode = audioModeManager?.isInIntercomMode() ?: false
+                        result.success(isInMode)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         
         // 注册 MediaStore 扫描通道
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)

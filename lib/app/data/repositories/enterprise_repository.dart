@@ -55,4 +55,19 @@ class EnterpriseRepository {
       pageSize: pageSize,
     );
   }
+
+  /// 检查重复企业数据
+  Future<List<SupplierModel>> checkDuplicateEnterprise({
+    required String creditCode,
+    required String licenseNumber,
+    required String name,
+    required String enterpriseType,
+  }) async {
+    return await _provider.checkDuplicateEnterprise(
+      creditCode: creditCode,
+      licenseNumber: licenseNumber,
+      name: name,
+      enterpriseType: enterpriseType,
+    );
+  }
 }

@@ -83,7 +83,7 @@ class AudioStreamPlayer(private val context: Context) {
     }
     
     /**
-     * 请求音频焦点（使用 GAIN_TRANSIENT_MAY_DUCK 避免与推流冲突）
+     * 请求音频焦点（使用 GAIN 永久获取焦点）
      */
     private fun requestAudioFocus(): Boolean {
         return try {
@@ -93,28 +93,34 @@ class AudioStreamPlayer(private val context: Context) {
                 val audioAttributes = AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .setFlags(AudioAttributes.FLAG_AUDIBILITY_ENFORCED)
                     .build()
                 
-                audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                // 🔧 修复：使用 AUDIOFOCUS_GAIN 而不是 AUDIOFOCUS_GAIN_TRANSIENT
+                // 避免被视频推流抢占音频焦点，导致对讲音频变成滋滋声
+                audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(audioAttributes)
                     .setWillPauseWhenDucked(false)
+                    .setAcceptsDelayedFocusGain(false)  // 不接受延迟焦点
                     .setOnAudioFocusChangeListener { focusChange ->
                         android.util.Log.d(TAG, "音频焦点变化: $focusChange")
                         when (focusChange) {
                             AudioManager.AUDIOFOCUS_GAIN -> {
-                                android.util.Log.d(TAG, "获得音频焦点")
+                                android.util.Log.d(TAG, "✅ 获得音频焦点")
                                 exoPlayer?.volume = 1.0f
                             }
                             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                                android.util.Log.d(TAG, "音频焦点暂时丢失（可降低音量）")
+                                android.util.Log.d(TAG, "⚠️ 音频焦点暂时丢失（可降低音量）- 保持音量")
                                 // 不降低音量，保持对讲清晰
+                                exoPlayer?.volume = 1.0f
                             }
                             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                                android.util.Log.d(TAG, "音频焦点暂时丢失")
+                                android.util.Log.d(TAG, "⚠️ 音频焦点暂时丢失 - 继续播放")
                                 // 不暂停播放，继续对讲
+                                exoPlayer?.volume = 1.0f
                             }
                             AudioManager.AUDIOFOCUS_LOSS -> {
-                                android.util.Log.d(TAG, "音频焦点永久丢失")
+                                android.util.Log.d(TAG, "❌ 音频焦点永久丢失 - 停止播放")
                                 // 停止播放
                                 stopPlaying()
                             }
@@ -131,7 +137,7 @@ class AudioStreamPlayer(private val context: Context) {
                 val result = audioManager?.requestAudioFocus(
                     null,
                     AudioManager.STREAM_VOICE_CALL,
-                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
                 )
                 val granted = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
                 android.util.Log.d(TAG, "音频焦点请求结果: ${if (granted) "成功" else "失败"}")
@@ -162,7 +168,8 @@ class AudioStreamPlayer(private val context: Context) {
     }
     
     /**
-     * 开始播放音频流
+     * 开始播放音频流（带重试机制）
+     * 模拟 Uniapp 原生播放器的重试行为
      */
     fun startPlaying(url: String): Boolean {
         return try {
@@ -184,7 +191,7 @@ class AudioStreamPlayer(private val context: Context) {
             
             currentUrl = url
             
-            // 请求音频焦点（使用 MAY_DUCK 模式，不会打断推流）
+            // 请求音频焦点（使用 GAIN 完全获取焦点）
             if (!requestAudioFocus()) {
                 android.util.Log.w(TAG, "⚠️ 音频焦点请求失败，但继续播放")
             }
@@ -193,51 +200,91 @@ class AudioStreamPlayer(private val context: Context) {
             exoPlayer?.volume = 1.0f
             android.util.Log.d(TAG, "音量设置为: 1.0")
             
-            // 创建 MediaItem
-            val mediaItem = MediaItem.fromUri(url)
+            // 🔄 重试机制：最多尝试 5 次，每次间隔 1 秒
+            // 模拟 Uniapp 原生播放器的行为
+            var success = false
+            val maxRetries = 5
             
-            // 根据 URL 类型创建不同的 MediaSource
-            val mediaSource = when {
-                url.startsWith("rtsp://") -> {
-                    android.util.Log.d(TAG, "使用 RTSP MediaSource")
-                    RtspMediaSource.Factory()
-                        .setTimeoutMs(15000)  // 增加超时时间
-                        .createMediaSource(mediaItem)
-                }
-                url.startsWith("rtmp://") || url.contains(".flv") -> {
-                    android.util.Log.d(TAG, "使用 Progressive MediaSource (RTMP/FLV)")
-                    // ExoPlayer 需要 RTMP 扩展库，这里使用 HTTP 数据源
-                    val dataSourceFactory = DefaultHttpDataSource.Factory()
-                        .setUserAgent("ExoPlayer-AudioPlayer/1.0")
-                        .setConnectTimeoutMs(15000)  // 增加连接超时
-                        .setReadTimeoutMs(15000)     // 增加读取超时
-                        .setAllowCrossProtocolRedirects(true)
+            for (attempt in 1..maxRetries) {
+                android.util.Log.d(TAG, "尝试播放 (第 $attempt/$maxRetries 次)...")
+                
+                try {
+                    // 创建 MediaItem
+                    val mediaItem = MediaItem.fromUri(url)
                     
-                    ProgressiveMediaSource.Factory(dataSourceFactory)
-                        .createMediaSource(mediaItem)
-                }
-                else -> {
-                    android.util.Log.d(TAG, "使用默认 MediaSource")
-                    val dataSourceFactory = DefaultHttpDataSource.Factory()
-                        .setUserAgent("ExoPlayer-AudioPlayer/1.0")
-                        .setConnectTimeoutMs(15000)
-                        .setReadTimeoutMs(15000)
-                        .setAllowCrossProtocolRedirects(true)
+                    // 根据 URL 类型创建不同的 MediaSource
+                    val mediaSource = when {
+                        url.startsWith("rtsp://") -> {
+                            android.util.Log.d(TAG, "使用 RTSP MediaSource")
+                            RtspMediaSource.Factory()
+                                .setTimeoutMs(5000)  // 单次尝试超时 5 秒
+                                .createMediaSource(mediaItem)
+                        }
+                        url.startsWith("rtmp://") || url.contains(".flv") -> {
+                            android.util.Log.d(TAG, "使用 Progressive MediaSource (RTMP/FLV)")
+                            val dataSourceFactory = DefaultHttpDataSource.Factory()
+                                .setUserAgent("ExoPlayer-AudioPlayer/1.0")
+                                .setConnectTimeoutMs(5000)  // 单次尝试超时 5 秒
+                                .setReadTimeoutMs(5000)
+                                .setAllowCrossProtocolRedirects(true)
+                            
+                            ProgressiveMediaSource.Factory(dataSourceFactory)
+                                .createMediaSource(mediaItem)
+                        }
+                        else -> {
+                            android.util.Log.d(TAG, "使用默认 MediaSource")
+                            val dataSourceFactory = DefaultHttpDataSource.Factory()
+                                .setUserAgent("ExoPlayer-AudioPlayer/1.0")
+                                .setConnectTimeoutMs(5000)
+                                .setReadTimeoutMs(5000)
+                                .setAllowCrossProtocolRedirects(true)
+                            
+                            ProgressiveMediaSource.Factory(dataSourceFactory)
+                                .createMediaSource(mediaItem)
+                        }
+                    }
                     
-                    ProgressiveMediaSource.Factory(dataSourceFactory)
-                        .createMediaSource(mediaItem)
+                    // 设置 MediaSource 并准备
+                    exoPlayer?.apply {
+                        setMediaSource(mediaSource)
+                        prepare()
+                        playWhenReady = true
+                    }
+                    
+                    // 等待一下看是否成功
+                    Thread.sleep(1000)
+                    
+                    // 检查播放器状态
+                    val playbackState = exoPlayer?.playbackState
+                    if (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING) {
+                        android.util.Log.d(TAG, "✅ 播放器已启动成功 (第 $attempt 次尝试)")
+                        success = true
+                        break
+                    } else {
+                        android.util.Log.w(TAG, "⚠️ 播放器状态异常: $playbackState")
+                        if (attempt < maxRetries) {
+                            android.util.Log.d(TAG, "等待 1 秒后重试...")
+                            Thread.sleep(1000)
+                        }
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e(TAG, "第 $attempt 次尝试失败: ${e.message}")
+                    if (attempt < maxRetries) {
+                        android.util.Log.d(TAG, "等待 1 秒后重试...")
+                        Thread.sleep(1000)
+                    } else {
+                        throw e
+                    }
                 }
             }
             
-            // 设置 MediaSource 并准备
-            exoPlayer?.apply {
-                setMediaSource(mediaSource)
-                prepare()
-                playWhenReady = true
+            if (success) {
+                android.util.Log.d(TAG, "✅ 播放器已启动，等待缓冲...")
+            } else {
+                android.util.Log.e(TAG, "❌ 播放失败：已尝试 $maxRetries 次")
             }
             
-            android.util.Log.d(TAG, "✅ 播放器已启动，等待缓冲...")
-            true
+            success
         } catch (e: Exception) {
             android.util.Log.e(TAG, "❌ 播放失败: ${e.message}", e)
             false

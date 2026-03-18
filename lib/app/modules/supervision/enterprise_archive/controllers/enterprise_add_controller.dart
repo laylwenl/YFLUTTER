@@ -43,11 +43,15 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
   final certificates = <EnterpriseCertificateInfo>[].obs;
   final enterpriseType = '1'.obs;
 
+  // 恢复模式标记（从重复数据弹窗点击恢复进入的编辑页面）
+  final isRestoreMode = false.obs;
+
   late DateTime minDate;
   late DateTime maxDate;
   int? enterpriseId;
 
-  final certificateUploadKey = GlobalKey<EnterpriseCertificateUploadState>();
+  // 动态生成 GlobalKey，避免多个页面实例冲突
+  late final GlobalKey<EnterpriseCertificateUploadState> certificateUploadKey;
 
   // 创建持久的 TextEditingController
   late final TextEditingController nameController;
@@ -72,6 +76,10 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
   @override
   void onInit() {
     super.onInit();
+
+    // 动态生成 GlobalKey，确保每个页面实例都有唯一的 key
+    certificateUploadKey = GlobalKey<EnterpriseCertificateUploadState>();
+
     final now = DateTime.now();
     minDate = DateTime(now.year - 50, 1, 1);
     maxDate = DateTime(now.year + 50, 12, 31);
@@ -297,18 +305,41 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
         print('设置企业类型: ${enterpriseType.value}');
       }
 
+      // 处理恢复模式标记
+      if (args['restore'] == true || args['restore'] == '1') {
+        isRestoreMode.value = true;
+        print('恢复模式: true');
+      }
+
       // 处理编辑信息
       if (args['id'] != null) {
         isEdit.value = true;
-        enterpriseId = args['id'] as int;
-        _loadEnterpriseDetail(enterpriseId!);
+        // 安全地转换 ID，支持 int 和 String 类型
+        final idValue = args['id'];
+        if (idValue is int) {
+          enterpriseId = idValue;
+        } else if (idValue is String) {
+          enterpriseId = int.tryParse(idValue);
+        } else {
+          enterpriseId = idValue as int?;
+        }
+
+        if (enterpriseId != null) {
+          print('加载企业详情，ID: $enterpriseId');
+          _loadEnterpriseDetail(enterpriseId!);
+        } else {
+          print('企业 ID 无效: $idValue');
+        }
       }
+      // 新增模式不设置默认数据
     } else if (args is int) {
       // 兼容直接传递 id 的情况（编辑模式）
       isEdit.value = true;
       enterpriseId = args;
+      print('加载企业详情，ID: $enterpriseId');
       _loadEnterpriseDetail(enterpriseId!);
     }
+    // 新增模式不设置默认数据
   }
 
   @override
@@ -324,6 +355,16 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
     businessAddressController.dispose();
     businessScopeController.dispose();
     super.onClose();
+  }
+
+  /// 处理返回操作
+  void handleBack() {
+    // 恢复模式下返回到监管侧首页
+    if (isRestoreMode.value) {
+      Get.offAllNamed(Routes.SUPERVISION_HOME);
+    } else {
+      Get.back();
+    }
   }
 
   String get pageTitle {
@@ -877,7 +918,6 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
       submitting.value = true;
 
       final certificatesJson = certificates.map((c) => c.toJson()).toList();
-
       final foodCategoryStr = form['foodCategory']?.toString() ?? '';
 
       final supplierModel = SupplierModel(
@@ -907,16 +947,50 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
         certificates: certificatesJson.isNotEmpty ? certificatesJson : null,
       );
 
+      // 编辑模式直接提交，新增模式检查重复数据
       if (isEdit.value) {
-        await _repository.updateEnterprise(supplierModel.toJson());
+        // 恢复模式下传 addFlag: true
+        final submitData = supplierModel.toJson();
+        if (isRestoreMode.value) {
+          submitData['addFlag'] = true;
+        }
+        await _repository.updateEnterprise(submitData);
+        submitting.value = false;
+
+        // 恢复模式保存成功后返回监管侧首页
+        if (isRestoreMode.value) {
+          await ToastUtil.successAndBack(
+            '企业信息更新成功',
+            backRoute: Routes.SUPERVISION_HOME,
+          );
+        } else {
+          await ToastUtil.successAndBack('企业信息更新成功');
+        }
       } else {
-        await _repository.createEnterprise(supplierModel.toJson());
+        // 新增模式：先检查重复数据
+        try {
+          final duplicateList = await _repository.checkDuplicateEnterprise(
+            creditCode: supplierModel.creditCode ?? '',
+            licenseNumber: supplierModel.licenseNumber ?? '',
+            name: supplierModel.name,
+            enterpriseType: enterpriseType.value,
+          );
+
+          submitting.value = false;
+
+          if (duplicateList.isNotEmpty) {
+            // 发现重复数据，显示选择器
+            _showDuplicatePicker(duplicateList, supplierModel);
+          } else {
+            // 没有重复，直接提交
+            await _doSubmit(supplierModel);
+          }
+        } catch (e) {
+          // 重复检查失败时，直接提交
+          submitting.value = false;
+          await _doSubmit(supplierModel);
+        }
       }
-
-      submitting.value = false;
-
-      // 使用统一的成功提示并返回方法
-      await ToastUtil.successAndBack(isEdit.value ? '企业信息更新成功' : '企业信息新增成功');
     } on ApiException catch (e) {
       submitting.value = false;
       ToastUtil.error('错误: ${e.message}');
@@ -924,5 +998,226 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
       submitting.value = false;
       ToastUtil.error('保存失败');
     }
+  }
+
+  /// 实际提交数据到服务器
+  Future<void> _doSubmit(SupplierModel supplierModel) async {
+    try {
+      submitting.value = true;
+      await _repository.createEnterprise(supplierModel.toJson());
+      submitting.value = false;
+      await ToastUtil.successAndBack('企业信息新增成功');
+    } on ApiException catch (e) {
+      submitting.value = false;
+      ToastUtil.error('错误: ${e.message}');
+    } catch (e) {
+      submitting.value = false;
+      ToastUtil.error('保存失败');
+    }
+  }
+
+  /// 显示重复数据选择器
+  void _showDuplicatePicker(
+    List<SupplierModel> duplicateList,
+    SupplierModel pendingData,
+  ) {
+    Get.bottomSheet(
+      Container(
+        height: Get.height * 0.9, // 设置高度为屏幕的 90%
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
+          ),
+        ),
+        child: Column(
+          children: [
+            // 标题栏
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: Colors.grey.shade200, width: 1),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      '发现相似企业信息',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => Get.back(),
+                    child: Icon(Icons.close, color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            ),
+            // 提示信息
+            Container(
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF7E6),
+                border: Border.all(color: const Color(0xFFFFD591)),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, color: Color(0xFFFA8C16), size: 20),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '系统检测到已存在与您填写信息相似的企业记录。\n如需使用已有记录，请点击下方列表中的「恢复」按钮进入编辑页面；\n如确认为新企业，请点击「确认保存」继续添加。',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF8C5A00),
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // 重复企业列表
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: duplicateList.length,
+                itemBuilder: (context, index) {
+                  final enterprise = duplicateList[index];
+                  return _buildDuplicateCard(enterprise);
+                },
+              ),
+            ),
+            // 底部按钮
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  top: BorderSide(color: Colors.grey.shade200, width: 1),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Get.back();
+                        _doSubmit(pendingData);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1890FF),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text(
+                        '确认保存',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      isScrollControlled: true,
+      isDismissible: true,
+      enableDrag: true,
+    );
+  }
+
+  /// 构建重复企业卡片
+  Widget _buildDuplicateCard(SupplierModel enterprise) {
+    return CommonCard(
+      title: enterprise.name,
+      headerRight: ElevatedButton(
+        onPressed: () async {
+          print('恢复按钮点击 - 企业ID: ${enterprise.id}');
+
+          // 先关闭底部弹窗
+          Get.back();
+          print('已关闭底部弹窗');
+
+          // 等待弹窗关闭动画完成
+          await Future.delayed(const Duration(milliseconds: 300));
+
+          // 直接在当前页面加载企业数据，不跳转
+          print('在当前页面加载企业数据，ID: ${enterprise.id}');
+          isEdit.value = true;
+          isRestoreMode.value = true;
+          enterpriseId = enterprise.id;
+
+          if (enterprise.enterpriseType != null) {
+            enterpriseType.value = enterprise.enterpriseType.toString();
+          }
+
+          await _loadEnterpriseDetail(enterprise.id!);
+          print('企业数据加载完成');
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF52C41A),
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        ),
+        child: const Text('恢复', style: TextStyle(fontSize: 13)),
+      ),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildInfoRow('统一社会信用代码', enterprise.creditCode ?? '-'),
+          _buildInfoRow('许可证号', enterprise.licenseNumber ?? '-'),
+          _buildInfoRow('法定代表人', enterprise.legalPersonName ?? '-'),
+          _buildInfoRow('联系电话', enterprise.contactNumber ?? '-'),
+          if (enterprise.businessAddress != null &&
+              enterprise.businessAddress!.isNotEmpty)
+            _buildInfoRow('经营地址', enterprise.businessAddress!),
+        ],
+      ),
+    );
+  }
+
+  /// 构建信息行
+  Widget _buildInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              '$label：',
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 14, color: Color(0xFF333333)),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
