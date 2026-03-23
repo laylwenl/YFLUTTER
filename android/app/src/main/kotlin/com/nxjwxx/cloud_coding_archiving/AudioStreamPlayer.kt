@@ -59,17 +59,59 @@ class AudioStreamPlayer(private val context: Context) {
                                     android.util.Log.d(TAG, "播放器状态: READY")
                                 }
                                 Player.STATE_ENDED -> {
-                                    android.util.Log.d(TAG, "播放器状态: ENDED")
+                                    android.util.Log.d(TAG, "播放器状态: ENDED - 实时流不应该结束")
+                                    // 🔧 关键修复：实时流不应该结束，如果结束了说明连接断开
+                                    // 尝试重新播放
+                                    if (currentUrl != null) {
+                                        android.util.Log.d(TAG, "尝试重新连接实时流...")
+                                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                            if (currentUrl != null) {
+                                                startPlaying(currentUrl!!)
+                                            }
+                                        }, 1000)
+                                    }
                                 }
                             }
                         }
                         
                         override fun onIsPlayingChanged(isPlaying: Boolean) {
                             android.util.Log.d(TAG, "播放状态变化: isPlaying=$isPlaying")
+                            // 🔧 关键修复：如果播放停止了，但 currentUrl 还在，说明异常停止
+                            if (!isPlaying && currentUrl != null) {
+                                val state = exoPlayer?.playbackState
+                                android.util.Log.d(TAG, "检测到播放停止，当前状态: $state")
+                                
+                                // 如果不是 IDLE 状态（IDLE 是正常停止），都尝试恢复
+                                if (state != Player.STATE_IDLE) {
+                                    android.util.Log.w(TAG, "⚠️ 播放异常停止（状态=$state），尝试恢复...")
+                                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                        if (currentUrl != null && !isPlaying()) {
+                                            android.util.Log.d(TAG, "执行播放恢复...")
+                                            // 如果是 BUFFERING 状态卡住了，重新连接
+                                            if (exoPlayer?.playbackState == Player.STATE_BUFFERING) {
+                                                android.util.Log.d(TAG, "BUFFERING 状态卡住，重新连接...")
+                                                startPlaying(currentUrl!!)
+                                            } else {
+                                                // 其他情况，尝试恢复播放
+                                                exoPlayer?.playWhenReady = true
+                                            }
+                                        }
+                                    }, 1000)  // 🔧 改为1秒，更快恢复
+                                }
+                            }
                         }
                         
                         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                             android.util.Log.e(TAG, "播放错误: ${error.message}", error)
+                            // 🔧 关键修复：播放出错时尝试重新连接
+                            if (currentUrl != null) {
+                                android.util.Log.d(TAG, "播放出错，1秒后尝试重新连接...")
+                                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                    if (currentUrl != null) {
+                                        startPlaying(currentUrl!!)
+                                    }
+                                }, 1000)
+                            }
                         }
                     })
                 }
@@ -103,26 +145,41 @@ class AudioStreamPlayer(private val context: Context) {
                     .setWillPauseWhenDucked(false)
                     .setAcceptsDelayedFocusGain(false)  // 不接受延迟焦点
                     .setOnAudioFocusChangeListener { focusChange ->
-                        android.util.Log.d(TAG, "音频焦点变化: $focusChange")
+                        android.util.Log.d(TAG, "⚠️ 音频焦点变化: $focusChange")
                         when (focusChange) {
                             AudioManager.AUDIOFOCUS_GAIN -> {
-                                android.util.Log.d(TAG, "✅ 获得音频焦点")
+                                android.util.Log.d(TAG, "✅ 获得音频焦点 - 恢复播放")
                                 exoPlayer?.volume = 1.0f
+                                // 如果播放器暂停了，恢复播放
+                                if (exoPlayer?.playWhenReady == false) {
+                                    exoPlayer?.playWhenReady = true
+                                }
                             }
                             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                                android.util.Log.d(TAG, "⚠️ 音频焦点暂时丢失（可降低音量）- 保持音量")
-                                // 不降低音量，保持对讲清晰
+                                android.util.Log.d(TAG, "⚠️ 音频焦点暂时丢失（可降低音量）- 强制保持音量")
+                                // 🔧 关键修复：不降低音量，强制保持对讲清晰
                                 exoPlayer?.volume = 1.0f
+                                // 确保继续播放
+                                if (exoPlayer?.playWhenReady == false) {
+                                    exoPlayer?.playWhenReady = true
+                                }
                             }
                             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                                android.util.Log.d(TAG, "⚠️ 音频焦点暂时丢失 - 继续播放")
-                                // 不暂停播放，继续对讲
+                                android.util.Log.d(TAG, "⚠️ 音频焦点暂时丢失 - 强制继续播放")
+                                // 🔧 关键修复：不暂停播放，强制继续对讲
                                 exoPlayer?.volume = 1.0f
+                                if (exoPlayer?.playWhenReady == false) {
+                                    exoPlayer?.playWhenReady = true
+                                }
                             }
                             AudioManager.AUDIOFOCUS_LOSS -> {
-                                android.util.Log.d(TAG, "❌ 音频焦点永久丢失 - 停止播放")
-                                // 停止播放
-                                stopPlaying()
+                                android.util.Log.d(TAG, "❌ 音频焦点永久丢失 - 尝试重新获取焦点")
+                                // 🔧 关键修复：不立即停止，尝试重新获取焦点
+                                requestAudioFocus()
+                                exoPlayer?.volume = 1.0f
+                                if (exoPlayer?.playWhenReady == false) {
+                                    exoPlayer?.playWhenReady = true
+                                }
                             }
                         }
                     }

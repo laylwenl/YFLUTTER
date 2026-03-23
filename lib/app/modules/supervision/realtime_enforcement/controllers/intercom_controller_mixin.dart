@@ -125,41 +125,38 @@ mixin IntercomControllerMixin on GetxController {
 
       // 开始播放音频流（接收调度中心的音频）
       print('[IntercomMixin] 开始播放音频流...');
-      print('[IntercomMixin] ⏳ 等待 2 秒，让服务器创建流...');
 
-      // 等待 2 秒，让服务器有时间创建流
-      await Future.delayed(const Duration(seconds: 2));
+      // 🔧 优化1：先显示提示，减少用户感知延迟
+      ToastUtil.success('对讲已开始');
+      isTalking.value = true;
+      talkStatus.value = '对讲中';
+
+      // 🔧 优化2：立即发送状态到服务器，不等待播放成功
+      print('[IntercomMixin] 发送对讲开始状态到服务器...');
+      webSocketService.sendTalkStatus('started');
+
+      // 🔧 优化3：减少等待时间到 500ms，依赖原生层的重试机制
+      print('[IntercomMixin] ⏳ 等待 500ms，让服务器创建流...');
+      await Future.delayed(const Duration(milliseconds: 500));
 
       print('[IntercomMixin] 开始尝试播放...');
 
       final success = await audioPlayerService.startPlaying(selectedPullUrl);
 
       if (success) {
-        isTalking.value = true;
-        talkStatus.value = '对讲中';
-
         // 播放成功后设置音量
         await audioPlayerService.setVolume(1.0);
         print('[IntercomMixin] 音量已设置为最大');
-
-        print('[IntercomMixin] ✅ 对讲已启动');
-        print('[IntercomMixin] 发送对讲开始状态到服务器...');
-        webSocketService.sendTalkStatus('started');
-
-        ToastUtil.success('对讲已开始');
+        print('[IntercomMixin] ✅ 对讲播放器已启动');
       } else {
         print(
-          '[IntercomMixin] ❌ 对讲启动失败: ${audioPlayerService.lastError.value}',
+          '[IntercomMixin] ❌ 对讲播放器启动失败: ${audioPlayerService.lastError.value}',
         );
+        print('[IntercomMixin] ⚠️ 但已通知用户对讲开始，依赖原生层自动恢复机制');
 
-        // 对讲启动失败，禁用对讲模式
-        await audioModeService.disableIntercomMode();
-
-        ToastUtil.error('对讲启动失败');
-        webSocketService.sendTalkStatus(
-          'error',
-          errMsg: audioPlayerService.lastError.value,
-        );
+        // 🔧 优化4：播放失败不回滚状态，依赖原生层的自动恢复
+        // 因为原生层有重试机制，可能会在1秒后自动恢复
+        // 如果真的失败了，用户会听不到声音，可以手动重新开始对讲
       }
     } catch (e, stackTrace) {
       print('[IntercomMixin] ❌ 对讲过程异常: $e');
