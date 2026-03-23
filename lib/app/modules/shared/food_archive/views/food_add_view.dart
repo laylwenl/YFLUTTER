@@ -98,6 +98,49 @@ class FoodAddView extends GetView<FoodAddController> {
                     },
                   ),
                 ),
+                // 食品来源 - 文本选择
+                if (controller.canOperate.value)
+                  Obx(
+                    () => CommonFormItem(
+                      type: CommonFormItemType.textSelect,
+                      title: '食品来源',
+                      hint: '请选择食品来源',
+                      isRequire: true,
+                      isEdit: true,
+                      rules: controller.getFieldRules('source'),
+                      value: controller.sourceOptions.firstWhereOrNull(
+                        (opt) =>
+                            opt['value'].toString() ==
+                            controller.form['source']?.toString(),
+                      )?['label'],
+                      onTap: () {
+                        controller.selectSource(context);
+                      },
+                    ),
+                  ),
+                // 供应商 - 文本选择
+                if (controller.canOperate.value)
+                  Obx(
+                    () => CommonFormItem(
+                      type: CommonFormItemType.textSelect,
+                      title: '供应商',
+                      hint: controller.getSupplierHint(),
+                      isRequire: controller.isSupplierSourceSelected(),
+                      isEdit: !controller.isSupplierDisabled.value,
+                      rules: controller.getFieldRules('supplier'),
+                      backgroundColor: controller.isSupplierDisabled.value
+                          ? const Color(0xFFF5F5F5)
+                          : null,
+                      value:
+                          controller.form['supplierName']?.toString().isEmpty ??
+                              true
+                          ? null
+                          : controller.form['supplierName'],
+                      onTap: () {
+                        controller.openSupplierSelector();
+                      },
+                    ),
+                  ),
                 // 生产厂家 - 文本输入
                 Obx(
                   () => CommonFormItem(
@@ -105,9 +148,14 @@ class FoodAddView extends GetView<FoodAddController> {
                     title: '生产厂家',
                     hint: '请输入生产厂家',
                     isRequire: true,
-                    isEdit: controller.canOperate.value,
+                    isEdit:
+                        controller.canOperate.value &&
+                        !controller.isManufacturerDisabled,
                     rules: controller.getFieldRules('manufacturer'),
                     controller: controller.manufacturerController,
+                    backgroundColor: controller.isManufacturerDisabled
+                        ? const Color(0xFFF5F5F5)
+                        : null,
                     onChanged: (v) {
                       controller.form['manufacturer'] = v;
                     },
@@ -166,49 +214,6 @@ class FoodAddView extends GetView<FoodAddController> {
                         : null,
                   ),
                 ),
-                // 食品来源 - 文本选择
-                if (controller.canOperate.value)
-                  Obx(
-                    () => CommonFormItem(
-                      type: CommonFormItemType.textSelect,
-                      title: '食品来源',
-                      hint: '请选择食品来源',
-                      isRequire: true,
-                      isEdit: true,
-                      rules: controller.getFieldRules('source'),
-                      value: controller.sourceOptions.firstWhereOrNull(
-                        (opt) =>
-                            opt['value'].toString() ==
-                            controller.form['source']?.toString(),
-                      )?['label'],
-                      onTap: () {
-                        controller.selectSource(context);
-                      },
-                    ),
-                  ),
-                // 供应商 - 文本选择
-                if (controller.canOperate.value)
-                  Obx(
-                    () => CommonFormItem(
-                      type: CommonFormItemType.textSelect,
-                      title: '供应商',
-                      hint: controller.getSupplierHint(),
-                      isRequire: controller.isSupplierSourceSelected(),
-                      isEdit: !controller.isSupplierDisabled.value,
-                      rules: controller.getFieldRules('supplier'),
-                      backgroundColor: controller.isSupplierDisabled.value
-                          ? const Color(0xFFF5F5F5)
-                          : null,
-                      value:
-                          controller.form['supplierName']?.toString().isEmpty ??
-                              true
-                          ? null
-                          : controller.form['supplierName'],
-                      onTap: () {
-                        controller.openSupplierSelector();
-                      },
-                    ),
-                  ),
                 // 过期日期 - 文本选择
                 Obx(
                   () => CommonFormItem(

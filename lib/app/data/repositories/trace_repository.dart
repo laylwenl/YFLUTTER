@@ -31,24 +31,26 @@ class TraceRepository {
     required int enterpriseId,
     required int pageNum,
     required int pageSize,
+    String? name,
   }) async {
     return await _provider.getEnterpriseSupplierList(
       enterpriseId: enterpriseId,
       pageNum: pageNum,
       pageSize: pageSize,
+      name: name,
     );
   }
 
   /// 获取供应商的食品列表
   Future<PageData<FoodItem>> getSupplierFoodList({
-    required int enterpriseId,
-    required int source,
+    required int supplierId,
+    String? foodName,
     required int pageNum,
     required int pageSize,
   }) async {
     return await _provider.getSupplierFoodList(
-      enterpriseId: enterpriseId,
-      source: source,
+      supplierId: supplierId,
+      foodName: foodName,
       pageNum: pageNum,
       pageSize: pageSize,
     );

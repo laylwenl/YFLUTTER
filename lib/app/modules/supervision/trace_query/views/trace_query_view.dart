@@ -30,6 +30,11 @@ class TraceQueryView extends GetView<TraceQueryController> {
                   iconColor: const Color(0xFF999999),
                   textColor: const Color(0xFF333333),
                   hintTextColor: const Color(0xFF999999),
+                  enableAutoSearch: true,
+                  debounceMilliseconds: 500,
+                  onChange: (text) {
+                    controller.searchKeyword.value = text;
+                  },
                   onSearch: (text) {
                     controller.handleSearch(text);
                   },

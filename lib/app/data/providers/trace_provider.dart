@@ -14,7 +14,7 @@ class TraceProvider {
     String? enterpriseType,
   }) async {
     return await _client.get<PageData<EnterpriseItem>>(
-      '/trace/enterprise/list',
+      '/trace/purchase/enterprise/list',
       queryParameters: {
         'pageNum': pageNum,
         'pageSize': pageSize,
@@ -44,13 +44,15 @@ class TraceProvider {
     required int enterpriseId,
     required int pageNum,
     required int pageSize,
+    String? name,
   }) async {
     return await _client.get<List<SupplierItem>>(
-      '/trace/enterprise-supplier/suppliers',
+      '/trace/purchase/supplier/list',
       queryParameters: {
         'enterpriseId': enterpriseId,
         'pageNum': pageNum,
         'pageSize': pageSize,
+        if (name != null && name.isNotEmpty) 'name': name,
       },
       parser: (data) {
         // 处理两种可能的返回格式
@@ -70,18 +72,18 @@ class TraceProvider {
 
   /// 获取供应商的食品列表
   Future<PageData<FoodItem>> getSupplierFoodList({
-    required int enterpriseId,
-    required int source,
+    required int supplierId,
+    String? foodName,
     required int pageNum,
     required int pageSize,
   }) async {
     return await _client.get<PageData<FoodItem>>(
-      '/trace/food-supplier/foods',
+      '/trace/purchase/food/list',
       queryParameters: {
-        'enterpriseId': enterpriseId,
-        'source': source,
+        'supplierId': supplierId,
         'pageNum': pageNum,
         'pageSize': pageSize,
+        if (foodName != null && foodName.isNotEmpty) 'foodName': foodName,
       },
       parser: (data) => PageData.fromJsonSafe<FoodItem>(
         data,

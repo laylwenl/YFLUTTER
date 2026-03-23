@@ -47,11 +47,6 @@ class TraceQueryController extends GetxController {
     fetchEnterpriseList(isRefresh: true);
   }
 
-  /// 搜索内容变化
-  void handleSearchChange(String value) {
-    searchKeyword.value = value;
-  }
-
   /// 清空搜索
   void handleSearchClear() {
     searchKeyword.value = '';

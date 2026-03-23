@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:food_app/app/routes/app_pages.dart';
 import '../../../../widgets/index.dart';
 import '../../../dictionary/index.dart';
+import '../../../../controllers/auth_controller.dart';
 import '../../../../data/repositories/supplier_repository.dart';
 import '../../../../data/repositories/enterprise_repository.dart';
 import '../../../../data/repositories/food_repository.dart';
@@ -23,6 +24,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
   final SupplierRepository _supplierRepository = Get.find<SupplierRepository>();
   final EnterpriseRepository _enterpriseRepository = EnterpriseRepository();
   final FoodRepository _foodRepository = Get.find<FoodRepository>();
+  final AuthController _authController = Get.find<AuthController>();
   late final FoodFileUploadService _foodFileUploadService;
 
   // 字典类型常量
@@ -72,6 +74,11 @@ class FoodAddController extends GetxController with FormValidationMixin {
 
   // 表单错误提示
   final formErrors = <String, String>{}.obs;
+
+  /// 生产厂家是否应该置灰（自产时置灰）
+  bool get isManufacturerDisabled {
+    return form['source']?.toString() == '1';
+  }
 
   String supplierSearchName = '';
   int supplierPageNum = 1;
@@ -241,6 +248,8 @@ class FoodAddController extends GetxController with FormValidationMixin {
       // 处理供应商禁用状态
       if (food.source != null && food.source.toString() == '1') {
         isSupplierDisabled.value = true;
+        // 如果是自产，从企业信息获取生产厂家
+        _setManufacturerFromUserInfo();
       } else {
         isSupplierDisabled.value = false;
       }
@@ -362,19 +371,48 @@ class FoodAddController extends GetxController with FormValidationMixin {
       onConfirm: (value) {
         form['source'] = value;
         if (value.toString() == '1') {
-          // 选择自产 - 清空供应商信息
+          // 选择自产 - 清空供应商信息，并从用户信息获取生产厂家
           form['supplierId'] = null;
           form['supplierName'] = '';
           isSupplierDisabled.value = true;
+          _setManufacturerFromUserInfo();
         } else {
-          // 选择供应商
+          // 选择供应商 - 清空生产厂家
           isSupplierDisabled.value = false;
+          manufacturerController.text = '';
+          form['manufacturer'] = '';
         }
         form.refresh(); // 手动触发更新
         // 触发字段校验
         validateField('source');
       },
     );
+  }
+
+  /// 处理食品来源变化
+  void _handleSourceChange() {
+    final source = form['source'];
+    if (source == null) return;
+
+    if (source.toString() == '1') {
+      // 自产：生产厂家置灰并从用户信息获取
+      _setManufacturerFromUserInfo();
+    }
+  }
+
+  /// 从用户信息中设置生产厂家
+  void _setManufacturerFromUserInfo() {
+    try {
+      final enterprise = _authController.enterprise.value;
+      if (enterprise != null &&
+          enterprise.name != null &&
+          enterprise.name!.isNotEmpty) {
+        manufacturerController.text = enterprise.name!;
+        form['manufacturer'] = enterprise.name!;
+      }
+    } catch (e) {
+      print('获取企业信息失败: $e');
+    }
   }
 
   void checkMeatCategory() {

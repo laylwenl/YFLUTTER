@@ -58,8 +58,7 @@ class SupplierFoodsController extends GetxController {
 
     try {
       final result = await _repository.getSupplierFoodList(
-        enterpriseId: supplierId.value!,
-        source: 2, // 2表示供应商
+        supplierId: supplierId.value!,
         pageNum: _pageNum,
         pageSize: _pageSize,
       );
