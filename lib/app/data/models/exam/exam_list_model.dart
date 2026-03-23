@@ -224,18 +224,43 @@ class ExamListItem {
 
   /// 是否可以参加考试
   bool get canTakeExam {
+    // 检查是否过期
+    if (isExpired) {
+      return false;
+    }
+
     // 次数已用完，不能考试
-    if (currentAttemptNo >= (examInfo.maxAttempts ?? 0) && (examInfo.maxAttempts ?? 0) > 0) {
+    if (currentAttemptNo >= (examInfo.maxAttempts ?? 0) &&
+        (examInfo.maxAttempts ?? 0) > 0) {
       return false;
     }
     // 只有未开始(status=0)和已完成(status=3)可以考试
     return status == ExamStatus.notStarted || status == ExamStatus.completed;
   }
 
+  /// 是否已过期
+  bool get isExpired {
+    if (examInfo.deadlineTime == null || examInfo.deadlineTime!.isEmpty) {
+      return false;
+    }
+    try {
+      final deadline = DateTime.parse(examInfo.deadlineTime!);
+      return DateTime.now().isAfter(deadline);
+    } catch (e) {
+      return false;
+    }
+  }
+
   /// 获取按钮文本
   String get buttonText {
+    // 已过期
+    if (isExpired) {
+      return '已过期';
+    }
+
     // 次数已用完
-    if (currentAttemptNo >= (examInfo.maxAttempts ?? 0) && (examInfo.maxAttempts ?? 0) > 0) {
+    if (currentAttemptNo >= (examInfo.maxAttempts ?? 0) &&
+        (examInfo.maxAttempts ?? 0) > 0) {
       return '次数已用完';
     }
 

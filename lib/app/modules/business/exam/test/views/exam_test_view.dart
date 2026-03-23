@@ -131,56 +131,62 @@ class ExamTestView extends GetView<ExamTestController> {
     final canClick = controller.canClickExam(exam);
     final statusText = controller.getExamStatusText(exam);
     final statusType = controller.getExamStatusType(exam);
+    final isExpired = exam.isExpired;
 
-    return GestureDetector(
+    return CommonCard(
+      title: examInfo.examName,
       onTap: canClick ? () => controller.handleExamClick(exam) : null,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
-        padding: const EdgeInsets.all(AppConstants.spacingMedium),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+      headerRight: _buildStatusButton(statusText, statusType, canClick),
+      content: Column(
+        children: [
+          _buildExamInfoRow('考试描述', controller.getExamDesc(exam)),
+          if (examInfo.publishTime != null)
+            _buildExamInfoRow('发布时间', examInfo.publishTime!),
+          if (examInfo.deadlineTime != null)
+            _buildExamInfoRow(
+              '过期时间',
+              examInfo.deadlineTime!,
+              isHighlight: isExpired,
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    examInfo.examName,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF1F2937),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    controller.getExamDesc(exam),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF6B7280),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+        ],
+      ),
+    );
+  }
+
+  /// 考试信息行
+  Widget _buildExamInfoRow(
+    String label,
+    String value, {
+    bool isHighlight = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppConstants.spacingSmall,
+        vertical: AppConstants.spacingXSmall,
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 65,
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 14,
+                color: isHighlight
+                    ? const Color(0xFFEF4444)
+                    : const Color(0xFF111827),
+                fontWeight: isHighlight ? FontWeight.w500 : FontWeight.normal,
               ),
+              textAlign: TextAlign.left,
             ),
-            const SizedBox(width: AppConstants.spacingMedium),
-            _buildStatusButton(statusText, statusType, canClick),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

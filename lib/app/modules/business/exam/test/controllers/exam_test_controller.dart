@@ -294,6 +294,11 @@ class ExamTestController extends GetxController
     final maxAttempts = examInfo.maxAttempts ?? 0;
     final status = userExam?.status ?? 0;
 
+    // 检查是否已过期
+    if (item.isExpired) {
+      return '已过期';
+    }
+
     // 最多考 maxAttempts 次
     if (attemptNo >= maxAttempts) {
       return '次数已用完';
@@ -332,6 +337,11 @@ class ExamTestController extends GetxController
     final attemptNo = userExam?.attemptNo ?? 0;
     final maxAttempts = examInfo.maxAttempts ?? 0;
     final status = userExam?.status ?? 0;
+
+    // 检查是否已过期
+    if (item.isExpired) {
+      return false;
+    }
 
     // 最多考 maxAttempts 次
     if (attemptNo >= maxAttempts) {
