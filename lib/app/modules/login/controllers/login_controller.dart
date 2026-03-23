@@ -34,16 +34,16 @@ class LoginController extends GetxController {
   /// 加载保存的账号密码
   Future<void> _loadSavedCredentials() async {
     // 设置默认账号密码
-    usernameController.text = 'admin';
-    passwordController.text = 'admin123';
+    // usernameController.text = 'admin';
+    // passwordController.text = 'admin123';
     // usernameController.text = 'ltAdmin';
     // passwordController.text = 'bHH08k8l-EZ8';
     // usernameController.text = 'scAdmin';
     // passwordController.text = '5*056Wu]AMGk';
     // usernameController.text = 'cyadmin';
     // passwordController.text = '^kmPPtE#v)0k';
-    // usernameController.text = 'CY20260226002';
-    // passwordController.text = '13156258989';
+    usernameController.text = 'CY20260226002';
+    passwordController.text = '13156258989';
   }
 
   /// 切换密码可见性

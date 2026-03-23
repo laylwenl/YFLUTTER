@@ -1,6 +1,54 @@
 /// 考试相关模型
 library;
 
+/// 附件模型
+class AttachmentModel {
+  final int attachmentId;
+  final String? fileId;
+  final String fileName;
+  final String? displayName;
+  final int? fileSize;
+  final String? fileType;
+  final String? suffix;
+  final String? url;
+  final String? fileUrl;
+  final String? description;
+  final int category;
+  final String relatedId;
+
+  AttachmentModel({
+    required this.attachmentId,
+    this.fileId,
+    required this.fileName,
+    this.displayName,
+    this.fileSize,
+    this.fileType,
+    this.suffix,
+    this.url,
+    this.fileUrl,
+    this.description,
+    required this.category,
+    required this.relatedId,
+  });
+
+  factory AttachmentModel.fromJson(Map<String, dynamic> json) {
+    return AttachmentModel(
+      attachmentId: json['attachmentId'] as int? ?? 0,
+      fileId: json['fileId'] as String?,
+      fileName: json['fileName'] as String? ?? '',
+      displayName: json['displayName'] as String?,
+      fileSize: json['fileSize'] as int?,
+      fileType: json['fileType'] as String?,
+      suffix: json['suffix'] as String?,
+      url: json['url'] as String?,
+      fileUrl: json['fileUrl'] as String?,
+      description: json['description'] as String?,
+      category: json['category'] as int? ?? 0,
+      relatedId: json['relatedId']?.toString() ?? '',
+    );
+  }
+}
+
 /// 待考试信息
 class PendingExamInfo {
   final int count;

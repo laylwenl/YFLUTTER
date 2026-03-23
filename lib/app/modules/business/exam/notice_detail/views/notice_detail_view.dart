@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../../core/constants/app_constants.dart';
+import '../../../../../data/models/exam_model.dart';
 import '../../../../../widgets/index.dart';
 import '../controllers/notice_detail_controller.dart';
 
@@ -170,6 +171,45 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                 ),
               ),
 
+              // 附件模块
+              Obx(() {
+                if (controller.attachments.isEmpty) {
+                  return SizedBox.shrink();
+                }
+
+                return Container(
+                  margin: EdgeInsets.only(
+                    left: AppConstants.spacingMedium,
+                    right: AppConstants.spacingMedium,
+                    bottom: AppConstants.spacingMedium,
+                  ),
+                  padding: EdgeInsets.all(AppConstants.spacingMedium),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusMedium,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '附件下载',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF323233),
+                        ),
+                      ),
+                      SizedBox(height: 12),
+                      ...controller.attachments.map((attachment) {
+                        return _buildAttachmentItem(attachment);
+                      }).toList(),
+                    ],
+                  ),
+                );
+              }),
+
               // 元信息
               Container(
                 margin: EdgeInsets.only(
@@ -227,6 +267,80 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAttachmentItem(AttachmentModel attachment) {
+    final fileName = attachment.displayName ?? attachment.fileName;
+    final fileSize = attachment.fileSize != null
+        ? '${(attachment.fileSize! / 1024).toStringAsFixed(1)} KB'
+        : '';
+    final suffix = attachment.suffix ?? '';
+
+    return GestureDetector(
+      onTap: () => controller.downloadAttachment(attachment),
+      child: Container(
+        margin: EdgeInsets.only(bottom: 8),
+        padding: EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Color(0xFFF7F8FA),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.insert_drive_file, size: 24, color: Color(0xFF3C9CFF)),
+            SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    fileName,
+                    style: TextStyle(fontSize: 14, color: Color(0xFF323233)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (fileSize.isNotEmpty || suffix.isNotEmpty)
+                    SizedBox(height: 4),
+                  if (fileSize.isNotEmpty || suffix.isNotEmpty)
+                    Row(
+                      children: [
+                        if (fileSize.isNotEmpty)
+                          Text(
+                            fileSize,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF969799),
+                            ),
+                          ),
+                        if (fileSize.isNotEmpty && suffix.isNotEmpty)
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: Text(
+                              '·',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF969799),
+                              ),
+                            ),
+                          ),
+                        if (suffix.isNotEmpty)
+                          Text(
+                            suffix,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF969799),
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            Icon(Icons.download, size: 20, color: Color(0xFF969799)),
+          ],
+        ),
       ),
     );
   }

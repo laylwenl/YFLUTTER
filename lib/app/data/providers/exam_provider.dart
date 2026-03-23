@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
 import '../../core/network/api_response.dart';
 import '../../core/network/dio_client.dart';
 import '../models/exam_model.dart';
@@ -353,5 +356,82 @@ class ExamProvider {
     print('  完整 payload: $payload');
 
     await _dio.post('/exam/user-paper/submit', data: payload);
+  }
+
+  /// 获取附件列表
+  Future<List<AttachmentModel>> getAttachments({
+    required int category,
+    required int relatedId,
+  }) async {
+    final response = await _dio.get(
+      '/exam/attachment/list',
+      queryParameters: {'category': category, 'relatedId': relatedId},
+    );
+    final apiResponse = ApiResponse.fromJson(
+      response.data,
+      (json) => json as List<dynamic>,
+    );
+    final list = apiResponse.data ?? [];
+    return list
+        .map((e) => AttachmentModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// 获取附件下载地址
+  String getAttachmentDownloadUrl(String fileId) {
+    return '/file/download/$fileId';
+  }
+
+  /// 下载附件（不自动打开）
+  Future<Map<String, dynamic>> downloadAttachment({
+    required String fileId,
+    required String fileName,
+  }) async {
+    try {
+      // 获取下载目录
+      Directory? directory;
+      if (Platform.isAndroid) {
+        // Android 使用外部存储目录
+        directory = await getExternalStorageDirectory();
+      } else {
+        // iOS 使用应用文档目录
+        directory = await getApplicationDocumentsDirectory();
+      }
+
+      if (directory == null) {
+        return {'success': false, 'message': '无法获取存储目录'};
+      }
+
+      final filePath = '${directory.path}/$fileName';
+      final file = File(filePath);
+
+      // 检查文件是否已存在
+      if (await file.exists()) {
+        return {'success': true, 'filePath': filePath, 'alreadyExists': true};
+      }
+
+      // 文件不存在，开始下载
+      final response = await _dio.get(
+        '/file/download/$fileId',
+        options: Options(
+          responseType: ResponseType.bytes,
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        // 写入文件
+        await file.writeAsBytes(response.data);
+
+        return {'success': true, 'filePath': filePath, 'alreadyExists': false};
+      }
+      return {'success': false, 'message': '下载失败，状态码: ${response.statusCode}'};
+    } catch (e) {
+      print('下载附件失败: $e');
+      return {'success': false, 'message': '下载失败: $e'};
+    }
   }
 }

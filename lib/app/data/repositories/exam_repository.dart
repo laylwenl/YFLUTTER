@@ -161,4 +161,31 @@ class ExamRepository {
       abnormalBehaviors: abnormalBehaviors,
     );
   }
+
+  /// 获取附件列表
+  Future<List<AttachmentModel>> getAttachments({
+    required int category,
+    required int relatedId,
+  }) async {
+    return await _provider.getAttachments(
+      category: category,
+      relatedId: relatedId,
+    );
+  }
+
+  /// 获取附件下载地址
+  String getAttachmentDownloadUrl(String fileId) {
+    return _provider.getAttachmentDownloadUrl(fileId);
+  }
+
+  /// 下载附件并打开
+  Future<Map<String, dynamic>> downloadAttachment({
+    required String fileId,
+    required String fileName,
+  }) async {
+    return await _provider.downloadAttachment(
+      fileId: fileId,
+      fileName: fileName,
+    );
+  }
 }
