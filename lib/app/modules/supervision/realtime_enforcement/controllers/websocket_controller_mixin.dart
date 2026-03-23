@@ -24,6 +24,13 @@ mixin WebSocketControllerMixin on GetxController {
   /// 连接WebSocket
   Future<void> connectWebSocket() async {
     try {
+      // 如果已经连接，先断开
+      if (webSocketService.isConnected.value) {
+        print('[WebSocketMixin] 检测到已有连接，先断开...');
+        webSocketService.disconnect();
+        await Future.delayed(const Duration(milliseconds: 500));
+      }
+
       // 获取token
       final storage = await StorageService.getInstance();
       final token = storage.getAccessToken();
@@ -173,5 +180,7 @@ mixin WebSocketControllerMixin on GetxController {
 
     // 断开WebSocket
     webSocketService.disconnect();
+
+    print('[WebSocketMixin] ✅ WebSocket已断开');
   }
 }

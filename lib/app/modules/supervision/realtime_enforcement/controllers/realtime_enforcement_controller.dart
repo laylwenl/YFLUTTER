@@ -274,7 +274,19 @@ class RealtimeEnforcementController extends GetxController
     disposeIntercom();
     disposeRecording();
     disposeCamera();
-    disposeWebSocket();
+    disposeWebSocket(); // 完全断开 WebSocket
+
+    // 删除服务实例，确保下次进入时重新创建
+    print('[Controller] 删除服务实例...');
+    Get.delete<AudioRecorderService>(force: true);
+    Get.delete<FileStorageService>(force: true);
+    Get.delete<WebSocketService>(force: true);
+    Get.delete<EnforcementSessionService>(force: true);
+    Get.delete<FileUploadService>(force: true);
+    Get.delete<RtmpStreamingService>(force: true);
+    Get.delete<AudioPlayerService>(force: true);
+    Get.delete<AudioModeService>(force: true);
+    Get.delete<VoiceAnnouncementService>(force: true);
 
     print('[Controller] ✅ 资源清理完成');
   }
