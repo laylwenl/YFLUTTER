@@ -53,15 +53,24 @@ class AudioPlayerService extends GetxService {
       }
 
       // 调用原生初始化
-      final result = await _channel.invokeMethod<bool>('initialize');
+      try {
+        final result = await _channel.invokeMethod<bool>('initialize');
 
-      if (result == true) {
-        isInitialized.value = true;
-        print('[AudioPlayer] ✅ 原生 ExoPlayer 预初始化成功');
-      } else {
-        print('[AudioPlayer] ❌ 原生 ExoPlayer 预初始化失败');
+        if (result == true) {
+          isInitialized.value = true;
+          print('[AudioPlayer] ✅ 原生 ExoPlayer 预初始化成功');
+        } else {
+          isInitialized.value = false;
+          print('[AudioPlayer] ❌ 原生 ExoPlayer 预初始化失败（返回false）');
+          lastError.value = '原生播放器初始化返回false';
+        }
+      } catch (e) {
+        isInitialized.value = false;
+        print('[AudioPlayer] ❌ 原生 ExoPlayer 预初始化异常: $e');
+        lastError.value = e.toString();
       }
     } catch (e) {
+      isInitialized.value = false;
       print('[AudioPlayer] ❌ 预初始化异常: $e');
       lastError.value = e.toString();
     }
@@ -85,6 +94,17 @@ class AudioPlayerService extends GetxService {
       print('[AudioPlayer] ========== 开始播放音频流 ==========');
       print('[AudioPlayer] URL: $url');
       print('[AudioPlayer] URL 类型: ${_getUrlType(url)}');
+
+      // 确保播放器已初始化
+      if (!isInitialized.value) {
+        print('[AudioPlayer] ❌ 播放器未初始化，尝试初始化');
+        final initialized = await initialize();
+        if (!initialized) {
+          print('[AudioPlayer] ❌ 播放器初始化失败');
+          lastError.value = '播放器初始化失败';
+          return false;
+        }
+      }
 
       _currentUrl = url;
       playStatus.value = '正在连接...';

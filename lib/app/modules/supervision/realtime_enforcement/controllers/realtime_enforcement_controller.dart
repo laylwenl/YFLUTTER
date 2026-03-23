@@ -38,6 +38,7 @@ class RealtimeEnforcementController extends GetxController
   // 相机控制器（通过rtmpStreamingService获取）
   CameraController? get cameraController => rtmpStreamingService.controller;
   final isCameraInitialized = false.obs;
+  final isInitializationFailed = false.obs; // 初始化失败标志
 
   // 推流状态
   final isPushing = false.obs;
@@ -82,6 +83,7 @@ class RealtimeEnforcementController extends GetxController
   bool _isResuming = false;
   Timer? _resumeDebounceTimer;
   bool _isFirstLaunch = true; // 标记是否首次启动
+  bool _isRequestingPermissions = false; // 标记是否正在请求权限
 
   // 恢复状态（用于界面显示）
   final isRecovering = false.obs;
@@ -90,6 +92,9 @@ class RealtimeEnforcementController extends GetxController
   void onInit() {
     super.onInit();
     print('[Controller] ========== 控制器初始化开始 ==========');
+    // 重置状态标志
+    isInitializationFailed.value = false;
+    isCameraInitialized.value = false;
     // 注册生命周期观察者
     WidgetsBinding.instance.addObserver(this);
     _initializeServices();
@@ -169,6 +174,12 @@ class RealtimeEnforcementController extends GetxController
 
   /// 处理应用恢复到前台
   Future<void> _handleAppResumed() async {
+    // 如果正在请求权限,忽略恢复事件
+    if (_isRequestingPermissions) {
+      print('[Controller] 正在请求权限,忽略恢复事件');
+      return;
+    }
+
     // 设置恢复标志，防止重复执行
     if (_isResuming) {
       print('[Controller] 已在恢复中，跳过');
@@ -347,8 +358,8 @@ class RealtimeEnforcementController extends GetxController
 
   Future<void> _initializeServices() async {
     try {
-      print('[Controller] 步骤1: 初始化服务...');
-      // 初始化服务
+      print('[Controller] 步骤1: 初始化基础服务...');
+      // 初始化不需要权限的服务
       audioRecorderService = Get.put(AudioRecorderService());
       fileStorageService = Get.put(FileStorageService());
       webSocketService = Get.put(WebSocketService());
@@ -358,22 +369,69 @@ class RealtimeEnforcementController extends GetxController
       audioPlayerService = Get.put(AudioPlayerService()); // 音频播放服务
       audioModeService = Get.put(AudioModeService()); // 音频模式服务（回声消除）
       voiceService = Get.put(VoiceAnnouncementService()); // 语音播报服务
-      print('[Controller] ✅ 服务初始化完成');
 
-      print('[Controller] 步骤2: 请求权限...');
-      // 串行请求权限，避免冲突
-      await _requestPermissions();
-      print('[Controller] ✅ 权限请求完成');
+      // 等待音频播放器完全初始化（最多等待3秒）
+      print('[Controller] 等待音频播放器初始化...');
+      int waitCount = 0;
+      while (!audioPlayerService.isInitialized.value && waitCount < 30) {
+        await Future.delayed(const Duration(milliseconds: 100));
+        waitCount++;
+      }
+      if (audioPlayerService.isInitialized.value) {
+        print('[Controller] ✅ 音频播放器已就绪');
+      } else {
+        print('[Controller] ⚠️ 音频播放器初始化超时，但继续运行');
+      }
+
+      print('[Controller] ✅ 基础服务初始化完成');
+
+      print('[Controller] 步骤2: 请求所有必需权限...');
+      // 设置权限请求标志
+      _isRequestingPermissions = true;
+
+      // 请求所有权限，如果有任何一项被拒绝，则退出页面
+      final allGranted = await permissionService
+          .requestRealtimeEnforcementPermissions();
+
+      if (!allGranted) {
+        // 清除权限请求标志
+        _isRequestingPermissions = false;
+
+        print('[Controller] ❌ 权限未完全授予，准备返回首页');
+        // 标记初始化失败
+        isInitializationFailed.value = true;
+        print('[Controller] 设置 isInitializationFailed = true');
+
+        // 等待一下，让UI显示"正在返回..."
+        await Future.delayed(const Duration(milliseconds: 200));
+
+        // 返回首页
+        print('[Controller] 调用 Get.back() 返回首页');
+        Get.back();
+        print('[Controller] Get.back() 已调用');
+
+        return;
+      }
+
+      print('[Controller] ✅ 所有权限已授予');
 
       print('[Controller] 步骤3: 初始化RTMP推流服务（包含相机）...');
-      // 初始化RTMP推流服务（会自动初始化相机）
+      // 权限授予后，初始化RTMP推流服务（会自动初始化相机）
       final rtmpInitialized = await rtmpStreamingService.initialize();
+
+      // 相机初始化完成后，清除权限请求标志
+      // 这样可以避免在最后一个权限对话框关闭时触发 _handleAppResumed()
+      _isRequestingPermissions = false;
+
       if (rtmpInitialized) {
         isCameraInitialized.value = true;
         print('[Controller] ✅ RTMP推流服务初始化成功');
       } else {
-        print('[Controller] ⚠️ RTMP推流服务初始化失败，但继续运行');
-        isCameraInitialized.value = true; // 允许界面显示
+        print('[Controller] ⚠️ RTMP推流服务初始化失败');
+        Get.snackbar('错误', '相机初始化失败，请重试');
+        await Future.delayed(const Duration(seconds: 1));
+        Get.back();
+        return;
       }
 
       print('[Controller] 步骤4: 启动GPS定位...');
@@ -401,63 +459,9 @@ class RealtimeEnforcementController extends GetxController
       print('[Controller] ========== 控制器初始化完成 ==========');
     } catch (e) {
       print('[Controller] ❌ 初始化过程出错: $e');
-      // 确保即使出错也能显示界面
-      isCameraInitialized.value = true;
-      Get.snackbar(
-        '初始化错误',
-        '部分功能可能不可用: $e',
-        duration: const Duration(seconds: 4),
-      );
-    }
-  }
-
-  Future<void> _requestPermissions() async {
-    try {
-      // 串行请求权限，避免冲突
-      print('[Controller] 请求相机权限...');
-      final camera = await permissionService.requestCameraPermission().timeout(
-        const Duration(seconds: 5),
-      );
-      print('[Controller] 相机权限: ${camera ? "已授予" : "被拒绝"}');
-
-      // 等待一下再请求下一个权限
-      await Future.delayed(const Duration(milliseconds: 500));
-
-      print('[Controller] 请求麦克风权限...');
-      final microphone = await permissionService
-          .requestMicrophonePermission()
-          .timeout(const Duration(seconds: 5));
-      print('[Controller] 麦克风权限: ${microphone ? "已授予" : "被拒绝"}');
-
-      await Future.delayed(const Duration(milliseconds: 500));
-
-      print('[Controller] 请求定位权限...');
-      final location = await permissionService
-          .requestLocationPermission()
-          .timeout(const Duration(seconds: 5));
-      print('[Controller] 定位权限: ${location ? "已授予" : "被拒绝"}');
-
-      await Future.delayed(const Duration(milliseconds: 500));
-
-      print('[Controller] 请求存储权限...');
-      final storage = await permissionService
-          .requestStoragePermission()
-          .timeout(const Duration(seconds: 5));
-      print('[Controller] 存储权限: ${storage ? "已授予" : "被拒绝"}');
-
-      // 检查关键权限
-      if (!camera) {
-        Get.snackbar('提示', '相机权限未授予，拍照和录像功能将不可用');
-      }
-      if (!microphone) {
-        Get.snackbar('提示', '麦克风权限未授予，录音功能将不可用');
-      }
-      if (!location) {
-        Get.snackbar('提示', '定位权限未授予，GPS功能将不可用');
-      }
-    } catch (e) {
-      print('[Controller] ❌ 权限请求失败: $e');
-      Get.snackbar('警告', '权限请求失败，部分功能可能不可用');
+      Get.snackbar('初始化错误', '初始化失败: $e', duration: const Duration(seconds: 2));
+      await Future.delayed(const Duration(seconds: 2));
+      Get.back();
     }
   }
 
@@ -976,7 +980,22 @@ class RealtimeEnforcementController extends GetxController
       // 检查音频播放器是否已初始化（应该在服务启动时已初始化）
       if (!audioPlayerService.isInitialized.value) {
         print('[Controller] ⚠️ 音频播放器未初始化，尝试初始化...');
-        final initialized = await audioPlayerService.initialize();
+
+        // 尝试初始化（最多等待5秒）
+        bool initialized = false;
+        for (int i = 0; i < 50; i++) {
+          await Future.delayed(const Duration(milliseconds: 100));
+          if (audioPlayerService.isInitialized.value) {
+            initialized = true;
+            break;
+          }
+        }
+
+        // 如果还是未初始化，手动调用初始化
+        if (!initialized) {
+          print('[Controller] 手动调用初始化...');
+          initialized = await audioPlayerService.initialize();
+        }
 
         if (!initialized) {
           print('[Controller] ❌ 音频播放器初始化失败');
@@ -1456,8 +1475,8 @@ class RealtimeEnforcementController extends GetxController
       audioModeService.disableIntercomMode();
     }
 
-    // 释放音频播放器资源
-    audioPlayerService.dispose();
+    // 注意：不释放音频播放器资源，因为它是全局服务
+    // audioPlayerService.dispose(); // 移除这行，避免影响其他页面
 
     // 停止录音
     if (isRecordingAudio.value) {
