@@ -53,8 +53,10 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
                         ),
                         builder: (context, snapshot) {
                           // 获取经营状态的显示文本
-                          String statusLabel = enterprise.enterpriseStatus ?? '-';
-                          if (snapshot.hasData && enterprise.enterpriseStatus != null) {
+                          String statusLabel =
+                              enterprise.enterpriseStatus ?? '-';
+                          if (snapshot.hasData &&
+                              enterprise.enterpriseStatus != null) {
                             statusLabel = DictionaryUtils.matchLabel(
                               enterprise.enterpriseStatus,
                               snapshot.data!,
@@ -74,7 +76,9 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
                               // 如果详情页有更新，刷新列表
                               if (result == true) {
                                 print('列表页: 开始刷新列表');
-                                await controller.fetchEnterpriseList(isRefresh: true);
+                                await controller.fetchEnterpriseList(
+                                  isRefresh: true,
+                                );
                                 print('列表页: 列表刷新完成');
                               }
                             },
@@ -88,10 +92,7 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
                                   '证件有效期',
                                   enterprise.licenseExpireDate ?? '-',
                                 ),
-                                _buildInfoItem(
-                                  '经营状态',
-                                  statusLabel,
-                                ),
+                                _buildInfoItem('经营状态', statusLabel),
                               ],
                             ),
                             footer:
@@ -103,7 +104,8 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
                                       bottom: AppConstants.spacingSmall,
                                     ),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         const Text(
                                           '地址: ',
@@ -156,8 +158,8 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: TextField(
-                onSubmitted: (value) {
-                  controller.searchEnterprise(value);
+                onChanged: (value) {
+                  controller.autoSearch(value);
                 },
                 decoration: const InputDecoration(
                   hintText: '搜索企业名称',

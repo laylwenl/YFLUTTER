@@ -1,77 +1,54 @@
 import 'package:get/get.dart';
+import '../../../../core/mixins/pagination_mixin.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/supplier_model.dart';
 import '../../../../data/repositories/supplier_repository.dart';
 
-class SupplierArchiveController extends GetxController {
+class SupplierArchiveController extends GetxController
+    with PaginationMixin<SupplierModel> {
   final SupplierRepository _repository = SupplierRepository();
 
-  final supplierList = <SupplierModel>[].obs;
-  final isLoading = false.obs;
-  final isLoadingMore = false.obs;
-  final hasMore = true.obs;
-
-  int _pageNum = 1;
-  final int _pageSize = 10;
-  String _searchKeyword = '';
+  // 使用 Mixin 提供的 items 作为列表数据
+  RxList<SupplierModel> get supplierList => items;
 
   @override
   void onInit() {
     super.onInit();
-    fetchSupplierList();
+    loadList();
   }
 
-  Future<void> fetchSupplierList({bool isRefresh = false}) async {
-    if (isRefresh) {
-      _pageNum = 1;
-      hasMore.value = true;
-    }
-
-    if (!hasMore.value && !isRefresh) {
-      return;
-    }
-
-    if (_pageNum == 1) {
-      isLoading.value = true;
-    } else {
-      isLoadingMore.value = true;
-    }
-
+  @override
+  Future<(List<SupplierModel>, int)> fetchData({
+    required int pageNum,
+    required int pageSize,
+    String? keyword,
+    Map<String, dynamic>? extraParams,
+  }) async {
     try {
       final result = await _repository.getSupplierList(
-        pageNum: _pageNum,
-        pageSize: _pageSize,
-        supplierName: _searchKeyword.isEmpty ? null : _searchKeyword,
+        pageNum: pageNum,
+        pageSize: pageSize,
+        supplierName: keyword,
       );
 
-      if (isRefresh) {
-        supplierList.value = result.list;
-      } else {
-        supplierList.addAll(result.list);
-      }
-
-      final loadedCount = supplierList.length;
-      hasMore.value = loadedCount < result.total;
-      
-      if (hasMore.value) {
-        _pageNum++;
-      }
+      return (result.list, result.total);
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
+      rethrow;
     } catch (e) {
       Get.snackbar('错误', '获取供应商列表失败，请稍后重试');
-    } finally {
-      isLoading.value = false;
-      isLoadingMore.value = false;
+      rethrow;
     }
+  }
+
+  // 保留原有的方法名，内部调用 Mixin 方法
+  Future<void> fetchSupplierList({bool isRefresh = false}) async {
+    await loadList(isRefresh: isRefresh);
   }
 
   Future<void> searchSupplier(String keyword) async {
-    _searchKeyword = keyword;
-    _pageNum = 1;
-    hasMore.value = true;
-    await fetchSupplierList(isRefresh: true);
+    await search(keyword);
   }
 
   Future<void> deleteSupplier(int id) async {
@@ -83,12 +60,6 @@ class SupplierArchiveController extends GetxController {
       ToastUtil.error(e.message);
     } catch (e) {
       ToastUtil.error('删除失败，请稍后重试');
-    }
-  }
-
-  void loadMore() {
-    if (hasMore.value && !isLoadingMore.value) {
-      fetchSupplierList();
     }
   }
 }

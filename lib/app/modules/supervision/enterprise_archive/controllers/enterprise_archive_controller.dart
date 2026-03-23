@@ -1,21 +1,18 @@
 import 'package:get/get.dart';
+import '../../../../core/mixins/pagination_mixin.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../data/models/supplier_model.dart';
 import '../../../../data/repositories/enterprise_repository.dart';
 
-class EnterpriseArchiveController extends GetxController {
+class EnterpriseArchiveController extends GetxController
+    with PaginationMixin<SupplierModel> {
   final EnterpriseRepository _repository = EnterpriseRepository();
 
-  final enterpriseList = <SupplierModel>[].obs;
-  final isLoading = false.obs;
-  final isLoadingMore = false.obs;
-  final hasMore = true.obs;
   final selectedStatus = Rxn<String>(); // 选中的企业状态
   final enterpriseType = Rxn<String>(); // 企业类型（从路由参数获取）
 
-  int _pageNum = 1;
-  final int _pageSize = 10;
-  String _searchKeyword = '';
+  // 使用 Mixin 提供的 items 作为列表数据
+  RxList<SupplierModel> get enterpriseList => items;
 
   @override
   void onInit() {
@@ -31,76 +28,50 @@ class EnterpriseArchiveController extends GetxController {
       print('企业档案列表 - 没有企业类型参数');
     }
 
-    fetchEnterpriseList();
+    // 使用 Mixin 的 loadList 方法
+    loadList();
   }
 
-  Future<void> fetchEnterpriseList({bool isRefresh = false}) async {
-    if (isRefresh) {
-      _pageNum = 1;
-      hasMore.value = true;
-    }
-
-    if (!hasMore.value && !isRefresh) {
-      return;
-    }
-
-    if (_pageNum == 1) {
-      isLoading.value = true;
-    } else {
-      isLoadingMore.value = true;
-    }
-
+  @override
+  Future<(List<SupplierModel>, int)> fetchData({
+    required int pageNum,
+    required int pageSize,
+    String? keyword,
+    Map<String, dynamic>? extraParams,
+  }) async {
     try {
       print(
-        '企业档案列表 - 调用接口参数: pageNum=$_pageNum, pageSize=$_pageSize, name=$_searchKeyword, enterpriseStatus=${selectedStatus.value}, enterpriseType=${enterpriseType.value}',
+        '企业档案列表 - 调用接口参数: pageNum=$pageNum, pageSize=$pageSize, name=$keyword, enterpriseStatus=${selectedStatus.value}, enterpriseType=${enterpriseType.value}',
       );
       final result = await _repository.getEnterpriseList(
-        pageNum: _pageNum,
-        pageSize: _pageSize,
-        name: _searchKeyword.isEmpty ? null : _searchKeyword,
+        pageNum: pageNum,
+        pageSize: pageSize,
+        name: keyword,
         enterpriseStatus: selectedStatus.value,
-        enterpriseType: enterpriseType.value, // 添加企业类型参数
+        enterpriseType: enterpriseType.value,
       );
 
-      if (isRefresh) {
-        enterpriseList.value = result.list;
-      } else {
-        enterpriseList.addAll(result.list);
-      }
-
-      final loadedCount = enterpriseList.length;
-      hasMore.value = loadedCount < result.total;
-
-      if (hasMore.value) {
-        _pageNum++;
-      }
+      return (result.list, result.total);
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
+      rethrow;
     } catch (e) {
       Get.snackbar('错误', '获取企业列表失败，请稍后重试');
-    } finally {
-      isLoading.value = false;
-      isLoadingMore.value = false;
+      rethrow;
     }
+  }
+
+  // 保留原有的方法名，内部调用 Mixin 方法
+  Future<void> fetchEnterpriseList({bool isRefresh = false}) async {
+    await loadList(isRefresh: isRefresh);
   }
 
   Future<void> searchEnterprise(String keyword) async {
-    _searchKeyword = keyword;
-    _pageNum = 1;
-    hasMore.value = true;
-    await fetchEnterpriseList(isRefresh: true);
+    await search(keyword);
   }
 
   Future<void> filterByStatus(String? status) async {
     selectedStatus.value = status;
-    _pageNum = 1;
-    hasMore.value = true;
-    await fetchEnterpriseList(isRefresh: true);
-  }
-
-  void loadMore() {
-    if (hasMore.value && !isLoadingMore.value) {
-      fetchEnterpriseList();
-    }
+    await refresh();
   }
 }

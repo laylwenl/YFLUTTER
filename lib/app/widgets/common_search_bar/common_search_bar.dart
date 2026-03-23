@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:food_app/app/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 
@@ -14,6 +15,12 @@ class CommonSearchBar extends StatefulWidget {
 
   /// 内容变化回调
   final Function(String)? onChange;
+
+  /// 是否启用自动搜索（防抖）
+  final bool enableAutoSearch;
+
+  /// 防抖延迟时间（毫秒）
+  final int debounceMilliseconds;
 
   /// 背景色（整个搜索框背景）
   final Color backgroundColor;
@@ -51,6 +58,8 @@ class CommonSearchBar extends StatefulWidget {
     required this.onSearch,
     this.onClear,
     this.onChange,
+    this.enableAutoSearch = false,
+    this.debounceMilliseconds = 500,
     this.backgroundColor = const Color(0xFF0E1A60),
     this.actionBackgroundColor = const Color(0xFF0E1A60),
     this.actionTextColor = Colors.white,
@@ -70,6 +79,7 @@ class CommonSearchBar extends StatefulWidget {
 class _CommonSearchBarState extends State<CommonSearchBar> {
   late TextEditingController _controller;
   late FocusNode _focusNode;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
@@ -79,11 +89,21 @@ class _CommonSearchBarState extends State<CommonSearchBar> {
     _controller.addListener(() {
       setState(() {});
       widget.onChange?.call(_controller.text);
+
+      // 如果启用自动搜索，触发防抖搜索
+      if (widget.enableAutoSearch) {
+        _debounceTimer?.cancel();
+        _debounceTimer = Timer(
+          Duration(milliseconds: widget.debounceMilliseconds),
+          () => widget.onSearch(_controller.text),
+        );
+      }
     });
   }
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();

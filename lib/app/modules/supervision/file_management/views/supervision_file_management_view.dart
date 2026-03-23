@@ -45,7 +45,7 @@ class SupervisionFileManagementView
               child: TextField(
                 onChanged: (value) {
                   controller.fileName.value = value;
-                  controller.handleSearch();
+                  controller.autoSearch(); // 使用防抖搜索
                 },
                 decoration: const InputDecoration(
                   hintText: '搜索文件名',

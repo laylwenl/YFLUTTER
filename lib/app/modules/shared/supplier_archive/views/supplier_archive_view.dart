@@ -48,8 +48,9 @@ class SupplierArchiveView extends GetView<SupplierArchiveController> {
                   iconColor: const Color(0xFF999999),
                   textColor: const Color(0xFF333333),
                   hintTextColor: const Color(0xFF999999),
+                  enableAutoSearch: true, // 启用自动搜索
                   onSearch: (text) {
-                    controller.searchSupplier(text);
+                    controller.autoSearch(text); // 使用 Mixin 的 autoSearch 方法
                   },
                 ),
               ),

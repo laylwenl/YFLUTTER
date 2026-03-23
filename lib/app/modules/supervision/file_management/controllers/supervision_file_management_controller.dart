@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -14,9 +15,7 @@ class SupervisionFileManagementController extends GetxController {
   final LawRecordProvider _provider = LawRecordProvider();
 
   // Android 平台通道
-  static const platform = MethodChannel(
-    'com.example.food_app/gallery',
-  );
+  static const platform = MethodChannel('com.example.food_app/gallery');
 
   // 查询参数
   final fileName = ''.obs;
@@ -42,6 +41,9 @@ class SupervisionFileManagementController extends GetxController {
 
   // 下载状态标志
   bool _isDownloading = false;
+
+  // 防抖定时器
+  Timer? _debounceTimer;
 
   // 是否全选
   bool get isAllSelected =>
@@ -142,6 +144,14 @@ class SupervisionFileManagementController extends GetxController {
     selectedIds.clear();
     exitBatchMode();
     fetchFileList(false);
+  }
+
+  /// 自动搜索（带防抖）
+  void autoSearch() {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      handleSearch();
+    });
   }
 
   /// 重置
@@ -562,5 +572,11 @@ class SupervisionFileManagementController extends GetxController {
       default:
         return 'image';
     }
+  }
+
+  @override
+  void onClose() {
+    _debounceTimer?.cancel();
+    super.onClose();
   }
 }

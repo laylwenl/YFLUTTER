@@ -57,8 +57,9 @@ class FoodArchiveView extends GetView<FoodArchiveController> {
                     iconColor: const Color(0xFF999999),
                     textColor: const Color(0xFF333333),
                     hintTextColor: const Color(0xFF999999),
+                    enableAutoSearch: true, // 启用自动搜索
                     onSearch: (text) {
-                      controller.searchFood(text);
+                      controller.autoSearch(text); // 使用 Mixin 的 autoSearch 方法
                     },
                   ),
                 ),
