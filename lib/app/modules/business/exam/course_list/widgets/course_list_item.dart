@@ -56,74 +56,31 @@ class CourseListItem extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // 标签组
-                    Expanded(
-                      child: Row(
-                        children: [
-                          // 学时标签（灰色背景，plain 样式）
-                          if (course.creditHours != null &&
-                              course.creditHours! > 0)
-                            Container(
-                              height: 24,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF3F4F6),
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(
-                                  color: const Color(0xFFE5E7EB),
-                                  width: 0.5,
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                '${course.creditHours}学时',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF1F2937),
-                                  height: 1,
-                                ),
-                              ),
-                            ),
-
-                          if (course.creditHours != null &&
-                              course.creditHours! > 0)
-                            SizedBox(width: AppConstants.spacingSmall),
-
-                          // 时长标签（蓝色背景，带时钟图标）
-                          Container(
-                            height: 24,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF3C9CFF),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.access_time,
-                                  size: 12,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  _formatDuration(course.duration),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.white,
-                                    height: 1,
-                                  ),
-                                ),
-                              ],
-                            ),
+                    // 学时标签（灰色背景，plain 样式）
+                    if (course.creditHours != null && course.creditHours! > 0)
+                      Container(
+                        height: 24,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: const Color(0xFFE5E7EB),
+                            width: 0.5,
                           ),
-                        ],
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          '${course.creditHours}学时',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF1F2937),
+                            height: 1,
+                          ),
+                        ),
                       ),
-                    ),
 
-                    SizedBox(width: AppConstants.spacingSmall),
+                    const Spacer(),
 
                     // 去学习按钮
                     GestureDetector(
@@ -239,6 +196,34 @@ class CourseListItem extends StatelessWidget {
                   ),
                 ),
               ),
+
+            // 时长标签（右下角，无背景色）
+            Positioned(
+              bottom: 6,
+              right: 6,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.access_time, size: 14, color: Colors.white),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatDuration(course.duration),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black45,
+                          offset: Offset(0, 1),
+                          blurRadius: 2,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
