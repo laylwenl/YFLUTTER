@@ -62,30 +62,19 @@ class FileUploadService extends GetxService {
       print('[FileUpload] ✅ 文件上传成功');
       print('[FileUpload] 响应: ${response.data}');
 
-      // 检查响应状态
+      // 检查响应状态 - 只要 code 为 200 就是成功
       final responseData = response.data as Map<String, dynamic>;
       final code = responseData['code'];
+
+      if (code == 200 || code == 0) {
+        print('[FileUpload] ✅ 上传成功 (code: $code)');
+        return {'success': true, 'url': '', 'id': ''};
+      }
+
+      // 服务器返回错误
       final message = responseData['message'];
-
-      if (code != 0 && code != 200) {
-        // 服务器返回错误
-        print('[FileUpload] ❌ 服务器错误: $message');
-        return {'success': false, 'error': message ?? '上传失败'};
-      }
-
-      // 提取数据 - 处理 data 为 null 的情况
-      final data = responseData['data'] as Map<String, dynamic>?;
-
-      if (data == null) {
-        print('[FileUpload] ⚠️ 响应数据为空，可能上传失败');
-        return {'success': false, 'error': '上传失败：服务器未返回文件信息'};
-      }
-
-      return {
-        'success': true,
-        'url': data['url'] ?? data['fileUrl'] ?? '',
-        'id': data['id'] ?? data['fileId'] ?? '',
-      };
+      print('[FileUpload] ❌ 服务器错误 (code: $code): $message');
+      return {'success': false, 'error': message ?? '上传失败'};
     } catch (e) {
       isUploading[file.id] = false;
       uploadProgress[file.id] = 0.0;
