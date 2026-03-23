@@ -280,16 +280,25 @@ class AppPages {
       name: _Paths.COURSE_DETAIL,
       page: () => const CourseDetailView(),
       binding: CourseDetailBinding(),
+      preventDuplicates: true,
+      transition: Transition.cupertino,
+      transitionDuration: const Duration(milliseconds: 250),
     ),
     GetPage(
       name: _Paths.DOCUMENT_LEARN,
       page: () => const DocumentLearnView(),
       binding: DocumentLearnBinding(),
+      preventDuplicates: true,
+      transition: Transition.cupertino,
+      transitionDuration: const Duration(milliseconds: 250),
     ),
     GetPage(
       name: _Paths.VIDEO_LEARN,
       page: () => const VideoLearnView(),
       binding: VideoLearnBinding(),
+      preventDuplicates: true,
+      transition: Transition.cupertino,
+      transitionDuration: const Duration(milliseconds: 250),
     ),
 
     // 公共选择器

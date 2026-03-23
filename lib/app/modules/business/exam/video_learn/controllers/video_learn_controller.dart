@@ -49,10 +49,19 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
         }
 
         initializeBaseSeconds();
-        _initializeVideo();
       } else {
-        _fetchCourseDetail();
+        // 延迟获取课程详情，不阻塞页面渲染
+        Future.microtask(() => _fetchCourseDetail());
       }
+    }
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    // 页面渲染完成后再初始化视频，避免卡顿
+    if (_hasFetchedDetail) {
+      _initializeVideo();
     }
   }
 
@@ -60,7 +69,15 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
   void onClose() {
     stopProgressTimer();
     updateOnExit();
-    videoController?.dispose();
+
+    // 先移除监听器，再释放控制器
+    if (videoController != null) {
+      videoController!.removeListener(_onVideoStateChanged);
+      videoController!.pause();
+      videoController!.dispose();
+      videoController = null;
+    }
+
     // 恢复屏幕方向
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -151,10 +168,51 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
 
       // 启动进度计时器
       startProgressTimer();
+    } on PlatformException catch (e) {
+      // 处理平台特定的视频错误
+      _logger.e('视频解码器错误', error: e);
+
+      if (e.code == 'VideoError' ||
+          e.message?.contains('Decoder init failed') == true) {
+        videoError.value =
+            '⚠️ 视频格式不兼容\n\n当前设备不支持 HEVC (H.265) 视频格式\n\n📌 解决方案：\n• 请联系管理员将视频转换为 H.264 格式\n• 或使用其他设备观看';
+
+        Get.snackbar(
+          '视频格式不兼容',
+          '当前设备不支持 HEVC (H.265) 视频格式\n\n请联系管理员使用 ffmpeg 将视频转换为 H.264：\nffmpeg -i input.mp4 -c:v libx264 -crf 23 -c:a copy output.mp4',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: const Color(0xFFFEF3C7),
+          colorText: const Color(0xFF92400E),
+          duration: const Duration(seconds: 10),
+          margin: const EdgeInsets.all(16),
+        );
+      } else {
+        videoError.value = '视频加载失败: ${e.message ?? e.code}';
+
+        Get.snackbar(
+          '视频播放错误',
+          e.message ?? '未知错误',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: const Color(0xFFFEE2E2),
+          colorText: const Color(0xFF991B1B),
+          duration: const Duration(seconds: 5),
+        );
+      }
+
+      isVideoInitialized.value = false;
     } catch (e) {
       videoError.value = '视频加载失败: ${e.toString()}';
       isVideoInitialized.value = false;
       _logger.e('视频初始化失败', error: e);
+
+      Get.snackbar(
+        '视频播放错误',
+        '视频加载失败，请检查网络连接或稍后重试',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: const Color(0xFFFEE2E2),
+        colorText: const Color(0xFF991B1B),
+        duration: const Duration(seconds: 3),
+      );
     }
   }
 
@@ -334,6 +392,8 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
     } catch (e) {
       _logger.e('刷新课程详情失败', error: e);
     }
+
+    if (!context.mounted) return;
 
     showModalBottomSheet(
       context: context,

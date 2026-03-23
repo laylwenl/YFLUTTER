@@ -49,19 +49,9 @@ class CourseDetailController extends GetxController {
     final args = Get.arguments as Map<String, dynamic>?;
     if (args != null && args['courseId'] != null) {
       courseId.value = args['courseId'] as int;
-      fetchCourseDetail();
+      // 延迟加载，避免阻塞页面渲染
+      Future.microtask(() => fetchCourseDetail());
     }
-  }
-
-  @override
-  void onReady() {
-    super.onReady();
-    // 监听页面返回事件，刷新数据
-    ever(Get.currentRoute.obs, (_) {
-      if (Get.currentRoute == Routes.COURSE_DETAIL) {
-        fetchCourseDetail();
-      }
-    });
   }
 
   /// 获取课程详情
@@ -95,15 +85,13 @@ class CourseDetailController extends GetxController {
         arguments: {
           'courseId': courseId.value,
           'courseDetail': courseDetail.value,
-          'initialChapterIndex': currentChapterIndex, // 传递当前章节索引
+          'initialChapterIndex': currentChapterIndex,
         },
       );
 
-      // 学习页面返回后，等待一下再刷新（确保服务器同步完成）
+      // 学习页面返回后，异步刷新数据（不阻塞返回动画）
       if (result != null && result['updated'] == true) {
-        // 延迟 500ms 后刷新，确保服务器数据已更新
-        await Future.delayed(const Duration(milliseconds: 500));
-        await fetchCourseDetail();
+        Future.delayed(const Duration(milliseconds: 300), fetchCourseDetail);
       }
     } else {
       // 图文类 - 传递当前章节索引
@@ -112,15 +100,13 @@ class CourseDetailController extends GetxController {
         arguments: {
           'courseId': courseId.value,
           'courseDetail': courseDetail.value,
-          'initialChapterIndex': currentChapterIndex, // 传递当前章节索引
+          'initialChapterIndex': currentChapterIndex,
         },
       );
 
-      // 学习页面返回后，等待一下再刷新（确保服务器同步完成）
+      // 学习页面返回后，异步刷新数据（不阻塞返回动画）
       if (result != null && result['updated'] == true) {
-        // 延迟 500ms 后刷新，确保服务器数据已更新
-        await Future.delayed(const Duration(milliseconds: 500));
-        await fetchCourseDetail();
+        Future.delayed(const Duration(milliseconds: 300), fetchCourseDetail);
       }
     }
   }

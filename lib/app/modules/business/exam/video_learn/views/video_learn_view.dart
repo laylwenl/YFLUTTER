@@ -4,242 +4,244 @@ import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 import '../controllers/video_learn_controller.dart';
 
-class VideoLearnView extends StatelessWidget {
+class VideoLearnView extends StatefulWidget {
   const VideoLearnView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.find<VideoLearnController>();
+  State<VideoLearnView> createState() => _VideoLearnViewState();
+}
 
-    // 设置全屏和横竖屏
+class _VideoLearnViewState extends State<VideoLearnView> {
+  @override
+  void initState() {
+    super.initState();
+    // 只在初始化时设置一次
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
+  }
 
-    return PopScope(
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) {
-          // 退出时恢复系统UI和屏幕方向
-          SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-          SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-        }
-      },
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: Stack(
-          children: [
-            // 视频播放器主体
-            Obx(() {
-              // 显示加载状态
-              if (controller.isLoading.value) {
-                return const Center(
+  @override
+  void dispose() {
+    // 退出时恢复系统UI和屏幕方向
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.find<VideoLearnController>();
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          // 视频播放器主体
+          Obx(() {
+            // 显示加载状态
+            if (controller.isLoading.value) {
+              return const Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                    SizedBox(height: 16),
+                    Text(
+                      '正在加载课程...',
+                      style: TextStyle(fontSize: 16, color: Colors.white),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            // 显示错误
+            if (controller.videoError.value.isNotEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      const Icon(
+                        Icons.error_outline,
+                        size: 64,
+                        color: Colors.white70,
                       ),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 16),
+                      const Text(
+                        '视频加载失败',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       Text(
-                        '正在加载课程...',
-                        style: TextStyle(fontSize: 16, color: Colors.white),
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              // 显示错误
-              if (controller.videoError.value.isNotEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          size: 64,
+                        controller.videoError.value,
+                        style: const TextStyle(
+                          fontSize: 14,
                           color: Colors.white70,
                         ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          '视频加载失败',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          controller.videoError.value,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.white70,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-
-              // 显示视频播放器
-              if (controller.isVideoInitialized.value &&
-                  controller.videoController != null) {
-                return Center(
-                  child: AspectRatio(
-                    aspectRatio: controller.videoController!.value.aspectRatio,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        VideoPlayer(controller.videoController!),
-                        // 自定义控制层
-                        _CustomVideoControls(controller: controller),
-                        // 底部时长进度
-                        Positioned(
-                          bottom: 0,
-                          left: 0,
-                          right: 0,
-                          child: _VideoProgressBar(controller: controller),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-
-              return const Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              );
-            }),
-            // 顶部控制栏
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.7),
-                      Colors.transparent,
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ),
                 ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        // 返回按钮
-                        IconButton(
-                          icon: const Icon(Icons.arrow_back_ios, size: 20),
-                          color: Colors.white,
-                          onPressed: () {
-                            SystemChrome.setEnabledSystemUIMode(
-                              SystemUiMode.edgeToEdge,
-                            );
-                            SystemChrome.setPreferredOrientations([
-                              DeviceOrientation.portraitUp,
-                            ]);
-                            Get.back(result: {'updated': true});
-                          },
-                        ),
-                        // 标题
-                        Expanded(
-                          child: Obx(() {
-                            if (controller.course == null) {
-                              return const Text(
-                                '视频学习',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.white,
-                                ),
-                              );
-                            }
-                            final title =
-                                controller.hasChapters &&
-                                    controller.currentChapter != null
-                                ? '${controller.course!.courseName}-${controller.currentChapter!.chapterTitle}'
-                                : controller.course!.courseName;
-                            return Text(
-                              title,
-                              style: const TextStyle(
+              );
+            }
+
+            // 显示视频播放器
+            if (controller.isVideoInitialized.value &&
+                controller.videoController != null) {
+              return Center(
+                child: AspectRatio(
+                  aspectRatio: controller.videoController!.value.aspectRatio,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      VideoPlayer(controller.videoController!),
+                      // 自定义控制层
+                      _CustomVideoControls(controller: controller),
+                      // 底部时长进度
+                      Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: _VideoProgressBar(controller: controller),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return const Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            );
+          }),
+          // 顶部控制栏
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.7),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      // 返回按钮
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back_ios, size: 20),
+                        color: Colors.white,
+                        onPressed: () {
+                          Get.back(result: {'updated': true});
+                        },
+                      ),
+                      // 标题
+                      Expanded(
+                        child: Obx(() {
+                          if (controller.course == null) {
+                            return const Text(
+                              '视频学习',
+                              style: TextStyle(
                                 fontSize: 16,
                                 color: Colors.white,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             );
-                          }),
-                        ),
-                        // 当前章节学习进度
-                        Obx(
-                          () => Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
+                          }
+                          final title =
+                              controller.hasChapters &&
+                                  controller.currentChapter != null
+                              ? '${controller.course!.courseName}-${controller.currentChapter!.chapterTitle}'
+                              : controller.course!.courseName;
+                          return Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.white,
                             ),
-                            margin: const EdgeInsets.only(right: 8),
-                            decoration: BoxDecoration(
-                              color: const Color(
-                                0xFF667EEA,
-                              ).withValues(alpha: 0.9),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '${controller.currentChapterProgress}%',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          );
+                        }),
+                      ),
+                      // 当前章节学习进度
+                      Obx(
+                        () => Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          margin: const EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                            color: const Color(
+                              0xFF667EEA,
+                            ).withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '${controller.currentChapterProgress}%',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
                             ),
                           ),
                         ),
-                        // 章节选择按钮
-                        if (controller.hasChapters)
-                          IconButton(
-                            icon: const Icon(Icons.list, size: 24),
-                            color: Colors.white,
-                            onPressed: () {
-                              controller.showChapterSelector(context);
-                            },
-                          ),
-                        // 横竖屏切换按钮
-                        Obx(
-                          () => IconButton(
-                            icon: Icon(
-                              controller.isLandscape.value
-                                  ? Icons.screen_rotation
-                                  : Icons.fullscreen,
-                              size: 24,
-                            ),
-                            color: Colors.white,
-                            onPressed: controller.toggleOrientation,
-                          ),
+                      ),
+                      // 章节选择按钮
+                      if (controller.hasChapters)
+                        IconButton(
+                          icon: const Icon(Icons.list, size: 24),
+                          color: Colors.white,
+                          onPressed: () {
+                            controller.showChapterSelector(context);
+                          },
                         ),
-                      ],
-                    ),
+                      // 横竖屏切换按钮
+                      Obx(
+                        () => IconButton(
+                          icon: Icon(
+                            controller.isLandscape.value
+                                ? Icons.screen_rotation
+                                : Icons.fullscreen,
+                            size: 24,
+                          ),
+                          color: Colors.white,
+                          onPressed: controller.toggleOrientation,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

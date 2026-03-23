@@ -48,8 +48,8 @@ dependencies:
   camera: ^0.11.0+2               # 官方相机插件（rtmp_streaming依赖）
   image_picker: ^1.0.5            # 图片选择
   record: ^5.1.0                  # 录音（降级到稳定版本）
-  flutter_vlc_player: ^7.4.2      # VLC播放器（支持所有流媒体格式）
-  video_player: ^2.8.2            # 视频播放器
+  video_player: ^2.8.2            # 视频播放器（通过 fvp 增强，支持所有格式）
+  fvp: ^0.35.2                    # FFmpeg 视频播放器插件（自动降级软件解码，支持 HEVC）
   just_audio: ^0.9.40             # 音频播放（备用方案）
   audio_session: ^0.1.21          # 音频会话管理
   open_file: ^3.5.7               # 打开文件（更新到支持 macOS 的版本）

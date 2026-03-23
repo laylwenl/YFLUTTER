@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fconsole/fconsole.dart';
+import 'package:fvp/fvp.dart' as fvp; // 添加 fvp
 import 'app/routes/app_pages.dart';
 import 'app/core/theme/app_theme.dart';
 import 'app/controllers/auth_controller.dart';
@@ -25,6 +26,14 @@ void main() => runAppWithFConsole(
   delegate: MyFConsoleDelegate(),
   beforeRun: () async {
     WidgetsFlutterBinding.ensureInitialized();
+
+    // 初始化 fvp - 启用硬件加速，失败时自动降级到软件解码
+    fvp.registerWith(
+      options: {
+        'platforms': ['android', 'ios'], // 只在移动端使用 fvp
+        'video.decoders': ['AMediaCodec', 'FFmpeg'], // 优先硬件解码，失败降级软件解码
+      },
+    );
 
     // 设置状态栏样式
     SystemChrome.setSystemUIOverlayStyle(
@@ -115,6 +124,7 @@ class MyApp extends StatelessWidget {
               initialRoute: AppPages.INITIAL,
               getPages: AppPages.routes,
               defaultTransition: Transition.cupertino,
+              transitionDuration: const Duration(milliseconds: 250),
               // 添加本地化支持
               localizationsDelegates: const [
                 GlobalMaterialLocalizations.delegate,
