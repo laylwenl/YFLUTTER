@@ -44,7 +44,8 @@ dependencies:
   
   # 执法仪功能依赖
   web_socket_channel: ^2.4.0      # WebSocket通信
-  rtmp_streaming: ^1.0.0          # RTMP推流（统一相机和推流）
+  rtmp_streaming: ^1.0.3          # RTMP推流+录像+拍照一体化（避免黑屏）
+  camera: ^0.11.0+2               # 官方相机插件（rtmp_streaming依赖）
   image_picker: ^1.0.5            # 图片选择
   record: ^5.1.0                  # 录音（降级到稳定版本）
   flutter_vlc_player: ^7.4.2      # VLC播放器（支持所有流媒体格式）

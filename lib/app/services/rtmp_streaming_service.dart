@@ -2,70 +2,58 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:rtmp_streaming/camera.dart';
 
-/// RTMP推流服务（使用rtmp_streaming插件）
+/// RTMP推流服务
+/// 使用 rtmp_streaming 插件实现：预览 + 拍照 + 录像 + RTMP推流
 class RtmpStreamingService extends GetxService {
+  // 相机控制器（rtmp_streaming 的 CameraController）
   CameraController? _controller;
+  List<CameraDescription> _cameras = [];
+  CameraDescription? _currentCamera;
 
+  // 推流状态
   final isPushing = false.obs;
+  final isRecording = false.obs;
   final pushStatus = ''.obs;
   final lastError = ''.obs;
 
   // 推流统计
   final pushDuration = 0.obs;
-  final videoBitrate = 0.obs; // kbps
-  final audioBitrate = 0.obs; // kbps
   Timer? _pushTimer;
   String? _currentUrl;
 
-  // 相机列表
-  List<CameraDescription> _cameras = [];
-  CameraDescription? _currentCamera;
-
-  /// 初始化RTMP推流
+  /// 初始化服务
   Future<bool> initialize() async {
     try {
-      print('[RTMP] 初始化RTMP推流服务...');
+      print('[RTMP] 初始化推流服务...');
 
-      // 获取可用相机
+      // 1. 获取可用相机列表
       _cameras = await availableCameras();
-
       if (_cameras.isEmpty) {
         print('[RTMP] ❌ 未找到可用相机');
-        lastError.value = '未找到可用相机';
         return false;
       }
 
-      // 选择后置摄像头
+      // 2. 选择后置摄像头
       _currentCamera = _cameras.firstWhere(
         (camera) => camera.lensDirection == CameraLensDirection.back,
         orElse: () => _cameras.first,
       );
 
-      // 创建控制器（注意：第一个参数是 ResolutionPreset）
+      // 3. 创建相机控制器（rtmp_streaming 的构造函数）
       _controller = CameraController(
         ResolutionPreset.high,
         enableAudio: true,
-        androidUseOpenGL: true,
+        androidUseOpenGL: false, // 避免黑屏问题
       );
 
-      // 初始化控制器（传入相机描述）
+      // 4. 初始化相机（需要传入 CameraDescription）
       await _controller!.initialize(_currentCamera!);
+      print('[RTMP] ✅ 相机初始化成功');
 
-      // 等待预览尺寸准备好（确保 aspectRatio 有效）
-      print('[RTMP] 等待预览尺寸准备...');
-      final previewReady = await _waitForPreviewSize(maxWaitSeconds: 3);
-
-      if (!previewReady) {
-        print('[RTMP] ⚠️ 预览尺寸未准备好，但继续初始化');
-      } else {
-        final aspectRatio = _controller!.value.aspectRatio;
-        print('[RTMP] ✅ 预览尺寸已准备好，aspectRatio: $aspectRatio');
-      }
-
-      // 监听事件
+      // 5. 添加事件监听
       _controller!.addListener(_onCameraEvent);
 
-      print('[RTMP] ✅ RTMP推流服务初始化成功');
+      print('[RTMP] ✅ 服务初始化完成');
       return true;
     } catch (e) {
       print('[RTMP] ❌ 初始化异常: $e');
@@ -74,189 +62,65 @@ class RtmpStreamingService extends GetxService {
     }
   }
 
-  /// 等待预览尺寸准备好
-  Future<bool> _waitForPreviewSize({int maxWaitSeconds = 3}) async {
-    if (_controller == null) return false;
-
-    final maxAttempts = maxWaitSeconds * 4; // 每次等待 250ms
-    for (int i = 0; i < maxAttempts; i++) {
-      // 检查预览尺寸和 aspectRatio
-      if (_controller!.value.previewSize != null &&
-          _controller!.value.aspectRatio > 0) {
-        return true;
-      }
-
-      await Future.delayed(const Duration(milliseconds: 250));
-    }
-
-    return false;
-  }
-
   /// 相机事件监听
   void _onCameraEvent() {
     if (_controller?.value.event != null) {
       final event = _controller!.value.event as Map<dynamic, dynamic>;
       final eventType = event['eventType'] as String;
-
       print('[RTMP] 相机事件: $eventType');
 
       if (eventType == 'error' || eventType == 'rtmp_stopped') {
+        print('[RTMP] ❌ 推流错误: ${_controller!.value.errorDescription}');
         lastError.value = _controller!.value.errorDescription ?? '未知错误';
-        print('[RTMP] ❌ 推流错误: ${lastError.value}');
-
         if (isPushing.value) {
           isPushing.value = false;
-          pushStatus.value = '推流失败';
           _stopPushTimer();
         }
       }
     }
   }
 
-  /// 检查 Surface 是否准备好
-  Future<bool> _waitForSurfaceReady({int maxWaitSeconds = 5}) async {
-    print('[RTMP] 检查 Surface 状态...');
-
-    if (_controller == null) {
-      print('[RTMP] ❌ 控制器为空');
-      return false;
-    }
-
-    // 检查控制器是否初始化
-    if (!(_controller!.value.isInitialized ?? false)) {
-      print('[RTMP] ❌ 控制器未初始化');
-      return false;
-    }
-
-    // 等待 Surface 准备（检查预览尺寸是否可用）
-    final maxAttempts = maxWaitSeconds * 2; // 每次等待 500ms
-    for (int i = 0; i < maxAttempts; i++) {
-      // 检查预览尺寸（表示 Surface 已准备好）
-      if (_controller!.value.previewSize != null) {
-        print('[RTMP] ✅ Surface 已准备好 (尝试 ${i + 1}/$maxAttempts)');
-        return true;
-      }
-
-      if (i == 0) {
-        print('[RTMP] Surface 未准备好，等待中...');
-      }
-
-      await Future.delayed(const Duration(milliseconds: 500));
-    }
-
-    print('[RTMP] ⚠️ Surface 等待超时 (${maxWaitSeconds}秒)');
-    return false;
-  }
-
   /// 开始RTMP推流
   Future<bool> startStreaming({
     required String rtmpUrl,
-    int width = 1280,
-    int height = 720,
-    int fps = 25,
-    int videoBitrate = 1200, // kbps
-    int audioBitrate = 128, // kbps
-    int audioSampleRate = 44100,
+    int bitrate = 1200 * 1024,
+    bool androidUseOpenGL = false,
   }) async {
     try {
       if (isPushing.value) {
-        print('[RTMP] ⚠️ 推流已在进行中，尝试先停止旧推流...');
-        try {
-          await stopStreaming();
-          await Future.delayed(const Duration(milliseconds: 500));
-        } catch (e) {
-          print('[RTMP] ⚠️ 停止旧推流失败: $e');
-        }
-      }
-
-      if (_controller == null) {
-        print('[RTMP] ❌ 控制器为空');
-        lastError.value = '控制器未初始化';
+        print('[RTMP] ⚠️ 推流已在进行中');
         return false;
       }
 
-      // 检查控制器状态，如果未初始化则重新初始化
-      if (!(_controller!.value.isInitialized ?? false)) {
-        print('[RTMP] ⚠️ 控制器未初始化，尝试重新初始化...');
+      if (_controller == null || !(_controller!.value.isInitialized ?? false)) {
+        print('[RTMP] ❌ 相机未初始化');
+        return false;
+      }
 
-        if (_currentCamera == null) {
-          print('[RTMP] ❌ 没有可用的相机');
-          lastError.value = '没有可用的相机';
-          return false;
-        }
-
-        try {
-          await _controller!.initialize(_currentCamera!);
-          print('[RTMP] ✅ 控制器重新初始化成功');
-
-          // 等待一下确保初始化完成
-          await Future.delayed(const Duration(milliseconds: 1000));
-        } catch (e) {
-          print('[RTMP] ❌ 控制器重新初始化失败: $e');
-          lastError.value = '控制器初始化失败: $e';
-          return false;
-        }
+      if (_controller!.value.isStreamingVideoRtmp ?? false) {
+        print('[RTMP] ⚠️ 已在推流中');
+        return false;
       }
 
       print('[RTMP] ========== 开始RTMP推流 ==========');
       print('[RTMP] URL: $rtmpUrl');
-      print('[RTMP] 分辨率: ${width}x$height');
-      print('[RTMP] 帧率: ${fps}fps');
-      print('[RTMP] 视频码率: ${videoBitrate}kbps');
-      print('[RTMP] 音频码率: ${audioBitrate}kbps');
 
       _currentUrl = rtmpUrl;
       pushStatus.value = '正在连接...';
 
-      // 等待 Surface 准备好（最多等待 5 秒）
-      final surfaceReady = await _waitForSurfaceReady(maxWaitSeconds: 5);
-
-      if (!surfaceReady) {
-        print('[RTMP] ❌ Surface 未准备好，无法推流');
-        lastError.value = 'Surface 未准备好，请稍后重试';
-        pushStatus.value = '推流失败';
-        return false;
-      }
-
-      // 再等待一下确保 Surface 完全稳定
-      print('[RTMP] Surface 已准备好，等待稳定...');
-      await Future.delayed(const Duration(milliseconds: 500));
-
       // 开始推流
-      print('[RTMP] 开始推流...');
-      await _controller!.startVideoStreaming(
-        rtmpUrl,
-        bitrate: videoBitrate * 1024, // 转换为bps
-        androidUseOpenGL: true,
-      );
+      await _controller!.startVideoStreaming(rtmpUrl);
 
-      // 等待推流启动
-      print('[RTMP] 等待推流启动...');
-      await Future.delayed(const Duration(milliseconds: 2000));
+      isPushing.value = true;
+      pushStatus.value = '推流中';
+      pushDuration.value = 0;
+      _startPushTimer();
 
-      // 检查推流状态
-      final isStreaming = _controller!.value.isStreamingVideoRtmp ?? false;
-
-      if (isStreaming) {
-        isPushing.value = true;
-        pushStatus.value = '推流中';
-        pushDuration.value = 0;
-
-        // 启动推流计时器
-        _startPushTimer();
-
-        print('[RTMP] ✅ RTMP推流已启动');
-        return true;
-      } else {
-        print('[RTMP] ❌ RTMP推流启动失败');
-        pushStatus.value = '推流失败';
-        lastError.value = 'RTMP推流启动失败';
-        return false;
-      }
+      print('[RTMP] ✅ RTMP推流已启动');
+      return true;
     } catch (e) {
       print('[RTMP] ❌ 推流启动异常: $e');
       lastError.value = e.toString();
-      pushStatus.value = '推流失败';
       isPushing.value = false;
       return false;
     }
@@ -266,50 +130,159 @@ class RtmpStreamingService extends GetxService {
   Future<bool> stopStreaming() async {
     try {
       print('[RTMP] ========== 停止推流 ==========');
-      print('[RTMP] 总推流时长: $formatPushDuration');
 
       if (_controller != null) {
-        try {
-          await _controller!.stopVideoStreaming();
-          print('[RTMP] 推流已停止');
-        } catch (e) {
-          print('[RTMP] ⚠️ 停止推流异常: $e');
-        }
+        await _controller!.stopVideoStreaming();
       }
 
-      // 等待一下确保推流完全停止
-      await Future.delayed(const Duration(milliseconds: 300));
-
-      // 清理所有推流相关状态
       _stopPushTimer();
       isPushing.value = false;
       pushStatus.value = '';
       pushDuration.value = 0;
       _currentUrl = null;
-      lastError.value = '';
 
       print('[RTMP] ✅ 推流停止成功');
       return true;
     } catch (e) {
       print('[RTMP] ❌ 推流停止失败: $e');
-      lastError.value = e.toString();
-      // 即使异常也要清理状态
       isPushing.value = false;
       return false;
+    }
+  }
+
+  /// 开始录像（本地录制）
+  Future<bool> startVideoRecording(String savePath) async {
+    try {
+      if (_controller == null || !(_controller!.value.isInitialized ?? false)) {
+        return false;
+      }
+
+      if (_controller!.value.isRecordingVideo ?? false) {
+        print('[RTMP] ⚠️ 已在录像中');
+        return false;
+      }
+
+      await _controller!.startVideoRecording(savePath);
+      isRecording.value = true;
+      print('[RTMP] ✅ 开始录像: $savePath');
+      return true;
+    } catch (e) {
+      print('[RTMP] ❌ 开始录像失败: $e');
+      return false;
+    }
+  }
+
+  /// 停止录像
+  Future<String?> stopVideoRecording() async {
+    try {
+      if (_controller == null) {
+        return null;
+      }
+
+      if (!(_controller!.value.isRecordingVideo ?? false)) {
+        print('[RTMP] ⚠️ 未在录像中');
+        return null;
+      }
+
+      await _controller!.stopVideoRecording();
+      isRecording.value = false;
+      print('[RTMP] ✅ 停止录像');
+      // rtmp_streaming 的 stopVideoRecording 返回 void，所以我们返回之前保存的路径
+      return null; // 调用者需要自己管理路径
+    } catch (e) {
+      print('[RTMP] ❌ 停止录像失败: $e');
+      return null;
+    }
+  }
+
+  /// 开始录像并推流（同时进行）
+  Future<bool> startVideoRecordingAndStreaming({
+    required String filePath,
+    required String rtmpUrl,
+    int bitrate = 1200 * 1024,
+    bool androidUseOpenGL = false,
+  }) async {
+    try {
+      if (_controller == null || !(_controller!.value.isInitialized ?? false)) {
+        print('[RTMP] ❌ 相机未初始化');
+        return false;
+      }
+
+      print('[RTMP] ========== 开始录像+推流 ==========');
+      print('[RTMP] 文件: $filePath');
+      print('[RTMP] URL: $rtmpUrl');
+
+      _currentUrl = rtmpUrl;
+
+      await _controller!.startVideoRecordingAndStreaming(filePath, rtmpUrl);
+
+      isPushing.value = true;
+      isRecording.value = true;
+      pushStatus.value = '推流+录像中';
+      pushDuration.value = 0;
+      _startPushTimer();
+
+      print('[RTMP] ✅ 录像+推流已启动');
+      return true;
+    } catch (e) {
+      print('[RTMP] ❌ 录像+推流启动异常: $e');
+      lastError.value = e.toString();
+      return false;
+    }
+  }
+
+  /// 停止所有操作（推流+录像）
+  Future<bool> stopEverything() async {
+    try {
+      print('[RTMP] ========== 停止所有操作 ==========');
+
+      if (_controller != null) {
+        await _controller!.stopRecordingOrStreaming();
+      }
+
+      _stopPushTimer();
+      isPushing.value = false;
+      isRecording.value = false;
+      pushStatus.value = '';
+      pushDuration.value = 0;
+      _currentUrl = null;
+
+      print('[RTMP] ✅ 所有操作已停止');
+      return true;
+    } catch (e) {
+      print('[RTMP] ❌ 停止操作失败: $e');
+      return false;
+    }
+  }
+
+  /// 拍照
+  Future<String?> takeSnapshot(String savePath) async {
+    try {
+      if (_controller == null || !(_controller!.value.isInitialized ?? false)) {
+        return null;
+      }
+
+      // rtmp_streaming 的 takePicture 需要传入路径
+      await _controller!.takePicture(savePath);
+      print('[RTMP] ✅ 拍照成功: $savePath');
+      return savePath;
+    } catch (e) {
+      print('[RTMP] ❌ 拍照失败: $e');
+      return null;
     }
   }
 
   /// 切换摄像头
   Future<bool> switchCamera() async {
     try {
-      print('[RTMP] 切换摄像头...');
-
-      if (_controller == null || _cameras.length < 2) {
-        print('[RTMP] ❌ 无法切换摄像头');
+      if (_cameras.length < 2) {
+        print('[RTMP] ⚠️ 只有一个摄像头，无法切换');
         return false;
       }
 
-      // 找到另一个摄像头
+      print('[RTMP] 切换摄像头...');
+
+      // 确定目标摄像头
       final currentDirection =
           _currentCamera?.lensDirection ?? CameraLensDirection.back;
       final targetDirection = currentDirection == CameraLensDirection.back
@@ -321,8 +294,8 @@ class RtmpStreamingService extends GetxService {
         orElse: () => _cameras.first,
       );
 
-      // 切换摄像头
-      await _controller!.switchCamera(targetCamera.name!);
+      // rtmp_streaming 的 switchCamera 使用相机名称
+      await _controller!.switchCamera(targetCamera.name ?? '');
       _currentCamera = targetCamera;
 
       print('[RTMP] ✅ 摄像头切换成功');
@@ -333,55 +306,50 @@ class RtmpStreamingService extends GetxService {
     }
   }
 
-  /// 设置静音
-  Future<bool> setMuted(bool muted) async {
+  /// 切换音频
+  Future<bool> switchAudio(bool enable) async {
     try {
-      if (_controller == null) return false;
-
-      await _controller!.switchAudio(!muted);
-      return true;
+      if (_controller != null) {
+        await _controller!.switchAudio(enable);
+        print('[RTMP] ✅ 音频已${enable ? "启用" : "禁用"}');
+        return true;
+      }
+      return false;
     } catch (e) {
-      print('[RTMP] ❌ 设置静音失败: $e');
+      print('[RTMP] ❌ 切换音频失败: $e');
       return false;
     }
   }
 
-  /// 拍照（Android专用）
-  Future<String?> takeSnapshot(String savePath) async {
+  /// 切换闪光灯
+  Future<bool> switchFlashLight(bool enable) async {
     try {
-      if (_controller == null) return null;
-
-      await _controller!.takePicture(savePath);
-      return savePath;
+      if (_controller != null) {
+        await _controller!.switchFlashLight(enable);
+        print('[RTMP] ✅ 闪光灯已${enable ? "打开" : "关闭"}');
+        return true;
+      }
+      return false;
     } catch (e) {
-      print('[RTMP] ❌ 拍照失败: $e');
-      return null;
+      print('[RTMP] ❌ 切换闪光灯失败: $e');
+      return false;
     }
   }
 
-  /// 启动推流计时器
   void _startPushTimer() {
     _stopPushTimer();
     _pushTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (isPushing.value) {
         pushDuration.value++;
-
-        // 每30秒输出一次推流状态（减少日志）
-        if (pushDuration.value % 30 == 0) {
-          print('[RTMP] 推流中... 已推流 ${pushDuration.value} 秒');
-          print('[RTMP] 推流地址: $_currentUrl');
-        }
       }
     });
   }
 
-  /// 停止推流计时器
   void _stopPushTimer() {
     _pushTimer?.cancel();
     _pushTimer = null;
   }
 
-  /// 获取推流时长（格式化）
   String get formatPushDuration {
     final duration = pushDuration.value;
     final hours = duration ~/ 3600;
@@ -395,21 +363,27 @@ class RtmpStreamingService extends GetxService {
     }
   }
 
-  /// 获取当前推流URL
   String? get currentUrl => _currentUrl;
 
   /// 获取相机控制器（用于预览）
   CameraController? get controller => _controller;
 
-  /// 释放资源
+  /// 相机是否已初始化
+  bool get isInitialized => _controller?.value.isInitialized ?? false;
+
+  /// 推流统计信息
+  int get videoBitrate => 0; // rtmp_streaming 不提供此信息
+  int get audioBitrate => 0; // rtmp_streaming 不提供此信息
+
   Future<void> dispose() async {
-    if (isPushing.value) {
-      await stopStreaming();
+    if (isPushing.value || isRecording.value) {
+      await stopEverything();
     }
 
     _stopPushTimer();
 
     try {
+      _controller?.removeListener(_onCameraEvent);
       await _controller?.dispose();
       _controller = null;
     } catch (e) {

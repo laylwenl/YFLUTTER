@@ -32,7 +32,6 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
               snackPosition: SnackPosition.TOP,
             );
           }
-          // 注意：不需要在这里恢复竖屏，控制器的 onClose 会处理
         },
         child: Scaffold(
           backgroundColor: Colors.black,
@@ -224,10 +223,8 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
 
   // 构建相机预览
   Widget _buildCameraPreview() {
-    final cameraController = controller.cameraController;
-
-    // 如果正在恢复，显示恢复中界面
     return Obx(() {
+      // 如果正在恢复，显示恢复中界面
       if (controller.isRecovering.value) {
         return Container(
           color: Colors.black,
@@ -259,40 +256,13 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
         );
       }
 
+      // 使用 rtmp_streaming 的 CameraController
+      final cameraController = controller.cameraController;
+
       if (cameraController != null &&
           (cameraController.value.isInitialized ?? false)) {
-        // 获取相机预览的宽高比
-        final aspectRatio = cameraController.value.aspectRatio;
-
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            // 计算适配横屏的尺寸
-            final screenWidth = constraints.maxWidth;
-            final screenHeight = constraints.maxHeight;
-            final screenAspectRatio = screenWidth / screenHeight;
-
-            // 相机预览需要旋转以适配横屏
-            // 对于大多数手机相机，预览是竖向的，需要旋转90度
-            return Center(
-              child: AspectRatio(
-                aspectRatio: screenAspectRatio,
-                child: ClipRect(
-                  child: OverflowBox(
-                    alignment: Alignment.center,
-                    child: FittedBox(
-                      fit: BoxFit.cover,
-                      child: SizedBox(
-                        width: screenWidth,
-                        height: screenWidth / aspectRatio,
-                        child: CameraPreview(cameraController),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        );
+        // 使用标准的 CameraPreview（rtmp_streaming 兼容）
+        return CameraPreview(cameraController);
       }
 
       // 只有在真正无法使用相机时才显示此界面（不应该出现）
