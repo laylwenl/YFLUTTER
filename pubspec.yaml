@@ -50,20 +50,15 @@ dependencies:
   record: ^5.1.0                  # 录音（降级到稳定版本）
   video_player: ^2.8.2            # 视频播放器（通过 fvp 增强，支持所有格式）
   fvp: ^0.35.2                    # FFmpeg 视频播放器插件（自动降级软件解码，支持 HEVC）
-  just_audio: ^0.9.40             # 音频播放（备用方案）
   audio_session: ^0.1.21          # 音频会话管理
   open_file: ^3.5.7               # 打开文件（更新到支持 macOS 的版本）
   geolocator: ^10.1.0             # GPS定位
   geocoding: ^3.0.0               # 地理编码（坐标转地址）
   path_provider: ^2.1.1           # 文件路径
-  flutter_map: ^6.1.0             # Flutter地图库
-  latlong2: ^0.9.1                # 地理坐标库
   webview_flutter: ^4.4.2         # WebView 支持
-  sqflite: ^2.3.0                 # SQLite数据库
   permission_handler: ^11.0.1     # 权限管理
   flutter_tts: ^4.0.2             # 语音播报（TTS）
   qr_flutter: ^4.1.0              # 二维码生成
-  flutter_swipe_action_cell: ^3.0.1  # 滑动删除
   pdfx: ^2.9.2                    # 纯 Dart PDF 查看器
   internet_file: ^1.2.0           # 网络文件加载（用于 pdfx 从 URL 加载）
 
