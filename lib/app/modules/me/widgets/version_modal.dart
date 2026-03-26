@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 
 /// 软件版本弹窗
 class VersionModal extends StatelessWidget {
@@ -74,13 +73,25 @@ class VersionModal extends StatelessWidget {
                         SizedBox(height: 12.h),
                         _buildInfoRow('版本号', versionInfo['versionName'] ?? '-'),
                         SizedBox(height: 12.h),
-                        _buildInfoRow('版本代码', versionInfo['versionCode']?.toString() ?? '-'),
+                        _buildInfoRow(
+                          '版本代码',
+                          versionInfo['versionCode']?.toString() ?? '-',
+                        ),
                         SizedBox(height: 12.h),
-                        _buildInfoRow('平台', _getPlatformText(versionInfo['platform'])),
+                        _buildInfoRow(
+                          '平台',
+                          _getPlatformText(versionInfo['platform']),
+                        ),
                         SizedBox(height: 12.h),
-                        _buildInfoRow('发布时间', versionInfo['publishTime'] ?? '-'),
+                        _buildInfoRow(
+                          '发布时间',
+                          versionInfo['publishTime'] ?? '-',
+                        ),
                         SizedBox(height: 12.h),
-                        _buildInfoRow('文件大小', versionInfo['fileSizeText'] ?? '-'),
+                        _buildInfoRow(
+                          '文件大小',
+                          versionInfo['fileSizeText'] ?? '-',
+                        ),
                         if (versionInfo['isForceUpdate'] == 1) ...[
                           SizedBox(height: 12.h),
                           Container(
@@ -121,19 +132,13 @@ class VersionModal extends StatelessWidget {
           width: 70.w,
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: const Color(0xFF999999),
-            ),
+            style: TextStyle(fontSize: 14.sp, color: const Color(0xFF999999)),
           ),
         ),
         Expanded(
           child: Text(
             value,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: const Color(0xFF333333),
-            ),
+            style: TextStyle(fontSize: 14.sp, color: const Color(0xFF333333)),
           ),
         ),
       ],

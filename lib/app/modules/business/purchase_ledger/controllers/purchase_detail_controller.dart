@@ -4,7 +4,6 @@ import '../../../../data/models/purchase_model.dart';
 import '../../../../data/repositories/purchase_repository.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../dictionary/index.dart';
-import 'purchase_ledger_controller.dart';
 
 /// 进货台账详情控制器
 class PurchaseDetailController extends GetxController {

@@ -14,7 +14,6 @@ import '../../../../core/mixins/form_validation_mixin.dart';
 import '../../../../core/utils/toast_util.dart';
 import '../../../../routes/app_pages.dart';
 import 'purchase_detail_controller.dart';
-import 'purchase_ledger_controller.dart';
 
 /// 进货台账新增/修改控制器
 class PurchaseAddController extends GetxController with FormValidationMixin {
@@ -786,15 +785,19 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
     try {
       submitting.value = true;
 
-      final purchaseId = isEdit.value ? int.tryParse(Get.arguments?.toString() ?? '') : null;
+      final purchaseId = isEdit.value
+          ? int.tryParse(Get.arguments?.toString() ?? '')
+          : null;
       final isAutoProduced = foodDetail.value?.source?.toString() == '1';
-      
+
       final purchaseModel = PurchaseModel(
         id: purchaseId,
         purchaseDate: form['purchaseDate'],
         foodId: form['foodId'] as int?,
         foodCode: foodCode.value,
-        supplierId: isAutoProduced ? null : (supplierId.value ?? form['supplierId'] as int?),
+        supplierId: isAutoProduced
+            ? null
+            : (supplierId.value ?? form['supplierId'] as int?),
         voucherType: form['voucherType']?.toString(),
         voucherNumber: form['voucherNumber'],
         quantity: double.tryParse(form['quantity'].toString()),
@@ -824,14 +827,14 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
           detailController.fetchPurchaseDetail();
           detailController.needRefreshList = true;
         }
-        
+
         Get.back(result: true);
         await Future.delayed(const Duration(milliseconds: 100));
         ToastUtil.success('修改成功');
       } else {
         await _purchaseRepository.createPurchase(purchaseModel);
         submitting.value = false;
-        
+
         // 设置刷新标志
         needRefreshList = true;
 

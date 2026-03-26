@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:bruno/bruno.dart';
 import '../../core/constants/app_constants.dart';
 import '../index.dart';
 import 'common_selector_controller.dart';
