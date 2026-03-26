@@ -16,7 +16,17 @@ class EnterpriseInfoTab extends StatefulWidget {
 
 class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
   final DictionaryController _dictController = Get.find<DictionaryController>();
-  Map<String, String> _dictLabels = {};
+
+  // 为每个字段使用独立的字典，避免值冲突
+  Map<String, String> _enterpriseCategoryDict = {};
+  Map<String, String> _enterpriseStatusDict = {};
+  Map<String, String> _ocrTypeDict = {};
+  Map<String, String> _registerStatusDict = {};
+  Map<String, String> _riskLevelDict = {};
+  Map<String, String> _foodCategoryDict = {};
+  Map<String, String> _subjectTypeDict = {};
+
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -34,31 +44,78 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
           DictionaryTypes.enterpriseStatus,
         ),
         _dictController.getDictionaryOptionsMap(DictionaryTypes.ocrType),
+        _dictController.getDictionaryOptionsMap(DictionaryTypes.registerStatus),
+        _dictController.getDictionaryOptionsMap(DictionaryTypes.riskLevel),
+        _dictController.getDictionaryOptionsMap(DictionaryTypes.foodCategory),
+        _getSubjectTypeDictionary(),
       ]);
 
-      final labels = <String, String>{};
-
-      for (var options in results) {
-        for (var opt in options) {
-          labels[opt['value'].toString()] = opt['label'] as String;
-        }
-      }
+      _enterpriseCategoryDict = _convertToMap(results[0]);
+      _enterpriseStatusDict = _convertToMap(results[1]);
+      _ocrTypeDict = _convertToMap(results[2]);
+      _registerStatusDict = _convertToMap(results[3]);
+      _riskLevelDict = _convertToMap(results[4]);
+      _foodCategoryDict = _convertToMap(results[5]);
+      _subjectTypeDict = _convertToMap(results[6]);
 
       setState(() {
-        _dictLabels = labels;
+        _isLoading = false;
       });
     } catch (e) {
-      // 忽略错误
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
-  String _getDictLabel(String? value) {
+  Map<String, String> _convertToMap(List<Map<String, dynamic>> options) {
+    final map = <String, String>{};
+    for (var opt in options) {
+      map[opt['value'].toString()] = opt['label'] as String;
+    }
+    return map;
+  }
+
+  Future<List<Map<String, dynamic>>> _getSubjectTypeDictionary() async {
+    final enterpriseType = widget.enterprise.enterpriseType;
+    final typeStr = enterpriseType.toString();
+
+    String dictType;
+    if (typeStr == '1') {
+      dictType = DictionaryTypes.productionSubjectType;
+    } else if (typeStr == '2') {
+      dictType = DictionaryTypes.circulationEntityType;
+    } else if (typeStr == '3') {
+      dictType = DictionaryTypes.cateringEntityType;
+    } else {
+      dictType = DictionaryTypes.productionSubjectType;
+    }
+
+    return await _dictController.getDictionaryOptionsMap(dictType);
+  }
+
+  String _getLabel(Map<String, String> dict, String? value) {
     if (value == null || value.isEmpty) return '-';
-    return _dictLabels[value] ?? value;
+    return dict[value] ?? value;
+  }
+
+  String _getFoodCategoryLabels(String? value) {
+    if (value == null || value.isEmpty) return '-';
+
+    final categories = value.split(',');
+    final labels = categories
+        .map((cat) => _getLabel(_foodCategoryDict, cat.trim()))
+        .join('、');
+
+    return labels.isNotEmpty ? labels : '-';
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     return SingleChildScrollView(
       padding: EdgeInsets.all(AppConstants.spacingMedium),
       child: Column(
@@ -73,19 +130,37 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
               _buildInfoRow('联系电话', widget.enterprise.contactNumber),
               _buildInfoRow('登记机关名称', widget.enterprise.registrationAuthority),
               _buildInfoRow('成立日期', widget.enterprise.establishedAt),
-              _buildInfoRow('登记状态', widget.enterprise.registerStatus),
+              _buildInfoRow(
+                '登记状态',
+                _getLabel(
+                  _registerStatusDict,
+                  widget.enterprise.registerStatus,
+                ),
+              ),
               _buildInfoRow('许可证号', widget.enterprise.licenseNumber),
               _buildInfoRow('许可有效期', widget.enterprise.licenseExpireDate),
-              _buildInfoRow('主体类型', widget.enterprise.subjectType),
+              _buildInfoRow(
+                '主体类型',
+                _getLabel(_subjectTypeDict, widget.enterprise.subjectType),
+              ),
               _buildInfoRow(
                 '企业分类',
-                _getDictLabel(widget.enterprise.enterpriseCategory),
+                _getLabel(
+                  _enterpriseCategoryDict,
+                  widget.enterprise.enterpriseCategory,
+                ),
               ),
               _buildInfoRow(
                 '企业状态',
-                _getDictLabel(widget.enterprise.enterpriseStatus),
+                _getLabel(
+                  _enterpriseStatusDict,
+                  widget.enterprise.enterpriseStatus,
+                ),
               ),
-              _buildInfoRow('风险等级', widget.enterprise.riskLevel),
+              _buildInfoRow(
+                '风险等级',
+                _getLabel(_riskLevelDict, widget.enterprise.riskLevel),
+              ),
               _buildInfoRow(
                 '注册资本',
                 widget.enterprise.registeredCapital != null
@@ -93,8 +168,10 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
                     : null,
               ),
               _buildInfoRow('是否清真', widget.enterprise.isHalal == 1 ? '是' : '否'),
-              _buildInfoRow('食品类别', widget.enterprise.foodCategory),
-              _buildInfoRow('经营业态', widget.enterprise.businessFormat),
+              _buildInfoRow(
+                '食品类别',
+                _getFoodCategoryLabels(widget.enterprise.foodCategory),
+              ),
               _buildInfoRow(
                 '经营地址',
                 widget.enterprise.businessAddress,
@@ -301,7 +378,6 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
     if (certificates == null) return [];
 
     if (certificates is List) {
-      // 过滤掉空对象或无效的证照数据
       return certificates
           .where((e) => e is Map<String, dynamic> && e.isNotEmpty)
           .map((e) => e as Map<String, dynamic>)
@@ -317,6 +393,6 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
     final typeStr = certificateType.toString();
     if (typeStr.isEmpty) return '证照';
 
-    return _dictLabels[typeStr] ?? typeStr;
+    return _getLabel(_ocrTypeDict, typeStr);
   }
 }

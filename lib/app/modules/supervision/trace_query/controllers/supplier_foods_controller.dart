@@ -90,14 +90,6 @@ class SupplierFoodsController extends GetxController {
     }
   }
 
-  /// 查看食品详情
-  void viewFoodDetail(FoodItem food) {
-    Get.toNamed(
-      '/shared/food-detail',
-      arguments: {'foodId': food.id, 'readOnly': true},
-    );
-  }
-
   /// 食品追溯
   void handleFoodTrace(FoodItem food) {
     Get.toNamed(

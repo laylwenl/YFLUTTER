@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../widgets/index.dart';
 import '../../../../modules/dictionary/index.dart';
+import '../../../../routes/app_pages.dart';
 import '../controllers/enterprise_archive_controller.dart';
 
 class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
@@ -14,14 +15,23 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
     final dictController = Get.find<DictionaryController>();
 
     return PopScope(
-      canPop: true,
+      canPop: false,
       onPopInvokedWithResult: (didPop, result) {
-        if (didPop) {
-          controller.fetchEnterpriseList(isRefresh: true);
+        if (!didPop) {
+          // 用户尝试返回，跳转到监管侧首页
+          Get.offAllNamed(Routes.SUPERVISION_HOME);
         }
       },
       child: Scaffold(
-        appBar: CommonAppBar(title: '企业档案'),
+        appBar: CommonAppBar(
+          title: '企业档案',
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              Get.offAllNamed(Routes.SUPERVISION_HOME);
+            },
+          ),
+        ),
         body: SafeArea(
           child: Column(
             children: [

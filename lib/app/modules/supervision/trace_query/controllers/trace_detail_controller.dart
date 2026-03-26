@@ -138,27 +138,11 @@ class TraceDetailController extends GetxController
     }
   }
 
-  /// 查看供应商详情
-  void viewSupplierDetail(SupplierItem supplier) {
-    Get.toNamed(
-      '/shared/supplier-detail',
-      arguments: {'supplierId': supplier.id, 'readOnly': true},
-    );
-  }
-
   /// 供应商追溯
   void handleSupplierTrace(SupplierItem supplier) {
     Get.toNamed(
       '/supervision/supplier-foods',
       arguments: {'supplierId': supplier.id, 'supplierName': supplier.name},
-    );
-  }
-
-  /// 查看食品详情
-  void viewFoodDetail(FoodItem food) {
-    Get.toNamed(
-      '/shared/food-detail',
-      arguments: {'foodId': food.id, 'readOnly': true},
     );
   }
 

@@ -1,3 +1,11 @@
+/*
+ * @Author: 刘文龙
+ * @Description: 注释
+ * @Date: 2026-03-06 14:17:50
+ * @LastEditors: 刘文龙
+ * @LastEditTime: 2026-03-26 17:18:45
+ * @FilePath: /food-app-flutter/lib/app/modules/dictionary/dictionary_types.dart
+ */
 /// 字典类型常量
 ///
 /// 定义系统中使用的所有字典类型代码，方便统一管理和引用

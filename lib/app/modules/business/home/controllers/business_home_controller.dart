@@ -26,8 +26,15 @@ class BusinessHomeController extends GetxController with BottomNavMixin {
   // 通知数量（后续可从接口获取）
   final notificationCount = 2.obs;
 
-  // 功能模块配置
-  final modules = <ModuleItem>[
+  // 档案管理模块
+  final archiveModules = <ModuleItem>[
+    ModuleItem(
+      iconClass: 'purchase',
+      label: '进货台账',
+      description: '修改/删除进货记录',
+      iconColor: '#14b8a6',
+      path: Routes.PURCHASE_LEDGER,
+    ),
     ModuleItem(
       iconClass: 'supplier',
       label: '供应商',
@@ -37,18 +44,15 @@ class BusinessHomeController extends GetxController with BottomNavMixin {
     ),
     ModuleItem(
       iconClass: 'food',
-      label: '食品信息',
+      label: '食品档案',
       description: '修改/删除食品信息',
       iconColor: '#f97316',
       path: Routes.FOOD_ARCHIVE,
     ),
-    ModuleItem(
-      iconClass: 'purchase',
-      label: '进货台账',
-      description: '修改/删除进货记录',
-      iconColor: '#14b8a6',
-      path: Routes.PURCHASE_LEDGER,
-    ),
+  ];
+
+  // 培训考试模块
+  final trainingModules = <ModuleItem>[
     ModuleItem(
       iconClass: 'training',
       label: '培训考试',

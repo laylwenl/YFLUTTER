@@ -115,7 +115,7 @@ class MyApp extends StatelessWidget {
 
             // 构建应用
             return GetMaterialApp(
-              title: 'Cloud Coding Archiving',
+              title: '智慧食安',
               debugShowCheckedModeBanner: false,
               navigatorKey: navigatorKey,
               theme: AppTheme.lightTheme,

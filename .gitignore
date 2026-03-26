@@ -60,4 +60,4 @@ WORK_SUMMARY.md
 # test_rtmp_push.sh
 
 # 忽略生成的 APK 输出目录（在项目根目录）
-../../release_apk/
+release_apk/

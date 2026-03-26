@@ -248,34 +248,23 @@ class EnterpriseAddView extends GetView<EnterpriseAddController> {
                   rules: controller.getFieldRules('subjectType'),
                 ),
               ),
-              Obx(() {
-                // 获取当前选中的 label
-                final currentValue = controller.form['riskLevel']?.toString();
-                final selectedOption = controller.riskLevelOptions
-                    .firstWhereOrNull(
-                      (opt) => opt['value'].toString() == currentValue,
-                    );
-                final selectedLabel = selectedOption?['label'] as String?;
-
-                return CommonFormItem(
-                  type: CommonFormItemType.radioPortrait,
+              Obx(
+                () => CommonFormItem(
+                  type: CommonFormItemType.textSelect,
                   title: '风险等级',
+                  hint: '请选择风险等级',
                   isRequire: false,
-                  value: selectedLabel,
-                  options: controller.riskLevelOptions
-                      .map((opt) => opt['label'] as String)
-                      .toList(),
-                  onRadioChanged: (oldValue, newValue) {
-                    if (newValue != null) {
-                      final selectedOption = controller.riskLevelOptions
-                          .firstWhereOrNull((opt) => opt['label'] == newValue);
-                      if (selectedOption != null) {
-                        controller.form['riskLevel'] = selectedOption['value'];
-                      }
-                    }
+                  isEdit: true,
+                  value: controller.riskLevelOptions.firstWhereOrNull(
+                    (opt) =>
+                        opt['value'].toString() ==
+                        controller.form['riskLevel']?.toString(),
+                  )?['label'],
+                  onTap: () {
+                    controller.selectRiskLevel(context);
                   },
-                );
-              }),
+                ),
+              ),
               Obx(
                 () => CommonFormItem(
                   type: CommonFormItemType.radio,

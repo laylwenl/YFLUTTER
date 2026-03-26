@@ -26,7 +26,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
     'registerStatus': null,
     'licenseNumber': '',
     'licenseExpireDate': null,
-    'foodCategory': null, // 单选模式，使用 null
+    'foodCategory': [], // 多选模式，使用列表
     'registeredCapital': null,
     'subjectType': null,
     'riskLevel': null,
@@ -254,12 +254,8 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
     addSelectFieldValidation('foodCategory', () => form['foodCategory'], () {
       if (enterpriseType.value == '1') {
         final value = form['foodCategory'];
-        // 处理 null、空字符串、空列表的情况
-        if (value == null) {
-          return '请选择食品类别';
-        }
-        final strValue = value.toString().trim();
-        if (strValue.isEmpty || strValue == '[]') {
+        // 处理 null、空列表的情况
+        if (value == null || (value is List && value.isEmpty)) {
           return '请选择食品类别';
         }
       }
@@ -501,9 +497,9 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
 
       if (enterprise.foodCategory != null &&
           enterprise.foodCategory!.isNotEmpty) {
-        // 单选模式：只取第一个值
+        // 多选模式：将逗号分隔的字符串转换为列表
         final categories = enterprise.foodCategory!.split(',');
-        form['foodCategory'] = categories.isNotEmpty ? categories.first : null;
+        form['foodCategory'] = categories;
       }
 
       if (enterprise.certificates != null) {
@@ -835,21 +831,45 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
     );
   }
 
+  Future<void> selectRiskLevel(BuildContext context) async {
+    CommonSinglePicker.show(
+      context: context,
+      title: '选择风险等级',
+      options: riskLevelOptions,
+      selectedValue: form['riskLevel'],
+      onConfirm: (value) {
+        form['riskLevel'] = value;
+        validateField('riskLevel');
+      },
+    );
+  }
+
   String? getFoodCategoryLabel() {
     final selected = form['foodCategory'];
-    if (selected == null || selected.toString().isEmpty) return null;
+    if (selected == null || (selected is List && selected.isEmpty)) return null;
 
-    final opt = foodCategoryOptions.firstWhereOrNull(
-      (o) => o['value'].toString() == selected.toString(),
-    );
-    return opt?['label'] as String?;
+    // 多选模式：显示所有选中的标签，用逗号分隔
+    if (selected is List) {
+      final labels = selected
+          .map((value) {
+            final opt = foodCategoryOptions.firstWhereOrNull(
+              (o) => o['value'].toString() == value.toString(),
+            );
+            return opt?['label'] as String?;
+          })
+          .where((label) => label != null)
+          .join('、');
+      return labels.isNotEmpty ? labels : null;
+    }
+
+    return null;
   }
 
   List<String> get foodCategoryOptionLabels {
     return foodCategoryOptions.map((opt) => opt['label'] as String).toList();
   }
 
-  /// 选择食品类别（单选）
+  /// 选择食品类别（多选）
   Future<void> selectFoodCategory(BuildContext context) async {
     if (foodCategoryOptions.isEmpty) return;
 
@@ -858,24 +878,23 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
         .map((opt) => {'id': opt['value'], 'name': opt['label']})
         .toList();
 
-    // 获取当前选中的 id
-    final currentSelectedIds = form['foodCategory'] != null
-        ? [form['foodCategory']]
+    // 获取当前选中的 id 列表
+    final currentSelectedIds = form['foodCategory'] is List
+        ? List<dynamic>.from(form['foodCategory'] as List)
         : <dynamic>[];
 
     await Get.toNamed(
       Routes.COMMON_SELECTOR,
       arguments: {
         'title': '选择食品类别',
-        'isMultiSelect': false,
+        'isMultiSelect': true, // 改为多选
         'showSearch': false, // 不显示搜索框
         'dataList': dataList,
         'selectedIds': currentSelectedIds,
         'onConfirm': (List<Map<String, dynamic>> selected) {
-          if (selected.isNotEmpty) {
-            form['foodCategory'] = selected.first['id'];
-            validateField('foodCategory');
-          }
+          // 多选模式：保存所有选中的 id
+          form['foodCategory'] = selected.map((item) => item['id']).toList();
+          validateField('foodCategory');
         },
       },
     );
@@ -918,7 +937,10 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
       submitting.value = true;
 
       final certificatesJson = certificates.map((c) => c.toJson()).toList();
-      final foodCategoryStr = form['foodCategory']?.toString() ?? '';
+      // 多选模式：将列表转换为逗号分隔的字符串
+      final foodCategoryStr = form['foodCategory'] is List
+          ? (form['foodCategory'] as List).join(',')
+          : '';
 
       final supplierModel = SupplierModel(
         id: isEdit.value ? enterpriseId : null,
@@ -957,15 +979,11 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
         await _repository.updateEnterprise(submitData);
         submitting.value = false;
 
-        // 恢复模式保存成功后返回监管侧首页
-        if (isRestoreMode.value) {
-          await ToastUtil.successAndBack(
-            '企业信息更新成功',
-            backRoute: Routes.SUPERVISION_HOME,
-          );
-        } else {
-          await ToastUtil.successAndBack('企业信息更新成功');
-        }
+        // 保存成功后跳转到企业档案列表页面
+        await ToastUtil.successAndBack(
+          '企业信息更新成功',
+          backRoute: Routes.ENTERPRISE_ARCHIVE,
+        );
       } else {
         // 新增模式：先检查重复数据
         try {
@@ -1006,7 +1024,10 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
       submitting.value = true;
       await _repository.createEnterprise(supplierModel.toJson());
       submitting.value = false;
-      await ToastUtil.successAndBack('企业信息新增成功');
+      await ToastUtil.successAndBack(
+        '企业信息新增成功',
+        backRoute: Routes.ENTERPRISE_ARCHIVE,
+      );
     } on ApiException catch (e) {
       submitting.value = false;
       ToastUtil.error('错误: ${e.message}');

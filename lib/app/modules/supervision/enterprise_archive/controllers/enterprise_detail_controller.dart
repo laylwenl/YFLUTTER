@@ -1,3 +1,11 @@
+/*
+ * @Author: 刘文龙
+ * @Description: 注释
+ * @Date: 2026-03-11 09:00:46
+ * @LastEditors: 刘文龙
+ * @LastEditTime: 2026-03-26 16:50:06
+ * @FilePath: /food-app-flutter/lib/app/modules/supervision/enterprise_archive/controllers/enterprise_detail_controller.dart
+ */
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../controllers/auth_controller.dart';

@@ -117,24 +117,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
             final supplier = controller.supplierList[index];
             return CommonCard(
               title: supplier.name,
-              onTap: () => controller.viewSupplierDetail(supplier),
-              headerRight: GestureDetector(
-                onTap: () => controller.handleSupplierTrace(supplier),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF3C9CFF),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: const Text(
-                    '追溯',
-                    style: TextStyle(fontSize: 14, color: Colors.white),
-                  ),
-                ),
-              ),
+              onTap: () => controller.handleSupplierTrace(supplier),
               content: Column(
                 children: [
                   _buildInfoItem('统一社会信用代码', supplier.creditCode ?? '-'),
@@ -209,24 +192,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
             final food = controller.foodList[index];
             return CommonCard(
               title: food.foodName,
-              onTap: () => controller.viewFoodDetail(food),
-              headerRight: GestureDetector(
-                onTap: () => controller.handleFoodTrace(food),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF3C9CFF),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: const Text(
-                    '追溯',
-                    style: TextStyle(fontSize: 14, color: Colors.white),
-                  ),
-                ),
-              ),
+              onTap: () => controller.handleFoodTrace(food),
               content: Column(
                 children: [
                   _buildInfoItem('生产厂家', food.manufacturer ?? '-'),

@@ -116,11 +116,6 @@ class TraceQueryController extends GetxController {
     }
   }
 
-  /// 查看企业详情（跳转到企业档案详情）
-  void viewEnterpriseDetail(EnterpriseItem enterprise) {
-    Get.toNamed('/supervision/enterprise-detail', arguments: enterprise.id);
-  }
-
   /// 追溯查询（跳转到追溯详情）
   void handleTraceClick(EnterpriseItem enterprise) {
     Get.toNamed('/supervision/trace-detail', arguments: enterprise.id);

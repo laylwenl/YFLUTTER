@@ -64,24 +64,7 @@ class TraceQueryView extends GetView<TraceQueryController> {
                     final enterprise = controller.enterpriseList[index];
                     return CommonCard(
                       title: enterprise.name,
-                      onTap: () => controller.viewEnterpriseDetail(enterprise),
-                      headerRight: GestureDetector(
-                        onTap: () => controller.handleTraceClick(enterprise),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF3C9CFF),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text(
-                            '追溯',
-                            style: TextStyle(fontSize: 14, color: Colors.white),
-                          ),
-                        ),
-                      ),
+                      onTap: () => controller.handleTraceClick(enterprise),
                       content: Column(
                         children: [
                           _buildInfoItem(
