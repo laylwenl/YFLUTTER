@@ -52,6 +52,15 @@ class CommonSearchBar extends StatefulWidget {
   /// 是否显示清除按钮
   final bool showClearButton;
 
+  /// 是否显示搜索按钮
+  final bool showSearchButton;
+
+  /// 边框颜色
+  final Color? borderColor;
+
+  /// 边框宽度
+  final double borderWidth;
+
   const CommonSearchBar({
     super.key,
     required this.hintText,
@@ -70,6 +79,9 @@ class CommonSearchBar extends StatefulWidget {
     this.textColor = Colors.white,
     this.hintTextColor = Colors.white,
     this.showClearButton = true,
+    this.showSearchButton = true,
+    this.borderColor,
+    this.borderWidth = 1,
   });
 
   @override
@@ -131,6 +143,12 @@ class _CommonSearchBarState extends State<CommonSearchBar> {
         decoration: BoxDecoration(
           color: widget.backgroundColor,
           borderRadius: BorderRadius.circular(widget.borderRadius),
+          border: widget.borderColor != null
+              ? Border.all(
+                  color: widget.borderColor!,
+                  width: widget.borderWidth,
+                )
+              : null,
         ),
         child: Row(
           children: [
@@ -177,30 +195,31 @@ class _CommonSearchBarState extends State<CommonSearchBar> {
                 ),
               ),
 
-            // 搜索按钮
-            GestureDetector(
-              onTap: _handleSearch,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                height: widget.height,
-                decoration: BoxDecoration(
-                  color: widget.actionBackgroundColor,
-                  borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(widget.borderRadius),
-                    bottomRight: Radius.circular(widget.borderRadius),
+            // 搜索按钮（可配置显示/隐藏）
+            if (widget.showSearchButton)
+              GestureDetector(
+                onTap: _handleSearch,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  height: widget.height,
+                  decoration: BoxDecoration(
+                    color: widget.actionBackgroundColor,
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(widget.borderRadius),
+                      bottomRight: Radius.circular(widget.borderRadius),
+                    ),
                   ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  '搜索',
-                  style: TextStyle(
-                    color: widget.actionTextColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  alignment: Alignment.center,
+                  child: Text(
+                    '搜索',
+                    style: TextStyle(
+                      color: widget.actionTextColor,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

@@ -26,6 +26,8 @@ import '../modules/supervision/enterprise_archive/bindings/enterprise_add_bindin
 import '../modules/supervision/enterprise_archive/views/enterprise_archive_view.dart';
 import '../modules/supervision/enterprise_archive/views/enterprise_detail_view.dart';
 import '../modules/supervision/enterprise_archive/views/enterprise_add_view.dart';
+import '../modules/supervision/enterprise_claim/bindings/enterprise_claim_binding.dart';
+import '../modules/supervision/enterprise_claim/views/enterprise_claim_view.dart';
 import '../modules/supervision/trace_query/bindings/trace_query_binding.dart';
 import '../modules/supervision/trace_query/bindings/trace_detail_binding.dart';
 import '../modules/supervision/trace_query/bindings/supplier_foods_binding.dart';
@@ -76,6 +78,8 @@ import '../widgets/common_selector/common_selector_binding.dart';
 import '../widgets/common_selector/common_selector_view.dart';
 import '../widgets/paginated_selector/paginated_selector_binding.dart';
 import '../widgets/paginated_selector/paginated_selector_view.dart';
+import '../widgets/tree_selector/tree_selector_binding.dart';
+import '../widgets/tree_selector/tree_selector_view.dart';
 import '../modules/agreement/user/bindings/user_agreement_binding.dart';
 import '../modules/agreement/user/views/user_agreement_view.dart';
 import '../modules/agreement/privacy/bindings/privacy_policy_binding.dart';
@@ -164,6 +168,13 @@ class AppPages {
       name: _Paths.ENTERPRISE_ADD,
       page: () => const EnterpriseAddView(),
       binding: EnterpriseAddBinding(),
+    ),
+
+    // 企业认领
+    GetPage(
+      name: _Paths.ENTERPRISE_CLAIM,
+      page: () => const EnterpriseClaimView(),
+      binding: EnterpriseClaimBinding(),
     ),
 
     // 追溯查询
@@ -313,6 +324,13 @@ class AppPages {
       name: _Paths.PAGINATED_SELECTOR,
       page: () => const PaginatedSelectorView(),
       binding: PaginatedSelectorBinding(),
+    ),
+
+    // 树形选择器
+    GetPage(
+      name: _Paths.TREE_SELECTOR,
+      page: () => const TreeSelectorView(),
+      binding: TreeSelectorBinding(),
     ),
 
     // 用户协议

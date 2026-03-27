@@ -27,6 +27,9 @@ dependencies:
   # Bruno UI 组件库
   bruno: ^3.4.3
   
+  # 树形视图组件
+  flutter_fancy_tree_view: ^1.6.0
+  
   # 其他常用依赖
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.2.2      # 本地存储

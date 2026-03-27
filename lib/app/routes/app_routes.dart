@@ -33,6 +33,9 @@ abstract class Routes {
   static const ENTERPRISE_DETAIL = _Paths.ENTERPRISE_DETAIL;
   static const ENTERPRISE_ADD = _Paths.ENTERPRISE_ADD;
 
+  // 企业认领
+  static const ENTERPRISE_CLAIM = _Paths.ENTERPRISE_CLAIM;
+
   // 追溯查询
   static const TRACE_QUERY = _Paths.TRACE_QUERY;
   static const TRACE_DETAIL = _Paths.TRACE_DETAIL;
@@ -71,6 +74,7 @@ abstract class Routes {
   // 公共组件
   static const COMMON_SELECTOR = _Paths.COMMON_SELECTOR;
   static const PAGINATED_SELECTOR = _Paths.PAGINATED_SELECTOR;
+  static const TREE_SELECTOR = _Paths.TREE_SELECTOR;
 }
 
 abstract class _Paths {
@@ -105,6 +109,9 @@ abstract class _Paths {
   static const ENTERPRISE_ARCHIVE = '/supervision/enterprise-archive';
   static const ENTERPRISE_DETAIL = '/supervision/enterprise-detail';
   static const ENTERPRISE_ADD = '/supervision/enterprise-add';
+
+  // 企业认领
+  static const ENTERPRISE_CLAIM = '/supervision/enterprise-claim';
 
   // 追溯查询
   static const TRACE_QUERY = '/supervision/trace-query';
@@ -144,4 +151,5 @@ abstract class _Paths {
   // 公共组件
   static const COMMON_SELECTOR = '/common/selector';
   static const PAGINATED_SELECTOR = '/common/paginated-selector';
+  static const TREE_SELECTOR = '/common/tree-selector';
 }

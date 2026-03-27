@@ -70,4 +70,34 @@ class EnterpriseRepository {
       enterpriseType: enterpriseType,
     );
   }
+
+  /// 获取组织机构下的企业ID列表
+  Future<List<int>> getOrgEnterprises({required int orgId}) async {
+    return await _provider.getOrgEnterprises(orgId: orgId);
+  }
+
+  /// 获取组织机构下的企业详细列表
+  Future<List<SupplierModel>> getOrgEnterpriseList({required int orgId}) async {
+    return await _provider.getOrgEnterpriseList(orgId: orgId);
+  }
+
+  /// 检查企业是否被其他监管所认领
+  Future<List<Map<String, dynamic>>> checkEnterpriseClaimedByOthers({
+    required int enterpriseId,
+  }) async {
+    return await _provider.checkEnterpriseClaimedByOthers(
+      enterpriseId: enterpriseId,
+    );
+  }
+
+  /// 批量认领企业
+  Future<void> batchClaimEnterprises({
+    required int orgId,
+    required List<int> enterpriseIds,
+  }) async {
+    return await _provider.batchClaimEnterprises(
+      orgId: orgId,
+      enterpriseIds: enterpriseIds,
+    );
+  }
 }

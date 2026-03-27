@@ -43,6 +43,8 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
                 iconColor: const Color(0xFF999999),
                 textColor: const Color(0xFF333333),
                 hintTextColor: const Color(0xFF999999),
+                enableAutoSearch: true, // 启用自动搜索
+                debounceMilliseconds: 500, // 防抖延迟 500ms
                 onSearch: controller.onSearchChanged,
               ),
             ),
@@ -97,12 +99,17 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
                                   final isSelected = controller.isSelected(
                                     item['id'],
                                   );
+                                  final isDisabled = controller.isDisabled(
+                                    item['id'],
+                                  );
 
                                   return InkWell(
-                                    onTap: () {
-                                      print('Item 被点击: ${item['name']}');
-                                      controller.toggleSelection(item);
-                                    },
+                                    onTap: isDisabled
+                                        ? null
+                                        : () {
+                                            print('Item 被点击: ${item['name']}');
+                                            controller.toggleSelection(item);
+                                          },
                                     child: Container(
                                       height: 48,
                                       padding: const EdgeInsets.symmetric(
@@ -116,7 +123,9 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
                                               item['name'] ?? '',
                                               style: TextStyle(
                                                 fontSize: 16,
-                                                color: isSelected
+                                                color: isDisabled
+                                                    ? const Color(0xFFCCCCCC)
+                                                    : isSelected
                                                     ? const Color(0xFF3C9CFF)
                                                     : const Color(0xFF333333),
                                                 fontWeight: isSelected
@@ -125,29 +134,65 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
                                               ),
                                             ),
                                           ),
-                                          Container(
-                                            width: 20,
-                                            height: 20,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
+                                          if (isDisabled)
+                                            const Text(
+                                              '已认领',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Color(0xFF999999),
+                                              ),
+                                            )
+                                          else if (controller.isMultiSelect)
+                                            // 多选：方形复选框
+                                            Container(
+                                              width: 20,
+                                              height: 20,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                                border: Border.all(
+                                                  color: isSelected
+                                                      ? const Color(0xFF3C9CFF)
+                                                      : const Color(0xFFCCCCCC),
+                                                  width: 2,
+                                                ),
                                                 color: isSelected
                                                     ? const Color(0xFF3C9CFF)
-                                                    : const Color(0xFFCCCCCC),
-                                                width: 2,
+                                                    : Colors.transparent,
                                               ),
-                                              color: isSelected
-                                                  ? const Color(0xFF3C9CFF)
-                                                  : Colors.transparent,
+                                              child: isSelected
+                                                  ? const Icon(
+                                                      Icons.check,
+                                                      size: 14,
+                                                      color: Colors.white,
+                                                    )
+                                                  : null,
+                                            )
+                                          else
+                                            // 单选：圆形选择框
+                                            Container(
+                                              width: 20,
+                                              height: 20,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: isSelected
+                                                      ? const Color(0xFF3C9CFF)
+                                                      : const Color(0xFFCCCCCC),
+                                                  width: 2,
+                                                ),
+                                                color: isSelected
+                                                    ? const Color(0xFF3C9CFF)
+                                                    : Colors.transparent,
+                                              ),
+                                              child: isSelected
+                                                  ? const Icon(
+                                                      Icons.circle,
+                                                      size: 10,
+                                                      color: Colors.white,
+                                                    )
+                                                  : null,
                                             ),
-                                            child: isSelected
-                                                ? const Icon(
-                                                    Icons.circle,
-                                                    size: 10,
-                                                    color: Colors.white,
-                                                  )
-                                                : null,
-                                          ),
                                         ],
                                       ),
                                     ),
@@ -171,11 +216,39 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
             // 加载更多提示
             Obx(() {
               if (controller.loading.value && controller.dataList.isNotEmpty) {
+                // 正在加载更多
                 return Padding(
                   padding: const EdgeInsets.all(AppConstants.spacingMedium),
-                  child: const SizedBox(
-                    height: 30,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                  child: Center(
+                    child: Column(
+                      children: const [
+                        SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        SizedBox(height: AppConstants.spacingSmall),
+                        Text(
+                          '加载中...',
+                          style: TextStyle(
+                            color: Color(0xFF999999),
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              } else if (!controller.hasMore.value &&
+                  controller.dataList.isNotEmpty) {
+                // 已加载全部数据
+                return Padding(
+                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
+                  child: Center(
+                    child: Text(
+                      '已加载全部数据',
+                      style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                    ),
                   ),
                 );
               }

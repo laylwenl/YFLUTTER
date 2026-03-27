@@ -99,6 +99,15 @@ class SupervisionHomeController extends GetxController with BottomNavMixin {
 
     modules.add(ModuleItem(icon: 'home', label: '企业档案', path: archivePath));
 
+    // 添加企业认领
+    modules.add(
+      ModuleItem(
+        icon: 'person',
+        label: '企业认领',
+        path: '/supervision/enterprise-claim',
+      ),
+    );
+
     return modules;
   }
 
