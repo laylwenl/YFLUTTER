@@ -20,9 +20,9 @@ class EnterpriseProvider {
       queryParameters: {
         'pageNum': pageNum,
         'pageSize': pageSize,
-        if (name != null) 'name': name,
-        if (enterpriseStatus != null) 'enterpriseStatus': enterpriseStatus,
-        if (enterpriseType != null) 'enterpriseType': enterpriseType,
+        'name': ?name,
+        'enterpriseStatus': ?enterpriseStatus,
+        'enterpriseType': ?enterpriseType,
       },
       parser: (data) => PageData.fromJsonSafe<SupplierModel>(
         data,

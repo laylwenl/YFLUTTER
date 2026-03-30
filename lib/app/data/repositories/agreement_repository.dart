@@ -12,7 +12,7 @@ class AgreementRepository {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
       return packageInfo.version;
-    } catch (e, stackTrace) {
+    } catch (e) {
       AppLogger.w('版本获取失败，使用固定版本号: 1.0.0');
       return '1.0.0';
     }

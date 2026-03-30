@@ -2,11 +2,6 @@ import '../../core/network/dio_client.dart';
 
 /// 天气数据模型
 class WeatherData {
-  final String cityName;
-  final String temperature;
-  final String condition;
-  final String conditionCode;
-  final String lastUpdate;
 
   WeatherData({
     required this.cityName,
@@ -25,6 +20,11 @@ class WeatherData {
       lastUpdate: json['lastUpdate'] ?? '',
     );
   }
+  final String cityName;
+  final String temperature;
+  final String condition;
+  final String conditionCode;
+  final String lastUpdate;
 }
 
 class WeatherProvider {

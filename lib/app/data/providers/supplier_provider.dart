@@ -17,7 +17,7 @@ class SupplierProvider {
       queryParameters: {
         'pageNum': pageNum,
         'pageSize': pageSize,
-        if (supplierName != null) 'name': supplierName, // 修改参数名为 name
+        'name': ?supplierName, // 修改参数名为 name
       },
       parser: (data) => PageData.fromJsonSafe<SupplierModel>(
         data,

@@ -44,9 +44,7 @@ class TraceRepository {
   /// 获取供应商的食品列表
   Future<PageData<FoodItem>> getSupplierFoodList({
     required int supplierId,
-    String? foodName,
-    required int pageNum,
-    required int pageSize,
+    required int pageNum, required int pageSize, String? foodName,
   }) async {
     return await _provider.getSupplierFoodList(
       supplierId: supplierId,

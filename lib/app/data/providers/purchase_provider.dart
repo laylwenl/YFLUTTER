@@ -21,7 +21,7 @@ class PurchaseProvider {
       queryParameters: {
         'pageNum': pageNum,
         'pageSize': pageSize,
-        if (supplierName != null) 'supplierName': supplierName,
+        'supplierName': ?supplierName,
       },
       parser: (data) => PageData.fromJsonSafe<PurchaseModel>(
         data,

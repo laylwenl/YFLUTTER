@@ -1,6 +1,5 @@
 import '../../core/network/api_response.dart';
 import '../../core/network/dio_client.dart';
-import '../../core/utils/app_logger.dart';
 import '../models/food_model.dart';
 
 /// 食品相关 API
@@ -20,9 +19,9 @@ class FoodProvider {
       queryParameters: {
         'pageNum': pageNum,
         'pageSize': pageSize,
-        if (foodName != null) 'foodName': foodName,
-        if (enterpriseId != null) 'enterpriseId': enterpriseId,
-        if (supplierId != null) 'supplierId': supplierId,
+        'foodName': ?foodName,
+        'enterpriseId': ?enterpriseId,
+        'supplierId': ?supplierId,
       },
       parser: (data) => PageData.fromJsonSafe<FoodModel>(
         data,
