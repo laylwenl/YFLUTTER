@@ -4,14 +4,12 @@ import '../../controllers/auth_controller.dart';
 
 /// 通用底部导航栏组件
 class CommonBottomNav extends StatelessWidget {
-  final int currentIndex;
-  final Function(int) onTap;
 
   const CommonBottomNav({
-    super.key,
-    required this.currentIndex,
-    required this.onTap,
+    required this.currentIndex, required this.onTap, super.key,
   });
+  final int currentIndex;
+  final Function(int) onTap;
 
   @override
   Widget build(BuildContext context) {

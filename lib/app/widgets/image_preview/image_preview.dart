@@ -5,9 +5,9 @@ import 'package:photo_view/photo_view.dart';
 
 /// 图片预览页面
 class ImagePreview extends StatelessWidget {
-  final String imageUrl;
 
-  const ImagePreview({super.key, required this.imageUrl});
+  const ImagePreview({required this.imageUrl, super.key});
+  final String imageUrl;
 
   /// 判断是否为本地文件
   bool get isLocalFile {
@@ -45,13 +45,13 @@ class ImagePreview extends StatelessWidget {
         maxScale: PhotoViewComputedScale.covered * 2,
         loadingBuilder: (context, event) => Center(
           child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
             value: event == null
                 ? null
                 : event.cumulativeBytesLoaded / (event.expectedTotalBytes ?? 1),
           ),
         ),
-        errorBuilder: (context, error, stackTrace) => Center(
+        errorBuilder: (context, error, stackTrace) => const Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

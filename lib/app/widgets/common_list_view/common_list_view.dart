@@ -3,6 +3,17 @@ import 'package:flutter/material.dart';
 
 /// 通用列表组件，支持下拉刷新、上拉加载更多
 class CommonListView extends StatefulWidget {
+
+  const CommonListView({
+    required this.itemCount, required this.isLoading, required this.isLoadingMore, required this.hasMore, required this.isEmpty, required this.itemBuilder, required this.onRefresh, required this.onLoadMore, super.key,
+    this.emptyText = '暂无数据',
+    this.emptyWidget,
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: AppConstants.spacingMedium,
+    ),
+    this.separator,
+    this.showSeparator = false,
+  });
   /// 列表项总数
   final int itemCount;
 
@@ -41,25 +52,6 @@ class CommonListView extends StatefulWidget {
 
   /// 是否显示分割线
   final bool showSeparator;
-
-  const CommonListView({
-    Key? key,
-    required this.itemCount,
-    required this.isLoading,
-    required this.isLoadingMore,
-    required this.hasMore,
-    required this.isEmpty,
-    required this.itemBuilder,
-    required this.onRefresh,
-    required this.onLoadMore,
-    this.emptyText = '暂无数据',
-    this.emptyWidget,
-    this.padding = const EdgeInsets.symmetric(
-      horizontal: AppConstants.spacingMedium,
-    ),
-    this.separator,
-    this.showSeparator = false,
-  }) : super(key: key);
 
   @override
   State<CommonListView> createState() => _CommonListViewState();
@@ -131,13 +123,13 @@ class _CommonListViewState extends State<CommonListView> {
             // 加载更多指示器
             if (index == widget.itemCount) {
               if (widget.isLoadingMore) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
+                return const Padding(
+                  padding: EdgeInsets.symmetric(
                     vertical: AppConstants.spacingMedium,
                   ),
                   child: Center(
                     child: Column(
-                      children: const [
+                      children: [
                         CircularProgressIndicator(),
                         SizedBox(height: AppConstants.spacingMedium),
                         Text('加载中...'),

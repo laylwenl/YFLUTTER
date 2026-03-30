@@ -216,11 +216,11 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
             Obx(() {
               if (controller.loading.value && controller.dataList.isNotEmpty) {
                 // 正在加载更多
-                return Padding(
-                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
+                return const Padding(
+                  padding: EdgeInsets.all(AppConstants.spacingMedium),
                   child: Center(
                     child: Column(
-                      children: const [
+                      children: [
                         SizedBox(
                           height: 24,
                           width: 24,

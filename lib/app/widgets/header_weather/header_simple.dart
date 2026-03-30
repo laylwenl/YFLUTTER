@@ -9,11 +9,11 @@ import '../../core/utils/app_logger.dart';
 /// 简单Header组件（不带通知图标）
 /// 用于企业侧首页：左侧天气 + 右侧用户头像
 class HeaderSimple extends StatefulWidget {
+
+  const HeaderSimple({super.key, this.city, this.username, this.avatarUrl});
   final String? city;
   final String? username;
   final String? avatarUrl;
-
-  const HeaderSimple({super.key, this.city, this.username, this.avatarUrl});
 
   @override
   State<HeaderSimple> createState() => _HeaderSimpleState();
@@ -80,7 +80,7 @@ class _HeaderSimpleState extends State<HeaderSimple> {
   Widget build(BuildContext context) {
     return Container(
       height: 150,
-      padding: EdgeInsets.fromLTRB(
+      padding: const EdgeInsets.fromLTRB(
         AppConstants.spacingLarge,
         AppConstants.spacingLarge,
         AppConstants.spacingLarge,
@@ -95,7 +95,7 @@ class _HeaderSimpleState extends State<HeaderSimple> {
 
           // 右侧：用户头像和用户名（距离右侧spacingMedium）
           Padding(
-            padding: EdgeInsets.only(right: AppConstants.spacingMedium),
+            padding: const EdgeInsets.only(right: AppConstants.spacingMedium),
             child: _buildUserAvatar(),
           ),
         ],
@@ -119,12 +119,12 @@ class _HeaderSimpleState extends State<HeaderSimple> {
             letterSpacing: 0.5,
           ),
         ),
-        SizedBox(height: AppConstants.spacingSmall),
+        const SizedBox(height: AppConstants.spacingSmall),
         // 下行：天气图标、温度、天气描述
         Row(
           children: [
             Icon(_weatherIcon, color: _weatherIconColor, size: 24),
-            SizedBox(width: AppConstants.spacingSmall - 2),
+            const SizedBox(width: AppConstants.spacingSmall - 2),
             Text(
               _temperature,
               style: const TextStyle(
@@ -133,7 +133,7 @@ class _HeaderSimpleState extends State<HeaderSimple> {
                 fontWeight: FontWeight.w400,
               ),
             ),
-            SizedBox(width: AppConstants.spacingSmall - 2),
+            const SizedBox(width: AppConstants.spacingSmall - 2),
             Text(
               _weather,
               style: const TextStyle(
@@ -193,7 +193,7 @@ class _HeaderSimpleState extends State<HeaderSimple> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 160),
               child: Container(
-                padding: EdgeInsets.symmetric(
+                padding: const EdgeInsets.symmetric(
                   horizontal: AppConstants.spacingLarge,
                   vertical: AppConstants.spacingSmall - 2,
                 ),

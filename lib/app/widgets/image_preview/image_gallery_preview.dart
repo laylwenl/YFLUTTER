@@ -5,14 +5,13 @@ import 'package:photo_view/photo_view_gallery.dart';
 
 /// 多图预览页面
 class ImageGalleryPreview extends StatefulWidget {
-  final List<String> imageUrls;
-  final int initialIndex;
 
   const ImageGalleryPreview({
-    super.key,
-    required this.imageUrls,
+    required this.imageUrls, super.key,
     this.initialIndex = 0,
   });
+  final List<String> imageUrls;
+  final int initialIndex;
 
   @override
   State<ImageGalleryPreview> createState() => _ImageGalleryPreviewState();

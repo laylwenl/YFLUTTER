@@ -4,11 +4,6 @@ import 'package:flutter/material.dart';
 /// 公共空状态组件
 /// 用于展示无数据、加载失败等异常状态
 class CommonEmptyState extends StatelessWidget {
-  final String? title;
-  final String? buttonText;
-  final VoidCallback? onRetry;
-  final String? imagePath;
-  final bool isCenterVertical;
 
   const CommonEmptyState({
     super.key,
@@ -46,6 +41,11 @@ class CommonEmptyState extends StatelessWidget {
       imagePath: null,
     );
   }
+  final String? title;
+  final String? buttonText;
+  final VoidCallback? onRetry;
+  final String? imagePath;
+  final bool isCenterVertical;
 
   @override
   Widget build(BuildContext context) {

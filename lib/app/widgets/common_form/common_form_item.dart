@@ -19,6 +19,50 @@ enum CommonFormItemType {
 ///
 /// 完全基于 Bruno UI 框架封装，支持常用 Bruno 表单组件
 class CommonFormItem extends StatefulWidget {
+
+  const CommonFormItem({
+    required this.type, required this.title, super.key,
+    this.subTitle,
+    this.tipLabel,
+    this.isRequire = false,
+    this.isEdit = true,
+    this.error = '',
+    this.rules,
+    this.hint,
+    this.value,
+    this.onChanged,
+    this.onClear,
+    this.onTip,
+    this.onTap,
+    this.controller,
+    this.backgroundColor,
+    this.suffixText,
+    this.keyboardType,
+    // Radio
+    this.options,
+    this.onRadioChanged,
+    // TextBlock
+    this.maxCharCount,
+    // MultiChoice
+    this.multiOptions,
+    this.onMultiChoiceChanged,
+    // Switch
+    this.switchValue,
+    this.onSwitchChanged,
+    // RadioPortrait
+    this.portraitOptions,
+    // Prefix Icon
+    this.prefixIconType,
+    this.onAddTap,
+    this.onRemoveTap,
+    // Suffix Widget
+    this.suffixWidget,
+    this.suffixIcons,
+    // Obscure Text
+    this.obscureText = false,
+    // Clear Button
+    this.showClearButton = true,
+  });
   /// 表单项类型
   final CommonFormItemType type;
 
@@ -122,52 +166,6 @@ class CommonFormItem extends StatefulWidget {
 
   /// 是否显示清空按钮（默认显示）
   final bool showClearButton;
-
-  const CommonFormItem({
-    super.key,
-    required this.type,
-    required this.title,
-    this.subTitle,
-    this.tipLabel,
-    this.isRequire = false,
-    this.isEdit = true,
-    this.error = "",
-    this.rules,
-    this.hint,
-    this.value,
-    this.onChanged,
-    this.onClear,
-    this.onTip,
-    this.onTap,
-    this.controller,
-    this.backgroundColor,
-    this.suffixText,
-    this.keyboardType,
-    // Radio
-    this.options,
-    this.onRadioChanged,
-    // TextBlock
-    this.maxCharCount,
-    // MultiChoice
-    this.multiOptions,
-    this.onMultiChoiceChanged,
-    // Switch
-    this.switchValue,
-    this.onSwitchChanged,
-    // RadioPortrait
-    this.portraitOptions,
-    // Prefix Icon
-    this.prefixIconType,
-    this.onAddTap,
-    this.onRemoveTap,
-    // Suffix Widget
-    this.suffixWidget,
-    this.suffixIcons,
-    // Obscure Text
-    this.obscureText = false,
-    // Clear Button
-    this.showClearButton = true,
-  });
 
   @override
   State<CommonFormItem> createState() => _CommonFormItemState();

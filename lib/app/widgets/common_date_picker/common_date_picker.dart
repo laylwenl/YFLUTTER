@@ -8,10 +8,9 @@ class CommonDatePicker {
   /// 显示日期选择器（年月日）
   static void showDatePicker({
     required BuildContext context,
-    DateTime? initialDate,
+    required Function(DateTime) onConfirm, DateTime? initialDate,
     DateTime? minDate,
     DateTime? maxDate,
-    required Function(DateTime) onConfirm,
   }) {
     final now = DateTime.now();
     final initial = initialDate ?? now;
@@ -45,10 +44,9 @@ class CommonDatePicker {
   /// 显示日期时间选择器（年月日 时分）
   static void showDateTimePicker({
     required BuildContext context,
-    DateTime? initialDateTime,
+    required Function(DateTime) onConfirm, DateTime? initialDateTime,
     DateTime? minDateTime,
     DateTime? maxDateTime,
-    required Function(DateTime) onConfirm,
   }) {
     final now = DateTime.now();
     final initial = initialDateTime ?? now;
@@ -84,8 +82,7 @@ class CommonDatePicker {
   /// 显示时间选择器（时分秒）
   static void showTimePicker({
     required BuildContext context,
-    DateTime? initialTime,
-    required Function(DateTime) onConfirm,
+    required Function(DateTime) onConfirm, DateTime? initialTime,
   }) {
     final now = DateTime.now();
     final initial = initialTime ?? now;
@@ -158,12 +155,6 @@ class CommonDatePicker {
 
 /// 日期选择器数据适配器（年月日）
 class _DatePickerDelegate extends BrnMultiDataPickerDelegate {
-  final DateTime initialDate;
-  final DateTime minDate;
-  final DateTime maxDate;
-
-  late int _selectedYear;
-  late int _selectedMonth;
 
   _DatePickerDelegate({
     required this.initialDate,
@@ -173,6 +164,12 @@ class _DatePickerDelegate extends BrnMultiDataPickerDelegate {
     _selectedYear = initialDate.year;
     _selectedMonth = initialDate.month;
   }
+  final DateTime initialDate;
+  final DateTime minDate;
+  final DateTime maxDate;
+
+  late int _selectedYear;
+  late int _selectedMonth;
 
   @override
   int numberOfComponent() {
@@ -255,12 +252,6 @@ class _DatePickerDelegate extends BrnMultiDataPickerDelegate {
 
 /// 日期时间选择器数据适配器（年月日 时分）
 class _DateTimePickerDelegate extends BrnMultiDataPickerDelegate {
-  final DateTime initialDateTime;
-  final DateTime minDateTime;
-  final DateTime maxDateTime;
-
-  late int _selectedYear;
-  late int _selectedMonth;
 
   _DateTimePickerDelegate({
     required this.initialDateTime,
@@ -270,6 +261,12 @@ class _DateTimePickerDelegate extends BrnMultiDataPickerDelegate {
     _selectedYear = initialDateTime.year;
     _selectedMonth = initialDateTime.month;
   }
+  final DateTime initialDateTime;
+  final DateTime minDateTime;
+  final DateTime maxDateTime;
+
+  late int _selectedYear;
+  late int _selectedMonth;
 
   @override
   int numberOfComponent() {
@@ -363,11 +360,11 @@ class _DateTimePickerDelegate extends BrnMultiDataPickerDelegate {
 
 /// 时间选择器数据适配器（时分秒）
 class _TimePickerDelegate extends BrnMultiDataPickerDelegate {
-  final DateTime initialTime;
 
   _TimePickerDelegate({
     required this.initialTime,
   });
+  final DateTime initialTime;
 
   @override
   int numberOfComponent() {

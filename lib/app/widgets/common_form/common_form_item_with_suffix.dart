@@ -5,6 +5,18 @@ import '../../core/constants/app_constants.dart';
 ///
 /// 与 CommonFormItem 样式保持一致，但支持在输入框右侧添加自定义图标
 class CommonFormItemWithSuffix extends StatelessWidget {
+
+  const CommonFormItemWithSuffix({
+    required this.title, super.key,
+    this.isRequire = false,
+    this.error = '',
+    this.hint,
+    this.controller,
+    this.onChanged,
+    this.suffixIcon,
+    this.onSuffixTap,
+    this.backgroundColor,
+  });
   /// 录入项标题
   final String title;
 
@@ -32,26 +44,13 @@ class CommonFormItemWithSuffix extends StatelessWidget {
   /// 背景色
   final Color? backgroundColor;
 
-  const CommonFormItemWithSuffix({
-    super.key,
-    required this.title,
-    this.isRequire = false,
-    this.error = "",
-    this.hint,
-    this.controller,
-    this.onChanged,
-    this.suffixIcon,
-    this.onSuffixTap,
-    this.backgroundColor,
-  });
-
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Container(
           color: backgroundColor ?? Colors.transparent,
-          padding: EdgeInsets.symmetric(
+          padding: const EdgeInsets.symmetric(
             horizontal: AppConstants.spacingLarge,
             vertical: AppConstants.spacingMedium,
           ),
@@ -116,7 +115,7 @@ class CommonFormItemWithSuffix extends StatelessWidget {
         if (error.isNotEmpty)
           Container(
             color: backgroundColor ?? Colors.transparent,
-            padding: EdgeInsets.only(
+            padding: const EdgeInsets.only(
               left: AppConstants.spacingLarge,
               right: AppConstants.spacingLarge,
               bottom: AppConstants.spacingSmall,

@@ -4,10 +4,6 @@ import 'package:get/get.dart';
 
 /// 树节点数据模型
 class TreeNodeData {
-  final dynamic id;
-  final String name;
-  final List<TreeNodeData> children;
-  final TreeNodeData? parent;
 
   TreeNodeData({
     required this.id,
@@ -51,6 +47,10 @@ class TreeNodeData {
 
     return node;
   }
+  final dynamic id;
+  final String name;
+  final List<TreeNodeData> children;
+  final TreeNodeData? parent;
 
   /// 转换为 Map
   Map<String, dynamic> toMap() {

@@ -9,11 +9,6 @@ import '../../core/utils/app_logger.dart';
 /// 带通知图标的Header组件
 /// 用于监管侧首页：左侧通知铃铛 + 中间天气 + 右侧用户头像
 class HeaderWithNotification extends StatefulWidget {
-  final int notificationCount;
-  final VoidCallback? onNotificationTap;
-  final String? city;
-  final String? username;
-  final String? avatarUrl;
 
   const HeaderWithNotification({
     super.key,
@@ -23,6 +18,11 @@ class HeaderWithNotification extends StatefulWidget {
     this.username,
     this.avatarUrl,
   });
+  final int notificationCount;
+  final VoidCallback? onNotificationTap;
+  final String? city;
+  final String? username;
+  final String? avatarUrl;
 
   @override
   State<HeaderWithNotification> createState() => _HeaderWithNotificationState();
@@ -89,7 +89,7 @@ class _HeaderWithNotificationState extends State<HeaderWithNotification> {
   Widget build(BuildContext context) {
     return Container(
       height: 120,
-      padding: EdgeInsets.fromLTRB(
+      padding: const EdgeInsets.fromLTRB(
         0,
         AppConstants.spacingLarge,
         0,
@@ -101,14 +101,14 @@ class _HeaderWithNotificationState extends State<HeaderWithNotification> {
         children: [
           // 左侧：通知铃铛（距离左侧spacingMedium）
           Padding(
-            padding: EdgeInsets.only(left: AppConstants.spacingMedium),
+            padding: const EdgeInsets.only(left: AppConstants.spacingMedium),
             child: _buildNotificationIcon(),
           ),
 
           // 中间：城市和天气（上下布局）
           Expanded(
             child: Padding(
-              padding: EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 horizontal: AppConstants.spacingLarge,
               ),
               child: _buildWeatherInfo(),
@@ -143,7 +143,7 @@ class _HeaderWithNotificationState extends State<HeaderWithNotification> {
                 right: 6,
                 top: 6,
                 child: Container(
-                  padding: EdgeInsets.symmetric(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: AppConstants.spacingXSmall + 1,
                     vertical: AppConstants.spacingXSmall / 2,
                   ),
@@ -190,13 +190,13 @@ class _HeaderWithNotificationState extends State<HeaderWithNotification> {
             letterSpacing: 0.5,
           ),
         ),
-        SizedBox(height: AppConstants.spacingSmall),
+        const SizedBox(height: AppConstants.spacingSmall),
         // 下行：天气图标、温度、天气描述
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(_weatherIcon, color: _weatherIconColor, size: 20),
-            SizedBox(width: AppConstants.spacingSmall - 2),
+            const SizedBox(width: AppConstants.spacingSmall - 2),
             Text(
               _temperature,
               style: const TextStyle(
@@ -205,7 +205,7 @@ class _HeaderWithNotificationState extends State<HeaderWithNotification> {
                 fontWeight: FontWeight.w400,
               ),
             ),
-            SizedBox(width: AppConstants.spacingSmall - 2),
+            const SizedBox(width: AppConstants.spacingSmall - 2),
             Text(
               _weather,
               style: const TextStyle(
@@ -265,7 +265,7 @@ class _HeaderWithNotificationState extends State<HeaderWithNotification> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 160),
               child: Container(
-                padding: EdgeInsets.symmetric(
+                padding: const EdgeInsets.symmetric(
                   horizontal: AppConstants.spacingLarge,
                   vertical: AppConstants.spacingXSmall,
                 ),

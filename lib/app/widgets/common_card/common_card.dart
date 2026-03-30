@@ -8,6 +8,17 @@ import '../../core/constants/app_constants.dart';
 /// - 中间部分：白色背景 + padding，内部是浅蓝色背景 + 圆角的内容区域
 /// - 底部部分：白色背景，可选（有则显示，没有则不显示）
 class CommonCard extends StatelessWidget {
+
+  const CommonCard({
+    required this.title, super.key,
+    this.icon,
+    this.iconColor = const Color(0xFF333333),
+    this.iconSize = 26,
+    this.onTap,
+    this.headerRight,
+    this.content,
+    this.footer,
+  });
   /// 标题
   final String title;
 
@@ -31,18 +42,6 @@ class CommonCard extends StatelessWidget {
 
   /// 底部内容（白色背景区域）
   final Widget? footer;
-
-  const CommonCard({
-    super.key,
-    required this.title,
-    this.icon,
-    this.iconColor = const Color(0xFF333333),
-    this.iconSize = 26,
-    this.onTap,
-    this.headerRight,
-    this.content,
-    this.footer,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -76,11 +75,11 @@ class CommonCard extends StatelessWidget {
                   horizontal: AppConstants.spacingMedium,
                   vertical: AppConstants.spacingXSmall,
                 ),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [const Color(0xFFE1EEFF), Colors.white],
+                    colors: [Color(0xFFE1EEFF), Colors.white],
                   ),
                 ),
                 child: Row(

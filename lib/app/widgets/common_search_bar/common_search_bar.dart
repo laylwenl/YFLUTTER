@@ -4,6 +4,27 @@ import 'package:flutter/material.dart';
 
 /// 通用搜索框组件 - 完全按照 uni 项目 SearchBar 样式
 class CommonSearchBar extends StatefulWidget {
+
+  const CommonSearchBar({
+    required this.hintText, required this.onSearch, super.key,
+    this.onClear,
+    this.onChange,
+    this.enableAutoSearch = false,
+    this.debounceMilliseconds = 500,
+    this.backgroundColor = const Color(0xFF0E1A60),
+    this.actionBackgroundColor = const Color(0xFF0E1A60),
+    this.actionTextColor = Colors.white,
+    this.borderRadius = AppConstants.spacingMedium,
+    this.height = 40,
+    this.padding = const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+    this.iconColor = Colors.white,
+    this.textColor = Colors.white,
+    this.hintTextColor = Colors.white,
+    this.showClearButton = true,
+    this.showSearchButton = true,
+    this.borderColor,
+    this.borderWidth = 1,
+  });
   /// 提示文本
   final String hintText;
 
@@ -60,29 +81,6 @@ class CommonSearchBar extends StatefulWidget {
 
   /// 边框宽度
   final double borderWidth;
-
-  const CommonSearchBar({
-    super.key,
-    required this.hintText,
-    required this.onSearch,
-    this.onClear,
-    this.onChange,
-    this.enableAutoSearch = false,
-    this.debounceMilliseconds = 500,
-    this.backgroundColor = const Color(0xFF0E1A60),
-    this.actionBackgroundColor = const Color(0xFF0E1A60),
-    this.actionTextColor = Colors.white,
-    this.borderRadius = AppConstants.spacingMedium,
-    this.height = 40,
-    this.padding = const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
-    this.iconColor = Colors.white,
-    this.textColor = Colors.white,
-    this.hintTextColor = Colors.white,
-    this.showClearButton = true,
-    this.showSearchButton = true,
-    this.borderColor,
-    this.borderWidth = 1,
-  });
 
   @override
   State<CommonSearchBar> createState() => _CommonSearchBarState();

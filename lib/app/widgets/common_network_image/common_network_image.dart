@@ -2,22 +2,21 @@ import 'package:flutter/material.dart';
 
 /// 通用网络图片加载组件，支持加载失败提示
 class CommonNetworkImage extends StatelessWidget {
+
+  const CommonNetworkImage({
+    required this.imageUrl, super.key,
+    this.fit = BoxFit.cover,
+    this.width,
+    this.height,
+    this.borderRadius,
+    this.errorText = '图片加载失败',
+  });
   final String imageUrl;
   final BoxFit fit;
   final double? width;
   final double? height;
   final BorderRadius? borderRadius;
   final String errorText;
-
-  const CommonNetworkImage({
-    Key? key,
-    required this.imageUrl,
-    this.fit = BoxFit.cover,
-    this.width,
-    this.height,
-    this.borderRadius,
-    this.errorText = '图片加载失败',
-  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

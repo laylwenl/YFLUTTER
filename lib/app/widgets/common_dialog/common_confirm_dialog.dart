@@ -3,6 +3,16 @@ import '../../core/constants/app_constants.dart';
 
 /// 通用确认对话框
 class CommonConfirmDialog extends StatelessWidget {
+
+  const CommonConfirmDialog({
+    required this.title, required this.content, super.key,
+    this.cancelText,
+    this.confirmText,
+    this.onCancel,
+    this.onConfirm,
+    this.cancelTextColor,
+    this.confirmTextColor,
+  });
   final String title;
   final String content;
   final String? cancelText;
@@ -12,18 +22,6 @@ class CommonConfirmDialog extends StatelessWidget {
   final Color? cancelTextColor;
   final Color? confirmTextColor;
 
-  const CommonConfirmDialog({
-    super.key,
-    required this.title,
-    required this.content,
-    this.cancelText,
-    this.confirmText,
-    this.onCancel,
-    this.onConfirm,
-    this.cancelTextColor,
-    this.confirmTextColor,
-  });
-
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -32,7 +30,7 @@ class CommonConfirmDialog extends StatelessWidget {
       ),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 320),
-        padding: EdgeInsets.all(AppConstants.spacingLarge),
+        padding: const EdgeInsets.all(AppConstants.spacingLarge),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -47,7 +45,7 @@ class CommonConfirmDialog extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
 
-            SizedBox(height: AppConstants.spacingMedium),
+            const SizedBox(height: AppConstants.spacingMedium),
 
             // 内容
             Text(
@@ -60,7 +58,7 @@ class CommonConfirmDialog extends StatelessWidget {
               textAlign: TextAlign.left,
             ),
 
-            SizedBox(height: AppConstants.spacingLarge),
+            const SizedBox(height: AppConstants.spacingLarge),
 
             // 按钮
             Row(
@@ -94,7 +92,7 @@ class CommonConfirmDialog extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(width: AppConstants.spacingSmall),
+                  const SizedBox(width: AppConstants.spacingSmall),
                 ],
                 Expanded(
                   child: ElevatedButton(

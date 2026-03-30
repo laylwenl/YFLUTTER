@@ -5,6 +5,24 @@ import 'package:flutter/material.dart';
 /// 自动处理顶部刘海和底部导航栏的安全区域
 /// 解决内容被遮挡的问题
 class SafeScaffold extends StatelessWidget {
+
+  const SafeScaffold({
+    super.key,
+    this.appBar,
+    this.body,
+    this.floatingActionButton,
+    this.floatingActionButtonLocation,
+    this.bottomNavigationBar,
+    this.drawer,
+    this.endDrawer,
+    this.backgroundColor,
+    this.resizeToAvoidBottomInset = true,
+    this.extendBody = false,
+    this.extendBodyBehindAppBar = false,
+    this.useSafeArea = true,
+    this.safeAreaTop = true,
+    this.safeAreaBottom = true,
+  });
   final PreferredSizeWidget? appBar;
   final Widget? body;
   final Widget? floatingActionButton;
@@ -25,24 +43,6 @@ class SafeScaffold extends StatelessWidget {
   
   /// 底部是否使用安全区域（默认 true）
   final bool safeAreaBottom;
-
-  const SafeScaffold({
-    super.key,
-    this.appBar,
-    this.body,
-    this.floatingActionButton,
-    this.floatingActionButtonLocation,
-    this.bottomNavigationBar,
-    this.drawer,
-    this.endDrawer,
-    this.backgroundColor,
-    this.resizeToAvoidBottomInset = true,
-    this.extendBody = false,
-    this.extendBodyBehindAppBar = false,
-    this.useSafeArea = true,
-    this.safeAreaTop = true,
-    this.safeAreaBottom = true,
-  });
 
   @override
   Widget build(BuildContext context) {

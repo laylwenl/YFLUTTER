@@ -163,10 +163,10 @@ class CommonPopupMenu {
 
 /// 箭头绘制器
 class _ArrowPainter extends CustomPainter {
-  final Color color;
-  final Color borderColor;
 
   _ArrowPainter({required this.color, required this.borderColor});
+  final Color color;
+  final Color borderColor;
 
   @override
   void paint(Canvas canvas, Size size) {

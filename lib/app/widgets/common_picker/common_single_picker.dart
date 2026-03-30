@@ -16,8 +16,7 @@ class CommonSinglePicker {
     required BuildContext context,
     required String title,
     required List<Map<String, dynamic>> options,
-    dynamic selectedValue,
-    required Function(dynamic) onConfirm,
+    required Function(dynamic) onConfirm, dynamic selectedValue,
   }) {
     final delegate = _SinglePickerDelegate(
       options: options,
@@ -45,13 +44,13 @@ class CommonSinglePicker {
 
 /// 单选选择器数据适配器
 class _SinglePickerDelegate extends BrnMultiDataPickerDelegate {
-  final List<Map<String, dynamic>> options;
-  final dynamic selectedValue;
 
   _SinglePickerDelegate({
     required this.options,
     this.selectedValue,
   });
+  final List<Map<String, dynamic>> options;
+  final dynamic selectedValue;
 
   @override
   int numberOfComponent() {

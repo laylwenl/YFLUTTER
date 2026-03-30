@@ -12,6 +12,20 @@ import 'package:get/get.dart';
 /// )
 /// ```
 class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
+
+  const CommonAppBar({
+    required this.title, super.key,
+    this.titleWidget,
+    this.showLeading = true,
+    this.leading,
+    this.actions,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.centerTitle = true,
+    this.bottom,
+    this.elevation = 0,
+    this.onLeadingPressed,
+  });
   /// 标题文本
   final String title;
 
@@ -44,21 +58,6 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// 自定义返回按钮点击事件
   final VoidCallback? onLeadingPressed;
-
-  const CommonAppBar({
-    super.key,
-    required this.title,
-    this.titleWidget,
-    this.showLeading = true,
-    this.leading,
-    this.actions,
-    this.backgroundColor,
-    this.foregroundColor,
-    this.centerTitle = true,
-    this.bottom,
-    this.elevation = 0,
-    this.onLeadingPressed,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -128,9 +127,9 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
 
 class _BottomWithDivider extends StatelessWidget
     implements PreferredSizeWidget {
-  final PreferredSizeWidget child;
 
   const _BottomWithDivider({required this.child});
+  final PreferredSizeWidget child;
 
   @override
   Widget build(BuildContext context) {
