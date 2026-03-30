@@ -72,7 +72,7 @@ class FoodDetailController extends GetxController {
           final listController = Get.find<FoodArchiveController>();
           listController.fetchFoodList(isRefresh: true);
         }
-      } catch (e, stackTrace) {
+      } catch (e) {
       }
     }
     super.onClose();
@@ -98,7 +98,7 @@ class FoodDetailController extends GetxController {
       await ToastUtil.successAndBack('删除成功');
     } on ApiException catch (e) {
       ToastUtil.error(e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       ToastUtil.error('删除失败，请稍后重试');
     }
   }

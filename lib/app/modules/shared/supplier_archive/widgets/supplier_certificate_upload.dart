@@ -5,30 +5,15 @@ import 'package:bruno/bruno.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../widgets/index.dart';
-import '../../../dictionary/dictionary_types.dart';
 import '../../../dictionary/index.dart';
 import '../../../../data/providers/supplier_provider.dart';
 
 /// 证书信息模型
 class CertificateInfo {
-  String? entityName;
-  String? registrationNo;
-  String certificateType;
-  String? entityType;
-  String? legalEntityName;
-  String? registeredAddress;
-  String? businessScope;
-  String? businessNature;
-  String? registrationDate;
-  String? expiryDate;
-  int? status;
-  String? issuer;
-  String? imageUrl;
 
   CertificateInfo({
-    this.entityName,
+    required this.certificateType, this.entityName,
     this.registrationNo,
-    required this.certificateType,
     this.entityType,
     this.legalEntityName,
     this.registeredAddress,
@@ -40,22 +25,6 @@ class CertificateInfo {
     this.issuer,
     this.imageUrl,
   });
-
-  Map<String, dynamic> toJson() => {
-    'entityName': entityName,
-    'registrationNo': registrationNo,
-    'certificateType': certificateType,
-    'entityType': entityType,
-    'legalEntityName': legalEntityName,
-    'registeredAddress': registeredAddress,
-    'businessScope': businessScope,
-    'businessNature': businessNature,
-    'registrationDate': registrationDate,
-    'expiryDate': expiryDate,
-    'status': status,
-    'issuer': issuer,
-    'imageUrl': imageUrl,
-  };
 
   factory CertificateInfo.fromJson(Map<String, dynamic> json) =>
       CertificateInfo(
@@ -76,20 +45,47 @@ class CertificateInfo {
         issuer: json['issuer'] ?? json['issueAuthority'],
         imageUrl: json['imageUrl'],
       );
+  String? entityName;
+  String? registrationNo;
+  String certificateType;
+  String? entityType;
+  String? legalEntityName;
+  String? registeredAddress;
+  String? businessScope;
+  String? businessNature;
+  String? registrationDate;
+  String? expiryDate;
+  int? status;
+  String? issuer;
+  String? imageUrl;
+
+  Map<String, dynamic> toJson() => {
+    'entityName': entityName,
+    'registrationNo': registrationNo,
+    'certificateType': certificateType,
+    'entityType': entityType,
+    'legalEntityName': legalEntityName,
+    'registeredAddress': registeredAddress,
+    'businessScope': businessScope,
+    'businessNature': businessNature,
+    'registrationDate': registrationDate,
+    'expiryDate': expiryDate,
+    'status': status,
+    'issuer': issuer,
+    'imageUrl': imageUrl,
+  };
 }
 
 /// 供应商证件上传组件
 class SupplierCertificateUpload extends StatefulWidget {
+
+  const SupplierCertificateUpload({
+    required this.certificates, required this.onChanged, super.key,
+    this.onOcrResult,
+  });
   final List<CertificateInfo> certificates;
   final Function(List<CertificateInfo>) onChanged;
   final Function(Map<String, dynamic>)? onOcrResult;
-
-  const SupplierCertificateUpload({
-    super.key,
-    required this.certificates,
-    required this.onChanged,
-    this.onOcrResult,
-  });
 
   @override
   State<SupplierCertificateUpload> createState() =>
@@ -160,7 +156,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
   }
 
   void _showImageSourceDialog(String certType) {
-    List<BrnCommonActionSheetItem> actions = [
+    final List<BrnCommonActionSheetItem> actions = [
       BrnCommonActionSheetItem(
         '从相册选择',
         actionStyle: BrnCommonActionSheetItemStyle.normal,
@@ -171,7 +167,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
       ),
     ];
 
-    if (!mounted || context == null) return;
+    if (!mounted) return;
 
     showModalBottomSheet(
       context: context,
@@ -214,7 +210,7 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
 
     BuildContext? dialogContext;
 
-    if (!mounted || context == null) {
+    if (!mounted) {
       uploadingCerts[certType] = false;
       _emitUpdate();
       return;
@@ -403,8 +399,8 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '证件上传', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -582,11 +578,6 @@ class SupplierCertificateUploadState extends State<SupplierCertificateUpload> {
 
 /// 虚线边框绘制器
 class DashedBorderPainter extends CustomPainter {
-  final Color color;
-  final double strokeWidth;
-  final double dashWidth;
-  final double dashSpace;
-  final double borderRadius;
 
   DashedBorderPainter({
     required this.color,
@@ -595,6 +586,11 @@ class DashedBorderPainter extends CustomPainter {
     required this.dashSpace,
     required this.borderRadius,
   });
+  final Color color;
+  final double strokeWidth;
+  final double dashWidth;
+  final double dashSpace;
+  final double borderRadius;
 
   @override
   void paint(Canvas canvas, Size size) {

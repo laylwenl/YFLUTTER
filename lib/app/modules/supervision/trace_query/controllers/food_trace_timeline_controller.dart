@@ -77,7 +77,7 @@ class FoodTraceTimelineController extends GetxController
       timeline.value = data;
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       Get.snackbar('错误', '获取追溯时间轴失败');
     } finally {
       isLoading.value = false;

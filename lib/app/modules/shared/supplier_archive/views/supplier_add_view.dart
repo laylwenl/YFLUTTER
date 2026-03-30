@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:bruno/bruno.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -84,8 +83,8 @@ class SupplierAddView extends GetView<SupplierAddController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '基本信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),

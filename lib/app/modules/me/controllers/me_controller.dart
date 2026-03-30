@@ -53,11 +53,6 @@ class MeController extends GetxController with BottomNavMixin {
         platform: '1',
       );
 
-      if (serverItem == null) {
-        ToastUtil.info('未检测到版本信息');
-        return;
-      }
-
       updateInfo.value = serverItem;
       showUpdateModal.value = true;
     } catch (e, stackTrace) {
@@ -125,7 +120,7 @@ class MeController extends GetxController with BottomNavMixin {
           Get.offAllNamed(AppConstants.routeLogin);
 
           ToastUtil.success('已退出登录');
-        } catch (e, stackTrace) {
+        } catch (e) {
           // 如果失败,也关闭对话框
           Navigator.of(dialogContext, rootNavigator: true).pop();
           ToastUtil.error('退出登录失败: ${e.toString()}');

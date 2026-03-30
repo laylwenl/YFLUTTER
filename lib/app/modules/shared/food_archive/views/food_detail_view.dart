@@ -71,32 +71,32 @@ class FoodDetailView extends GetView<FoodDetailController> {
           }
 
           return SingleChildScrollView(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: Column(
               children: [
                 _buildInfoSection(food),
                 // 供应商模块
                 if (food.supplierList != null &&
                     food.supplierList!.isNotEmpty) ...[
-                  SizedBox(height: AppConstants.spacingMedium),
+                  const SizedBox(height: AppConstants.spacingMedium),
                   _buildSupplierSection(food),
                 ],
                 // 合作企业模块
                 if (food.enterpriseList != null &&
                     food.enterpriseList!.isNotEmpty) ...[
-                  SizedBox(height: AppConstants.spacingMedium),
+                  const SizedBox(height: AppConstants.spacingMedium),
                   _buildCooperativeEnterprises(food),
                 ],
                 // 检验报告模块
                 if (food.inspectionReportUrl != null &&
                     food.inspectionReportUrl!.isNotEmpty) ...[
-                  SizedBox(height: AppConstants.spacingMedium),
+                  const SizedBox(height: AppConstants.spacingMedium),
                   _buildInspectionReportSection(food),
                 ],
                 // 附件模块
                 if (food.attachments != null &&
                     food.attachments!.isNotEmpty) ...[
-                  SizedBox(height: AppConstants.spacingMedium),
+                  const SizedBox(height: AppConstants.spacingMedium),
                   _buildAttachmentsSection(food),
                 ],
               ],
@@ -147,13 +147,13 @@ class FoodDetailView extends GetView<FoodDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          const Padding(
             padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: SectionTitle(title: '基本信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: Column(
               children: [
                 _buildInfoRow('食品名称', food.foodName ?? '-'),
@@ -191,7 +191,7 @@ class FoodDetailView extends GetView<FoodDetailController> {
 
   Widget _buildInfoRow(String label, String value, {bool isLast = false}) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
+      padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
       decoration: BoxDecoration(
         border: isLast
             ? null
@@ -230,13 +230,13 @@ class FoodDetailView extends GetView<FoodDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          const Padding(
             padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: SectionTitle(title: '合作企业', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
           Padding(
-            padding: EdgeInsets.symmetric(
+            padding: const EdgeInsets.symmetric(
               horizontal: AppConstants.spacingMedium,
             ),
             child: Column(
@@ -251,7 +251,7 @@ class FoodDetailView extends GetView<FoodDetailController> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         vertical: AppConstants.spacingMedium,
                       ),
                       child: Text(
@@ -284,13 +284,13 @@ class FoodDetailView extends GetView<FoodDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          const Padding(
             padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: SectionTitle(title: '检验报告', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: GestureDetector(
               onTap: () {
                 // 单张图片预览
@@ -331,13 +331,13 @@ class FoodDetailView extends GetView<FoodDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          const Padding(
             padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: SectionTitle(title: '附件', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: Wrap(
               spacing: AppConstants.spacingMedium,
               runSpacing: AppConstants.spacingMedium,
@@ -407,13 +407,13 @@ class FoodDetailView extends GetView<FoodDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          const Padding(
             padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: SectionTitle(title: '供应商', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
           Padding(
-            padding: EdgeInsets.symmetric(
+            padding: const EdgeInsets.symmetric(
               horizontal: AppConstants.spacingMedium,
             ),
             child: Column(
@@ -428,7 +428,7 @@ class FoodDetailView extends GetView<FoodDetailController> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         vertical: AppConstants.spacingSmall,
                       ),
                       child: Text(

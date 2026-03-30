@@ -12,7 +12,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppBar(title: '追溯时间轴'),
+      appBar: const CommonAppBar(title: '追溯时间轴'),
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
@@ -68,7 +68,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
   /// 构建基本信息Tab
   Widget _buildBasicInfoTab(FoodTraceTimeline timeline) {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       child: _buildFoodHeader(timeline),
     );
   }
@@ -80,7 +80,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
     }
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       child: _buildTimelineSteps(timeline),
     );
   }
@@ -98,7 +98,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: Text(
               food.foodName,
               style: const TextStyle(
@@ -110,7 +110,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: Column(
               children: [
                 _buildInfoItem('食品编码', food.foodCode ?? '-'),
@@ -148,7 +148,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
         final node = timeline.nodes[index];
         return BrnStepLine(
           lineWidth: 1,
-          lineColor: [const Color(0xFF3C9CFF), const Color(0xFF2A82E4)],
+          lineColor: const [Color(0xFF3C9CFF), Color(0xFF2A82E4)],
           isDashLine: true,
           dashLength: 8,
           contentWidget: _buildTraceNodeCard(node, index),
@@ -160,7 +160,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
   /// 构建追溯节点卡片
   Widget _buildTraceNodeCard(TraceNode node, int index) {
     return Container(
-      margin: EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
+      margin: const EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -171,9 +171,9 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
         children: [
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [Color(0xFFE1EEFF), Color(0xFFFFFFFF)],
@@ -193,7 +193,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(
+            padding: const EdgeInsets.symmetric(
               horizontal: AppConstants.spacingMedium,
             ),
             child: Column(
@@ -226,7 +226,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
   /// 构建节点信息项
   Widget _buildNodeInfoItem(String label, String value) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
+      padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Color(0xFFF1F6FF), width: 1)),
       ),
@@ -255,7 +255,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
   /// 构建信息项
   Widget _buildInfoItem(String label, String value, {bool isLast = false}) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
+      padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
       decoration: BoxDecoration(
         border: isLast
             ? null

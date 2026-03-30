@@ -421,7 +421,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
       }
 
       _loadSubjectTypeOptions();
-    } catch (e, stackTrace) {
+    } catch (e) {
       debugPrint('加载字典失败: $e');
     }
   }
@@ -439,7 +439,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
 
       final options = await _dictController.getDictionaryOptionsMap(dictType);
       subjectTypeOptions.value = options;
-    } catch (e, stackTrace) {
+    } catch (e) {
       debugPrint('加载主体类型字典失败: $e');
     }
   }
@@ -509,7 +509,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
           certificates.value = loadedCerts;
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       BrnToast.show('加载企业详情失败', Get.context!);
       Get.back();
     }
@@ -688,7 +688,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
 
       result += section + currentNum;
       return result / 10000;
-    } catch (e, stackTrace) {
+    } catch (e) {
       return null;
     }
   }
@@ -993,7 +993,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
             // 没有重复，直接提交
             await _doSubmit(supplierModel);
           }
-        } catch (e, stackTrace) {
+        } catch (e) {
           // 重复检查失败时，直接提交
           submitting.value = false;
           await _doSubmit(supplierModel);
@@ -1002,7 +1002,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
     } on ApiException catch (e) {
       submitting.value = false;
       ToastUtil.error('错误: ${e.message}');
-    } catch (e, stackTrace) {
+    } catch (e) {
       submitting.value = false;
       ToastUtil.error('保存失败');
     }
@@ -1021,7 +1021,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
     } on ApiException catch (e) {
       submitting.value = false;
       ToastUtil.error('错误: ${e.message}');
-    } catch (e, stackTrace) {
+    } catch (e) {
       submitting.value = false;
       ToastUtil.error('保存失败');
     }

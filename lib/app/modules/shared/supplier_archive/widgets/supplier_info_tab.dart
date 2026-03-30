@@ -7,9 +7,9 @@ import '../../../dictionary/index.dart';
 import '../../../../core/utils/app_logger.dart';
 
 class SupplierInfoTab extends StatefulWidget {
-  final SupplierModel supplier;
 
-  const SupplierInfoTab({super.key, required this.supplier});
+  const SupplierInfoTab({required this.supplier, super.key});
+  final SupplierModel supplier;
 
   @override
   State<SupplierInfoTab> createState() => _SupplierInfoTabState();

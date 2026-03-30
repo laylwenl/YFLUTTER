@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:convert'; // 用于 JSON 编码
+// 用于 JSON 编码
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -193,7 +193,7 @@ class RealtimeEnforcementController extends GetxController
         try {
           await rtmpStreamingService.stopStreaming();
           isPushing.value = false;
-        } catch (e, stackTrace) {
+        } catch (e) {
           AppLogger.w('停止推流失败: $e');
         }
 
@@ -699,7 +699,7 @@ class RealtimeEnforcementController extends GetxController
       // 停止RTMP推流（强制停止，确保状态完全重置）
       try {
         await rtmpStreamingService.stopStreaming();
-      } catch (e, stackTrace) {
+      } catch (e) {
         AppLogger.w('停止推流异常: $e');
       }
 

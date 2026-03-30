@@ -6,9 +6,9 @@ import '../../../../data/repositories/food_repository.dart';
 import '../../../../widgets/index.dart';
 
 class SupplierFoodTab extends StatefulWidget {
-  final int supplierId;
 
-  const SupplierFoodTab({super.key, required this.supplierId});
+  const SupplierFoodTab({required this.supplierId, super.key});
+  final int supplierId;
 
   @override
   State<SupplierFoodTab> createState() => _SupplierFoodTabState();
@@ -91,7 +91,7 @@ class _SupplierFoodTabState extends State<SupplierFoodTab> {
 
   Widget _buildInfoItem(String label, String value) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppConstants.spacingXSmall,
         vertical: AppConstants.spacingXSmall,
       ),
@@ -121,7 +121,7 @@ class _SupplierFoodTabState extends State<SupplierFoodTab> {
   Widget build(BuildContext context) {
     return Obx(() {
       return Padding(
-        padding: EdgeInsets.only(top: AppConstants.spacingMedium),
+        padding: const EdgeInsets.only(top: AppConstants.spacingMedium),
         child: CommonListView(
           itemCount: foodList.length,
           isLoading: isLoading.value,

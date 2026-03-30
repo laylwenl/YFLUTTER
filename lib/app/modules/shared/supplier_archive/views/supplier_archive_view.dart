@@ -55,8 +55,8 @@ class SupplierArchiveView extends GetView<SupplierArchiveController> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(
+            const Padding(
+              padding: EdgeInsets.only(
                 left: AppConstants.spacingMedium,
                 top: AppConstants.spacingMedium,
                 bottom: AppConstants.spacingSmall,
@@ -159,7 +159,7 @@ class SupplierArchiveView extends GetView<SupplierArchiveController> {
 
   Widget _buildInfoItem(String label, String value) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppConstants.spacingSmall,
         vertical: AppConstants.spacingXSmall + 2,
       ),

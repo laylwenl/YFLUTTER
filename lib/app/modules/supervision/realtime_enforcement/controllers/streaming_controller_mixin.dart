@@ -156,7 +156,7 @@ mixin StreamingControllerMixin on GetxController {
       // 停止RTMP推流（强制停止，确保状态完全重置）
       try {
         await rtmpStreamingService.stopStreaming();
-      } catch (e, stackTrace) {
+      } catch (e) {
         AppLogger.w('停止推流异常: $e');
       }
 

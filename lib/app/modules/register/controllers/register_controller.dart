@@ -12,8 +12,6 @@ import '../../../core/utils/app_logger.dart';
 
 /// 企业模型
 class EnterpriseModel {
-  final dynamic id;
-  final String name;
 
   EnterpriseModel({required this.id, required this.name});
 
@@ -23,12 +21,12 @@ class EnterpriseModel {
       name: json['name'] as String? ?? json['enterpriseName'] as String? ?? '',
     );
   }
+  final dynamic id;
+  final String name;
 }
 
 /// 角色模型
 class RoleModel {
-  final dynamic roleId;
-  final String roleName;
 
   RoleModel({required this.roleId, required this.roleName});
 
@@ -38,6 +36,8 @@ class RoleModel {
       roleName: json['roleName'] as String? ?? '',
     );
   }
+  final dynamic roleId;
+  final String roleName;
 }
 
 /// 注册控制器
@@ -392,7 +392,7 @@ class RegisterController extends GetxController with FormValidationMixin {
       await ToastUtil.successAndBack(successMessage, withResult: false);
     } on ApiException catch (e) {
       ToastUtil.error(e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       ToastUtil.error('注册失败');
     } finally {
       isLoading.value = false;

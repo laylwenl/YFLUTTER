@@ -36,7 +36,7 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
           child: Column(
             children: [
               _buildSearchAndFilterSection(context),
-              Padding(
+              const Padding(
                 padding: EdgeInsets.only(
                   left: AppConstants.spacingMedium,
                   top: AppConstants.spacingMedium,
@@ -105,7 +105,7 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
                                 enterprise.businessAddress != null &&
                                     enterprise.businessAddress!.isNotEmpty
                                 ? Padding(
-                                    padding: EdgeInsets.only(
+                                    padding: const EdgeInsets.only(
                                       left: AppConstants.spacingMedium,
                                       bottom: AppConstants.spacingSmall,
                                     ),
@@ -267,11 +267,11 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
 
   Widget _buildInfoItem(String label, String value) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppConstants.spacingXSmall,
         vertical: AppConstants.spacingXSmall,
       ),
-      decoration: BoxDecoration(color: const Color(0xFFF1F6FF)),
+      decoration: const BoxDecoration(color: Color(0xFFF1F6FF)),
       child: Row(
         children: [
           SizedBox(

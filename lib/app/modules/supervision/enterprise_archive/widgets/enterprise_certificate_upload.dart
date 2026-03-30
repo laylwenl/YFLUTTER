@@ -11,24 +11,10 @@ import '../../../../core/utils/app_logger.dart';
 
 /// 证书信息模型
 class EnterpriseCertificateInfo {
-  String? entityName;
-  String? registrationNo;
-  String certificateType;
-  String? entityType;
-  String? legalEntityName;
-  String? registeredAddress;
-  String? businessScope;
-  String? businessNature;
-  String? registrationDate;
-  String? expiryDate;
-  int? status;
-  String? issuer;
-  String? imageUrl;
 
   EnterpriseCertificateInfo({
-    this.entityName,
+    required this.certificateType, this.entityName,
     this.registrationNo,
-    required this.certificateType,
     this.entityType,
     this.legalEntityName,
     this.registeredAddress,
@@ -40,22 +26,6 @@ class EnterpriseCertificateInfo {
     this.issuer,
     this.imageUrl,
   });
-
-  Map<String, dynamic> toJson() => {
-    'entityName': entityName,
-    'registrationNo': registrationNo,
-    'certificateType': certificateType,
-    'entityType': entityType,
-    'legalEntityName': legalEntityName,
-    'registeredAddress': registeredAddress,
-    'businessScope': businessScope,
-    'businessNature': businessNature,
-    'registrationDate': registrationDate,
-    'expiryDate': expiryDate,
-    'status': status,
-    'issuer': issuer,
-    'imageUrl': imageUrl,
-  };
 
   factory EnterpriseCertificateInfo.fromJson(Map<String, dynamic> json) =>
       EnterpriseCertificateInfo(
@@ -76,15 +46,44 @@ class EnterpriseCertificateInfo {
         issuer: json['issuer'] ?? json['issueAuthority'],
         imageUrl: json['imageUrl'],
       );
+  String? entityName;
+  String? registrationNo;
+  String certificateType;
+  String? entityType;
+  String? legalEntityName;
+  String? registeredAddress;
+  String? businessScope;
+  String? businessNature;
+  String? registrationDate;
+  String? expiryDate;
+  int? status;
+  String? issuer;
+  String? imageUrl;
+
+  Map<String, dynamic> toJson() => {
+    'entityName': entityName,
+    'registrationNo': registrationNo,
+    'certificateType': certificateType,
+    'entityType': entityType,
+    'legalEntityName': legalEntityName,
+    'registeredAddress': registeredAddress,
+    'businessScope': businessScope,
+    'businessNature': businessNature,
+    'registrationDate': registrationDate,
+    'expiryDate': expiryDate,
+    'status': status,
+    'issuer': issuer,
+    'imageUrl': imageUrl,
+  };
 }
 
 /// 上传项配置
 class UploadItem {
+
+  UploadItem({required this.type, required this.label, required this.index});
   final String type;
   final String label;
   final int index;
-
-  UploadItem({required this.type, required this.label, required this.index});
 }
 
 /// OCR 类型常量
@@ -129,20 +128,17 @@ class SubjectTypes {
 
 /// 企业证件上传组件
 class EnterpriseCertificateUpload extends StatefulWidget {
+
+  const EnterpriseCertificateUpload({
+    required this.certificates, required this.onChanged, required this.enterpriseType, super.key,
+    this.onOcrResult,
+    this.subjectType,
+  });
   final List<EnterpriseCertificateInfo> certificates;
   final Function(List<EnterpriseCertificateInfo>) onChanged;
   final Function(Map<String, dynamic>)? onOcrResult;
   final String enterpriseType;
   final String? subjectType;
-
-  const EnterpriseCertificateUpload({
-    super.key,
-    required this.certificates,
-    required this.onChanged,
-    this.onOcrResult,
-    required this.enterpriseType,
-    this.subjectType,
-  });
 
   @override
   State<EnterpriseCertificateUpload> createState() =>
@@ -206,7 +202,7 @@ class EnterpriseCertificateUploadState
             .where((opt) => allCertTypes.contains(opt['value']))
             .toList();
       });
-    } catch (e, stackTrace) {
+    } catch (e) {
       debugPrint('加载证件类型失败: $e');
     }
   }
@@ -316,7 +312,7 @@ class EnterpriseCertificateUploadState
   }
 
   void _showImageSourceDialog(String certType) {
-    List<BrnCommonActionSheetItem> actions = [
+    final List<BrnCommonActionSheetItem> actions = [
       BrnCommonActionSheetItem(
         '从相册选择',
         actionStyle: BrnCommonActionSheetItemStyle.normal,
@@ -483,7 +479,7 @@ class EnterpriseCertificateUploadState
           BrnToast.show('上传成功', context);
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (dialogContext != null && dialogContext!.mounted) {
         Navigator.of(dialogContext!).pop();
       }
@@ -502,7 +498,7 @@ class EnterpriseCertificateUploadState
     try {
       final date = DateTime.parse(dateStr.toString());
       return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-    } catch (e, stackTrace) {
+    } catch (e) {
       return null;
     }
   }
@@ -547,8 +543,8 @@ class EnterpriseCertificateUploadState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '证件上传', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -726,11 +722,6 @@ class EnterpriseCertificateUploadState
 
 /// 虚线边框绘制器
 class DashedBorderPainter extends CustomPainter {
-  final Color color;
-  final double strokeWidth;
-  final double dashWidth;
-  final double dashSpace;
-  final double borderRadius;
 
   DashedBorderPainter({
     required this.color,
@@ -739,6 +730,11 @@ class DashedBorderPainter extends CustomPainter {
     required this.dashSpace,
     required this.borderRadius,
   });
+  final Color color;
+  final double strokeWidth;
+  final double dashWidth;
+  final double dashSpace;
+  final double borderRadius;
 
   @override
   void paint(Canvas canvas, Size size) {

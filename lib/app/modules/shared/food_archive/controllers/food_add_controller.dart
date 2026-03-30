@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import 'dart:convert';
 import 'package:food_app/app/routes/app_pages.dart';
 import '../../../../widgets/index.dart';
 import '../../../dictionary/index.dart';
@@ -110,7 +109,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
     // 初始化 FoodFileUploadService
     try {
       _foodFileUploadService = Get.find<FoodFileUploadService>();
-    } catch (e, stackTrace) {
+    } catch (e) {
       _foodFileUploadService = FoodFileUploadService();
     }
 
@@ -699,15 +698,15 @@ class FoodAddController extends GetxController with FormValidationMixin {
           ToastUtil.error('检验报告上传失败: ${result['error']}');
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       ToastUtil.error('检验报告上传失败: $e');
     }
   }
 
   Future<void> uploadAttachments() async {
     try {
-      final List<XFile>? images = await _imagePicker.pickMultiImage();
-      if (images != null && images.isNotEmpty) {
+      final List<XFile> images = await _imagePicker.pickMultiImage();
+      if (images.isNotEmpty) {
         // 创建 EnforcementFile 列表
         final filesToUpload = <EnforcementFile>[];
         for (var i = 0; i < images.length && i < 10; i++) {
@@ -748,7 +747,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
           ToastUtil.error('附件上传失败');
         }
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       ToastUtil.error('附件上传失败: $e');
     }
   }
@@ -849,7 +848,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
           try {
             final detailController = Get.find<FoodDetailController>();
             detailController.needRefreshList = true;
-          } catch (e, stackTrace) {
+          } catch (e) {
           }
         }
 
@@ -866,7 +865,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
           try {
             final detailController = Get.find<FoodDetailController>();
             detailController.needRefreshList = true;
-          } catch (e, stackTrace) {
+          } catch (e) {
           }
         }
 
@@ -877,7 +876,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
       submitting.value = false;
       // 显示服务器返回的具体错误信息
       Get.snackbar('错误', e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       submitting.value = false;
       // 其他未知错误
       Get.snackbar('错误', '保存失败: $e');

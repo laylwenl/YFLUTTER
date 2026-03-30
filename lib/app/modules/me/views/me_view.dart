@@ -8,13 +8,13 @@ import '../widgets/qr_modal.dart';
 
 /// 我的页面 - 与 food-sentry-app 设计一致
 class MeView extends GetView<MeController> {
-  const MeView({Key? key}) : super(key: key);
+  const MeView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
-      appBar: CommonAppBar(title: '我的', showLeading: false),
+      appBar: const CommonAppBar(title: '我的', showLeading: false),
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -73,7 +73,7 @@ class MeView extends GetView<MeController> {
         borderRadius: BorderRadius.circular(12.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -107,7 +107,7 @@ class MeView extends GetView<MeController> {
                       border: Border.all(color: Colors.white, width: 3.w),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -118,7 +118,7 @@ class MeView extends GetView<MeController> {
                           ? Image.network(
                               user.avatar,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
+                              errorBuilder: (_, _, _) =>
                                   _buildDefaultAvatar(),
                             )
                           : _buildDefaultAvatar(),
@@ -179,7 +179,7 @@ class MeView extends GetView<MeController> {
               child: Switch(
                 value: controller.careMode,
                 onChanged: controller.setCareMode,
-                activeColor: const Color(0xFF3b82f6),
+                activeThumbColor: const Color(0xFF3b82f6),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
@@ -241,7 +241,7 @@ class MeView extends GetView<MeController> {
           borderRadius: BorderRadius.circular(9.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 4,
               offset: const Offset(0, 1),
             ),
@@ -253,9 +253,9 @@ class MeView extends GetView<MeController> {
             Container(
               width: 28.w,
               height: 28.w,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFF0F2F5),
+                color: Color(0xFFF0F2F5),
               ),
               child: Icon(icon, size: 16.sp, color: const Color(0xFFAFB6C5)),
             ),

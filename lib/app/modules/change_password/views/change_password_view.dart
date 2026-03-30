@@ -61,8 +61,8 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingMedium),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: SectionTitle(title: '密码信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),

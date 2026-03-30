@@ -4,12 +4,11 @@ import '../controllers/realtime_enforcement_controller.dart';
 
 /// 控制面板组件 - 底部横向排列
 class ControlPanelWidget extends StatelessWidget {
-  final RealtimeEnforcementController controller;
 
   const ControlPanelWidget({
-    super.key,
-    required this.controller,
+    required this.controller, super.key,
   });
+  final RealtimeEnforcementController controller;
 
   @override
   Widget build(BuildContext context) {

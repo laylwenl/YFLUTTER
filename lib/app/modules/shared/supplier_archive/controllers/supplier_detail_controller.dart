@@ -46,7 +46,7 @@ class SupplierDetailController extends GetxController {
     try {
       final detail = await _repository.getSupplierDetail(supplierId);
       supplierDetail.value = detail;
-    } catch (e, stackTrace) {
+    } catch (e) {
       Get.snackbar('错误', '获取供应商详情失败: $e');
     } finally {
       isLoading.value = false;
@@ -60,7 +60,7 @@ class SupplierDetailController extends GetxController {
       await ToastUtil.successAndBack('删除成功', withResult: true);
     } on ApiException catch (e) {
       ToastUtil.error(e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       ToastUtil.error('删除失败，请稍后重试');
     }
   }
@@ -79,7 +79,7 @@ class SupplierDetailController extends GetxController {
           final listController = Get.find<SupplierArchiveController>();
           listController.fetchSupplierList(isRefresh: true);
         }
-      } catch (e, stackTrace) {
+      } catch (e) {
       }
     } else {
     }

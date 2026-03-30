@@ -60,8 +60,8 @@ class RegisterView extends GetView<RegisterController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '注册信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),

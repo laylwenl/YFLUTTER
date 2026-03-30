@@ -14,7 +14,7 @@ class SupervisionLocationCenterView
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
-      appBar: CommonAppBar(title: '定位中心'),
+      appBar: const CommonAppBar(title: '定位中心'),
       body: Column(
         children: [
           // 地图容器（占据大部分空间）

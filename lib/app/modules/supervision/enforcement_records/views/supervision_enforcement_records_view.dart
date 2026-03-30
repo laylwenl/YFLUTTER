@@ -13,7 +13,7 @@ class SupervisionEnforcementRecordsView
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: CommonAppBar(title: '执法记录'),
+      appBar: const CommonAppBar(title: '执法记录'),
       body: Column(
         children: [
           _buildStatisticsCard(),
@@ -415,10 +415,10 @@ class SupervisionEnforcementRecordsView
 
       return Container(
         height: 56.h,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: Colors.white,
           border: Border(
-            top: BorderSide(color: const Color(0xFFF0F0F0), width: 1),
+            top: BorderSide(color: Color(0xFFF0F0F0), width: 1),
           ),
         ),
         child: Row(

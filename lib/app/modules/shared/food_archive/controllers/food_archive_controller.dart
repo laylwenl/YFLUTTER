@@ -37,7 +37,7 @@ class FoodArchiveController extends GetxController
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
       rethrow;
-    } catch (e, stackTrace) {
+    } catch (e) {
       Get.snackbar('错误', '获取食品列表失败，请稍后重试');
       rethrow;
     }
@@ -59,7 +59,7 @@ class FoodArchiveController extends GetxController
       ToastUtil.success('删除成功');
     } on ApiException catch (e) {
       ToastUtil.error(e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       ToastUtil.error('删除失败，请稍后重试');
     }
   }

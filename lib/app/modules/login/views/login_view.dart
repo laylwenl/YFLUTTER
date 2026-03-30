@@ -6,7 +6,7 @@ import '../controllers/login_controller.dart';
 
 /// 登录页面 - 与 food-sentry-app 设计一致
 class LoginView extends GetView<LoginController> {
-  const LoginView({Key? key}) : super(key: key);
+  const LoginView({super.key});
 
   @override
   Widget build(BuildContext context) {

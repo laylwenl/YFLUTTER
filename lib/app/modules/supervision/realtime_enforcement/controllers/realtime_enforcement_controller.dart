@@ -33,6 +33,7 @@ class RealtimeEnforcementController extends GetxController
         WebSocketControllerMixin,
         LifecycleControllerMixin {
   // ==================== 服务依赖 ====================
+  @override
   final locationService = Get.find<LocationService>();
 
   final permissionService = Get.find<PermissionService>();

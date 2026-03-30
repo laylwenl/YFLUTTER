@@ -13,7 +13,7 @@ class LocationService extends GetxService {
   Future<LocationInfo> getCurrentLocation() async {
     try {
       // 检查定位服务是否启用
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         lastError.value = '定位服务未启用';
         throw Exception('定位服务未启用');
@@ -35,7 +35,7 @@ class LocationService extends GetxService {
       }
 
       // 获取位置
-      Position position = await Geolocator.getCurrentPosition(
+      final Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
 

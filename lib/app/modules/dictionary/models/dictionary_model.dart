@@ -1,17 +1,5 @@
 /// 字典项数据结构
 class DictionaryItem {
-  final int id;
-  final String typeCode;
-  final String typeName;
-  final String itemCode;
-  final String itemName;
-  final int sortOrder;
-  final String? description;
-  final int trashed;
-  final String? createBy;
-  final String? createTime;
-  final String? updateBy;
-  final String? updateTime;
 
   DictionaryItem({
     required this.id,
@@ -20,8 +8,7 @@ class DictionaryItem {
     required this.itemCode,
     required this.itemName,
     required this.sortOrder,
-    this.description,
-    required this.trashed,
+    required this.trashed, this.description,
     this.createBy,
     this.createTime,
     this.updateBy,
@@ -44,6 +31,18 @@ class DictionaryItem {
       updateTime: json['updateTime'] as String?,
     );
   }
+  final int id;
+  final String typeCode;
+  final String typeName;
+  final String itemCode;
+  final String itemName;
+  final int sortOrder;
+  final String? description;
+  final int trashed;
+  final String? createBy;
+  final String? createTime;
+  final String? updateBy;
+  final String? updateTime;
 
   Map<String, dynamic> toJson() {
     return {
@@ -65,15 +64,15 @@ class DictionaryItem {
 
 /// 字典选项格式（用于表单组件）
 class DictionaryOption {
-  final String label;
-  final String value;
-  final DictionaryItem? originalItem;
 
   DictionaryOption({
     required this.label,
     required this.value,
     this.originalItem,
   });
+  final String label;
+  final String value;
+  final DictionaryItem? originalItem;
 
   Map<String, dynamic> toMap() {
     return {

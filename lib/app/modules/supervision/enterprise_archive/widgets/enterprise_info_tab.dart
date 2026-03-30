@@ -6,9 +6,9 @@ import '../../../../modules/dictionary/index.dart';
 import '../../../../widgets/index.dart';
 
 class EnterpriseInfoTab extends StatefulWidget {
-  final SupplierModel enterprise;
 
-  const EnterpriseInfoTab({super.key, required this.enterprise});
+  const EnterpriseInfoTab({required this.enterprise, super.key});
+  final SupplierModel enterprise;
 
   @override
   State<EnterpriseInfoTab> createState() => _EnterpriseInfoTabState();
@@ -117,7 +117,7 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
     }
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -195,7 +195,7 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
     required List<Widget> children,
   }) {
     return Container(
-      margin: EdgeInsets.only(bottom: AppConstants.spacingMedium),
+      margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
@@ -211,7 +211,7 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.only(
+            padding: const EdgeInsets.only(
               left: AppConstants.spacingMedium,
               top: AppConstants.spacingMedium,
               bottom: AppConstants.spacingXSmall,
@@ -219,7 +219,7 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
             child: SectionTitle(title: title),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(
+            padding: const EdgeInsets.symmetric(
               horizontal: AppConstants.spacingMedium,
               vertical: AppConstants.spacingXSmall,
             ),
@@ -233,10 +233,10 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
   Widget _buildInfoRow(String label, String? value, {bool fullWidth = false}) {
     final displayValue = (value == null || value.isEmpty) ? '-' : value;
     return Container(
-      padding: EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
+      decoration: const BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: const Color(0xFFF1F6FF), width: 1),
+          bottom: BorderSide(color: Color(0xFFF1F6FF), width: 1),
         ),
       ),
       child: Row(
@@ -272,7 +272,7 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
     }
 
     return Container(
-      margin: EdgeInsets.only(bottom: AppConstants.spacingMedium),
+      margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
@@ -287,7 +287,7 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          const Padding(
             padding: EdgeInsets.only(
               left: AppConstants.spacingMedium,
               top: AppConstants.spacingMedium,
@@ -296,12 +296,12 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
             child: SectionTitle(title: '证照信息'),
           ),
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: Column(
               children: certificates.map((cert) {
                 return Container(
-                  margin: EdgeInsets.only(bottom: AppConstants.spacingMedium),
-                  padding: EdgeInsets.all(AppConstants.spacingMedium),
+                  margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
+                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
                   decoration: BoxDecoration(
                     border: Border.all(color: const Color(0xFFE5E5E5)),
                     borderRadius: BorderRadius.circular(
@@ -321,7 +321,7 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
                       ),
                       if (cert['imageUrl'] != null &&
                           cert['imageUrl'].toString().isNotEmpty) ...[
-                        SizedBox(height: AppConstants.spacingMedium),
+                        const SizedBox(height: AppConstants.spacingMedium),
                         GestureDetector(
                           onTap: () {
                             Get.to(
@@ -343,7 +343,7 @@ class _EnterpriseInfoTabState extends State<EnterpriseInfoTab> {
                           ),
                         ),
                       ] else ...[
-                        SizedBox(height: AppConstants.spacingMedium),
+                        const SizedBox(height: AppConstants.spacingMedium),
                         Container(
                           height: 200,
                           decoration: BoxDecoration(

@@ -10,7 +10,7 @@ class TraceQueryView extends GetView<TraceQueryController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppBar(title: '追溯查询'),
+      appBar: const CommonAppBar(title: '追溯查询'),
       body: SafeArea(
         child: Column(
           children: [
@@ -41,8 +41,8 @@ class TraceQueryView extends GetView<TraceQueryController> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(
+            const Padding(
+              padding: EdgeInsets.only(
                 left: AppConstants.spacingMedium,
                 top: AppConstants.spacingMedium,
               ),
@@ -135,7 +135,7 @@ class TraceQueryView extends GetView<TraceQueryController> {
 
   Widget _buildInfoItem(String label, String value) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppConstants.spacingSmall,
         vertical: AppConstants.spacingXSmall + 2,
       ),

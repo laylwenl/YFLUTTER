@@ -83,7 +83,7 @@ class SupervisionLocationCenterController extends GetxController {
   /// 根据坐标获取地址
   Future<void> getAddressFromCoordinates(double lat, double lon) async {
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(lat, lon);
+      final List<Placemark> placemarks = await placemarkFromCoordinates(lat, lon);
       if (placemarks.isNotEmpty) {
         final place = placemarks.first;
         address.value = '${place.administrativeArea ?? ''}${place.locality ?? ''}${place.subLocality ?? ''}${place.street ?? ''}';

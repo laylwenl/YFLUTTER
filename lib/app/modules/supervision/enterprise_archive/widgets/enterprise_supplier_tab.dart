@@ -7,9 +7,9 @@ import '../../../../data/repositories/enterprise_repository.dart';
 import '../../../../widgets/index.dart';
 
 class EnterpriseSupplierTab extends StatefulWidget {
-  final int enterpriseId;
 
-  const EnterpriseSupplierTab({super.key, required this.enterpriseId});
+  const EnterpriseSupplierTab({required this.enterpriseId, super.key});
+  final int enterpriseId;
 
   @override
   State<EnterpriseSupplierTab> createState() => _EnterpriseSupplierTabState();
@@ -56,7 +56,7 @@ class _EnterpriseSupplierTabState extends State<EnterpriseSupplierTab> {
       }
 
       return ListView.builder(
-        padding: EdgeInsets.all(AppConstants.spacingMedium),
+        padding: const EdgeInsets.all(AppConstants.spacingMedium),
         itemCount: supplierList.length,
         itemBuilder: (context, index) {
           final supplier = supplierList[index];
@@ -83,7 +83,7 @@ class _EnterpriseSupplierTabState extends State<EnterpriseSupplierTab> {
                 supplier.businessAddress != null &&
                     supplier.businessAddress!.isNotEmpty
                 ? Padding(
-                    padding: EdgeInsets.symmetric(
+                    padding: const EdgeInsets.symmetric(
                       horizontal: AppConstants.spacingSmall,
                       vertical: AppConstants.spacingSmall,
                     ),
@@ -118,11 +118,11 @@ class _EnterpriseSupplierTabState extends State<EnterpriseSupplierTab> {
 
   Widget _buildInfoItem(String label, String value) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppConstants.spacingSmall,
         vertical: AppConstants.spacingXSmall,
       ),
-      decoration: BoxDecoration(color: const Color(0xFFF1F6FF)),
+      decoration: const BoxDecoration(color: Color(0xFFF1F6FF)),
       child: Row(
         children: [
           SizedBox(

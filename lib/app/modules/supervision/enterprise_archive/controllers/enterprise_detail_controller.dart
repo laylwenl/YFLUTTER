@@ -62,7 +62,7 @@ class EnterpriseDetailController extends GetxController
           final listController = Get.find<EnterpriseArchiveController>();
           listController.fetchEnterpriseList(isRefresh: true);
         }
-      } catch (e, stackTrace) {
+      } catch (e) {
       }
     }
     super.onClose();
@@ -73,7 +73,7 @@ class EnterpriseDetailController extends GetxController
     try {
       final detail = await _repository.getEnterpriseDetail(enterpriseId);
       enterpriseDetail.value = detail;
-    } catch (e, stackTrace) {
+    } catch (e) {
       Get.snackbar('错误', '获取企业详情失败: $e');
     } finally {
       isLoading.value = false;
@@ -87,7 +87,7 @@ class EnterpriseDetailController extends GetxController
       await ToastUtil.successAndBack('删除成功', withResult: true);
     } on ApiException catch (e) {
       ToastUtil.error(e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       ToastUtil.error('删除失败，请稍后重试');
     }
   }

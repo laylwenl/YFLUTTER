@@ -46,7 +46,7 @@ class SupervisionHomeView extends GetView<SupervisionHomeController> {
   /// 构建主内容区域
   Widget _buildContent(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       child: Column(
         children: [
           Obx(
@@ -56,13 +56,13 @@ class SupervisionHomeView extends GetView<SupervisionHomeController> {
               modules: controller.enterpriseModules,
             ),
           ),
-          SizedBox(height: AppConstants.spacingXSmall),
+          const SizedBox(height: AppConstants.spacingXSmall),
           _buildModuleCard(
             context,
             title: '执法仪',
             modules: controller.lawEnforcementModules,
           ),
-          SizedBox(height: AppConstants.spacingXSmall),
+          const SizedBox(height: AppConstants.spacingXSmall),
           _buildModuleCard(
             context,
             title: '溯源管理',
@@ -90,18 +90,18 @@ class SupervisionHomeView extends GetView<SupervisionHomeController> {
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
       ),
       child: Padding(
-        padding: EdgeInsets.all(AppConstants.spacingSmall),
+        padding: const EdgeInsets.all(AppConstants.spacingSmall),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: EdgeInsets.only(bottom: AppConstants.spacingXSmall),
+              padding: const EdgeInsets.only(bottom: AppConstants.spacingXSmall),
               child: SectionTitle(title: title),
             ),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 4,
                 mainAxisSpacing: AppConstants.spacingSmall,
                 crossAxisSpacing: AppConstants.spacingSmall,
@@ -184,7 +184,7 @@ class SupervisionHomeView extends GetView<SupervisionHomeController> {
             child: Center(
               child: Text(
                 module.label,
-                style: TextStyle(fontSize: 12, color: Colors.black87),
+                style: const TextStyle(fontSize: 12, color: Colors.black87),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

@@ -4,12 +4,12 @@ import '../../../../controllers/auth_controller.dart';
 
 /// 功能模块项
 class ModuleItem {
+
+  ModuleItem({required this.icon, required this.label, this.path, this.type});
   final String icon;
   final String label;
   final String? path;
   final String? type;
-
-  ModuleItem({required this.icon, required this.label, this.path, this.type});
 }
 
 class SupervisionHomeController extends GetxController with BottomNavMixin {

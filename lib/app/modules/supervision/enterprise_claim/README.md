@@ -1,3 +1,11 @@
+<!--
+ * @Author: 刘文龙
+ * @Description: 注释
+ * @Date: 2026-03-27 08:40:44
+ * @LastEditors: 刘文龙
+ * @LastEditTime: 2026-03-30 14:53:36
+ * @FilePath: /food-app-flutter/lib/app/modules/supervision/enterprise_claim/README.md
+-->
 # 企业认领模块
 
 ## 模块说明

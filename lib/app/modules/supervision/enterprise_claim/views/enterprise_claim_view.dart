@@ -66,8 +66,8 @@ class EnterpriseClaimView extends GetView<EnterpriseClaimController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '认领信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -192,7 +192,7 @@ class EnterpriseClaimView extends GetView<EnterpriseClaimController> {
     });
   }
 
-  Widget _buildEnterpriseCard(enterprise, int index) {
+  Widget _buildEnterpriseCard(dynamic enterprise, int index) {
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -216,13 +216,13 @@ class EnterpriseClaimView extends GetView<EnterpriseClaimController> {
           // 标题区域 - 带渐变背景
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [Color(0xFFE8F4FF), Color(0xFFF5FAFF)],
               ),
-              borderRadius: const BorderRadius.only(
+              borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),
               ),

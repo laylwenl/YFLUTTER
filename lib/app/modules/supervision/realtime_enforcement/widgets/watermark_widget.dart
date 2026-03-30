@@ -4,12 +4,11 @@ import '../controllers/realtime_enforcement_controller.dart';
 
 /// 水印信息组件
 class WatermarkWidget extends StatelessWidget {
-  final RealtimeEnforcementController controller;
 
   const WatermarkWidget({
-    super.key,
-    required this.controller,
+    required this.controller, super.key,
   });
+  final RealtimeEnforcementController controller;
 
   @override
   Widget build(BuildContext context) {

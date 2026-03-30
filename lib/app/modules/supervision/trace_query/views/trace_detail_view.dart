@@ -10,7 +10,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppBar(title: '追溯详情'),
+      appBar: const CommonAppBar(title: '追溯详情'),
       body: SafeArea(
         child: Column(
           children: [
@@ -30,7 +30,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
       if (detail == null) {
         return Container(
           color: Colors.white,
-          padding: EdgeInsets.all(AppConstants.spacingMedium),
+          padding: const EdgeInsets.all(AppConstants.spacingMedium),
           child: const Center(child: CircularProgressIndicator()),
         );
       }
@@ -40,7 +40,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
           Container(
             width: double.infinity,
             color: Colors.white,
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -52,7 +52,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
                     color: Color(0xFF333333),
                   ),
                 ),
-                SizedBox(height: AppConstants.spacingSmall),
+                const SizedBox(height: AppConstants.spacingSmall),
                 Text(
                   detail.businessAddress ?? '地址加载中...',
                   style: const TextStyle(
@@ -103,7 +103,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
   Widget _buildSupplierTab() {
     return Obx(() {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
+        padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
         child: CommonListView(
           itemCount: controller.supplierList.length,
           isLoading: controller.isLoadingSuppliers.value,
@@ -178,7 +178,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
   Widget _buildFoodTab() {
     return Obx(() {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
+        padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
         child: CommonListView(
           itemCount: controller.foodList.length,
           isLoading: controller.isLoadingFoods.value,
@@ -210,7 +210,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
 
   Widget _buildInfoItem(String label, String value) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppConstants.spacingSmall,
         vertical: AppConstants.spacingXSmall + 2,
       ),

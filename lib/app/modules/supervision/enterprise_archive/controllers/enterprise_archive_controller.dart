@@ -49,7 +49,7 @@ class EnterpriseArchiveController extends GetxController
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
       rethrow;
-    } catch (e, stackTrace) {
+    } catch (e) {
       Get.snackbar('错误', '获取企业列表失败，请稍后重试');
       rethrow;
     }

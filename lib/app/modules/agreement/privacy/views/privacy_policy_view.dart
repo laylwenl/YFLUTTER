@@ -11,10 +11,10 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppBar(title: '隐私政策'),
+      appBar: const CommonAppBar(title: '隐私政策'),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return Center(
+          return const Center(
             child: CircularProgressIndicator(
               valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF3C9CFF)),
             ),
@@ -26,16 +26,16 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.error_outline, size: 64, color: Color(0xFFCCCCCC)),
-                SizedBox(height: 16),
-                Text(
+                const Icon(Icons.error_outline, size: 64, color: Color(0xFFCCCCCC)),
+                const SizedBox(height: 16),
+                const Text(
                   '加载失败，请稍后重试',
                   style: TextStyle(fontSize: 14, color: Color(0xFF999999)),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: controller.fetchAgreement,
-                  child: Text('重新加载'),
+                  child: const Text('重新加载'),
                 ),
               ],
             ),
@@ -44,7 +44,7 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
 
         final agreement = controller.agreement.value;
         if (agreement == null) {
-          return Center(
+          return const Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -61,8 +61,8 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
 
         return SingleChildScrollView(
           child: Container(
-            margin: EdgeInsets.all(AppConstants.spacingMedium),
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            margin: const EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -70,32 +70,32 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
             child: Html(
               data: agreement.content,
               style: {
-                "body": Style(
+                'body': Style(
                   fontSize: FontSize(14),
-                  lineHeight: LineHeight(1.8),
-                  color: Color(0xFF323233),
+                  lineHeight: const LineHeight(1.8),
+                  color: const Color(0xFF323233),
                   margin: Margins.zero,
                   padding: HtmlPaddings.zero,
                 ),
-                "p": Style(
+                'p': Style(
                   margin: Margins.symmetric(vertical: 8),
-                  lineHeight: LineHeight(1.8),
+                  lineHeight: const LineHeight(1.8),
                 ),
-                "h1, h2, h3, h4, h5, h6": Style(
+                'h1, h2, h3, h4, h5, h6': Style(
                   margin: Margins.only(top: 12, bottom: 8),
                   fontWeight: FontWeight.w600,
                 ),
-                "ul, ol": Style(
+                'ul, ol': Style(
                   margin: Margins.symmetric(vertical: 8),
                   padding: HtmlPaddings.only(left: 20),
                 ),
-                "li": Style(margin: Margins.symmetric(vertical: 4)),
-                "img": Style(
+                'li': Style(margin: Margins.symmetric(vertical: 4)),
+                'img': Style(
                   width: Width(double.infinity),
                   margin: Margins.symmetric(vertical: 8),
                 ),
-                "a": Style(
-                  color: Color(0xFF3C9CFF),
+                'a': Style(
+                  color: const Color(0xFF3C9CFF),
                   textDecoration: TextDecoration.underline,
                 ),
               },

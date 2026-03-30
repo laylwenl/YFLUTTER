@@ -10,21 +10,13 @@ import '../../../../core/utils/app_logger.dart';
 
 /// 执法文件（用于显示）
 class EnforcementFileDisplay {
-  final String id;
-  final FileType type;
-  final String fileName;
-  final int fileSize;
-  final int? duration;
-  final String createTime;
-  final bool uploaded;
 
   EnforcementFileDisplay({
     required this.id,
     required this.type,
     required this.fileName,
     required this.fileSize,
-    this.duration,
-    required this.createTime,
+    required this.createTime, this.duration,
     this.uploaded = false,
   });
 
@@ -40,6 +32,13 @@ class EnforcementFileDisplay {
       uploaded: file.uploaded,
     );
   }
+  final String id;
+  final FileType type;
+  final String fileName;
+  final int fileSize;
+  final int? duration;
+  final String createTime;
+  final bool uploaded;
 }
 
 class SupervisionEnforcementRecordsController extends GetxController {
@@ -89,7 +88,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
   Future<void> _initializeService() async {
     try {
       fileStorageService = Get.find<FileStorageService>();
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 如果服务不存在，创建一个新的并初始化
       fileStorageService = FileStorageService();
       await fileStorageService.onInit();
@@ -97,7 +96,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
 
     try {
       fileUploadService = Get.find<FileUploadService>();
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 如果服务不存在，创建一个新的
       fileUploadService = FileUploadService();
     }
@@ -120,7 +119,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
           .toList();
 
       updateStatistics();
-    } catch (e, stackTrace) {
+    } catch (e) {
       Get.snackbar('错误', '加载文件列表失败: $e');
     } finally {
       loading.value = false;
@@ -244,12 +243,12 @@ class SupervisionEnforcementRecordsController extends GetxController {
       } else {
         ToastUtil.error('上传失败: ${result['error']}');
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 关闭对话框
       if (dialogOpened) {
         try {
           Navigator.of(Get.context!).pop();
-        } catch (e, stackTrace) {
+        } catch (e) {
           // 忽略
         }
       }
@@ -338,7 +337,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
       );
 
       // 更新上传状态 - 只标记成功上传的文件
-      int successCount = result['success'] ?? 0;
+      final int successCount = result['success'] ?? 0;
       final failedFiles = result['failedFiles'] as List<String>? ?? [];
 
       for (var file in originalFilesToUpload) {
@@ -367,12 +366,12 @@ class SupervisionEnforcementRecordsController extends GetxController {
       } else {
         ToastUtil.warning('成功: $successCount 个，失败: ${failedFiles.length} 个');
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 关闭对话框
       if (dialogOpened) {
         try {
           Navigator.of(Get.context!).pop();
-        } catch (e, stackTrace) {
+        } catch (e) {
           // 忽略
         }
       }
@@ -419,7 +418,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
           loadFiles();
 
           Get.snackbar('成功', '删除成功');
-        } catch (e, stackTrace) {
+        } catch (e) {
           Get.snackbar('错误', '删除失败: $e');
         }
       },
@@ -565,7 +564,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
       if (dialogOpened) {
         try {
           Navigator.of(Get.context!).pop();
-        } catch (e, stackTrace) {
+        } catch (e) {
           // 忽略
         }
       }

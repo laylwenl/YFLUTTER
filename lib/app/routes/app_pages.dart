@@ -212,7 +212,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.FOOD_ADD,
-      page: () => FoodAddView(),
+      page: () => const FoodAddView(),
       binding: FoodAddBinding(),
     ),
 

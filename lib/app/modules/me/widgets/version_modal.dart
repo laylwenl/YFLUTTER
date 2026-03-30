@@ -3,14 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// 软件版本弹窗
 class VersionModal extends StatelessWidget {
-  final Map<String, dynamic> versionInfo;
-  final VoidCallback onClose;
 
   const VersionModal({
-    Key? key,
-    required this.versionInfo,
-    required this.onClose,
-  }) : super(key: key);
+    required this.versionInfo, required this.onClose, super.key,
+  });
+  final Map<String, dynamic> versionInfo;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {

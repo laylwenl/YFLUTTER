@@ -9,19 +9,6 @@ import '../core/utils/app_logger.dart';
 
 /// WebRTC推流服务
 class WebRTCStreamingService extends GetxService {
-  webrtc.RTCPeerConnection? _peerConnection;
-  webrtc.MediaStream? _localStream;
-
-  final isPushing = false.obs;
-  final pushStatus = ''.obs;
-  final lastError = ''.obs;
-
-  // 推流统计
-  final pushDuration = 0.obs;
-  Timer? _pushTimer;
-  String? _currentUrl;
-
-  late final Dio dio;
 
   WebRTCStreamingService() {
     // 创建Dio实例并配置
@@ -35,6 +22,19 @@ class WebRTCStreamingService extends GetxService {
       return client;
     };
   }
+  webrtc.RTCPeerConnection? _peerConnection;
+  webrtc.MediaStream? _localStream;
+
+  final isPushing = false.obs;
+  final pushStatus = ''.obs;
+  final lastError = ''.obs;
+
+  // 推流统计
+  final pushDuration = 0.obs;
+  Timer? _pushTimer;
+  String? _currentUrl;
+
+  late final Dio dio;
 
   /// 初始化WebRTC
   Future<bool> initialize() async {
@@ -107,7 +107,7 @@ class WebRTCStreamingService extends GetxService {
 
 
       // 创建Offer
-      webrtc.RTCSessionDescription offer = await _peerConnection!.createOffer(
+      final webrtc.RTCSessionDescription offer = await _peerConnection!.createOffer(
         offerSdpConstraints,
       );
       await _peerConnection!.setLocalDescription(offer);
@@ -168,7 +168,7 @@ class WebRTCStreamingService extends GetxService {
           if (jsonData is Map) {
             answerSdp = jsonData['sdp'] as String?;
           }
-        } catch (e, stackTrace) {
+        } catch (e) {
           // 如果不是JSON，就当作纯SDP
           answerSdp = response.data as String;
         }

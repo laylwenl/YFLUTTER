@@ -4,14 +4,12 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 /// APP 二维码弹窗
 class QrModal extends StatelessWidget {
-  final String qrUrl;
-  final VoidCallback onClose;
 
   const QrModal({
-    Key? key,
-    required this.qrUrl,
-    required this.onClose,
-  }) : super(key: key);
+    required this.qrUrl, required this.onClose, super.key,
+  });
+  final String qrUrl;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {

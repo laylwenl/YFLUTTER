@@ -65,8 +65,8 @@ class FoodArchiveView extends GetView<FoodArchiveController> {
                 ),
               ),
               // Title
-              Padding(
-                padding: const EdgeInsets.only(left: 12, top: 12, bottom: 8),
+              const Padding(
+                padding: EdgeInsets.only(left: 12, top: 12, bottom: 8),
                 child: SectionTitle(title: '食品列表'),
               ),
               // List
@@ -167,7 +167,7 @@ class FoodArchiveView extends GetView<FoodArchiveController> {
   Widget _buildInfoItem(String label, String value) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(color: const Color(0xFFF1F6FF)),
+      decoration: const BoxDecoration(color: Color(0xFFF1F6FF)),
       child: Row(
         children: [
           SizedBox(

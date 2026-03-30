@@ -14,7 +14,7 @@ class SupplierFoodsView extends GetView<SupplierFoodsController> {
         appBar: CommonAppBar(title: '${controller.supplierName.value}的食品'),
         body: SafeArea(
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
+            padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingMedium),
             child: CommonListView(
               itemCount: controller.foodList.length,
               isLoading: controller.isLoading.value,
@@ -48,7 +48,7 @@ class SupplierFoodsView extends GetView<SupplierFoodsController> {
 
   Widget _buildInfoItem(String label, String value) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppConstants.spacingSmall,
         vertical: AppConstants.spacingXSmall + 2,
       ),

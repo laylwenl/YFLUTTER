@@ -75,8 +75,8 @@ class FoodAddView extends GetView<FoodAddController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 使用 SectionTitle 组件
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '基本信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -326,8 +326,8 @@ class FoodAddView extends GetView<FoodAddController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(AppConstants.spacingLarge),
+                  const Padding(
+                    padding: EdgeInsets.all(AppConstants.spacingLarge),
                     child: SectionTitle(title: '供应商', marginBottom: 0),
                   ),
                   const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -345,7 +345,7 @@ class FoodAddView extends GetView<FoodAddController> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Padding(
-                                padding: EdgeInsets.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                   vertical: AppConstants.spacingSmall,
                                 ),
                                 child: Text(
@@ -382,8 +382,8 @@ class FoodAddView extends GetView<FoodAddController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 使用 SectionTitle 组件
-              Padding(
-                padding: const EdgeInsets.all(AppConstants.spacingLarge),
+              const Padding(
+                padding: EdgeInsets.all(AppConstants.spacingLarge),
                 child: SectionTitle(title: '合作企业', marginBottom: 0),
               ),
               const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -454,16 +454,16 @@ class FoodAddView extends GetView<FoodAddController> {
                               AppConstants.radiusSmall - 2,
                             ),
                           ),
-                          child: Row(
+                          child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.add,
                                 size: 18,
                                 color: Color(0xFF3C6FD1),
                               ),
-                              const SizedBox(width: AppConstants.spacingSmall),
-                              const Text(
+                              SizedBox(width: AppConstants.spacingSmall),
+                              Text(
                                 '添加合作企业',
                                 style: TextStyle(color: Color(0xFF3C6FD1)),
                               ),
@@ -492,8 +492,8 @@ class FoodAddView extends GetView<FoodAddController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 使用 SectionTitle 组件
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '文件上传', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -582,7 +582,7 @@ class FoodAddView extends GetView<FoodAddController> {
                         height: 28,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.black.withOpacity(0.6),
+                          color: Colors.black.withValues(alpha: 0.6),
                         ),
                         child: const Icon(
                           Icons.visibility,
@@ -755,14 +755,14 @@ class FoodAddView extends GetView<FoodAddController> {
   }
 
   Widget _buildPlaceholder() {
-    return Column(
+    return const Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           '+',
           style: TextStyle(fontSize: 32, color: Color(0xFF999999)),
         ),
-        const Text(
+        Text(
           '上传',
           style: TextStyle(fontSize: 12, color: Color(0xFF666666)),
         ),
