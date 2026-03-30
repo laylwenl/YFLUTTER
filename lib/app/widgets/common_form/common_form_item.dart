@@ -633,6 +633,7 @@ class _CommonFormItemState extends State<CommonFormItem> {
           // 选择区域
           Expanded(
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: widget.isEdit ? widget.onTap : null,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
