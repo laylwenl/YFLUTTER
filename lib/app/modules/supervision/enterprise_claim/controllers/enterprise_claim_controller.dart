@@ -1,19 +1,20 @@
 import 'dart:async';
+
 import 'package:bruno/bruno.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/organization_model.dart';
 import '../../../../data/models/supplier_model.dart';
-import '../../../../data/repositories/organization_repository.dart';
 import '../../../../data/repositories/enterprise_repository.dart';
+import '../../../../data/repositories/organization_repository.dart';
 import '../../../../routes/app_pages.dart';
-import '../../../../core/utils/app_logger.dart';
 
 class EnterpriseClaimController extends GetxController {
-  final OrganizationRepository _organizationRepository =
-      OrganizationRepository();
+  final OrganizationRepository _organizationRepository = OrganizationRepository();
   final EnterpriseRepository _enterpriseRepository = EnterpriseRepository();
 
   // 组织机构数据
@@ -81,19 +82,17 @@ class EnterpriseClaimController extends GetxController {
       final tree = await _organizationRepository.getOrganizationTree();
       organizationTree.value = tree;
     } on ApiException catch (e) {
-      BrnToast.show(e.message, Get.context!);
+      ToastUtil.error(e.message);
     } catch (e, stackTrace) {
       AppLogger.e('加载组织机构失败: $e', error: e, stackTrace: stackTrace);
-      BrnToast.show('加载组织机构失败', Get.context!);
+      ToastUtil.error('加载组织机构失败');
     } finally {
       isLoading.value = false;
     }
   }
 
   /// 将组织机构树转换为树形选择器数据格式
-  List<Map<String, dynamic>> _convertToTreeData(
-    List<OrganizationModel> organizations,
-  ) {
+  List<Map<String, dynamic>> _convertToTreeData(List<OrganizationModel> organizations) {
     return organizations.map((org) => _buildTreeNode(org)).toList();
   }
 
@@ -112,20 +111,18 @@ class EnterpriseClaimController extends GetxController {
   Future<void> selectOrganization(BuildContext context) async {
     // 如果正在加载，提示用户等待
     if (isLoading.value) {
-      BrnToast.show('组织机构数据加载中，请稍候...', context);
+      ToastUtil.warning('组织机构数据加载中，请稍候...');
       return;
     }
 
     // 如果加载完成但数据为空，提示错误
     if (organizationTree.isEmpty) {
-      BrnToast.show('组织机构数据加载失败，请返回重试', context);
+      ToastUtil.error('组织机构数据加载失败，请返回重试');
       return;
     }
 
     final treeData = _convertToTreeData(organizationTree);
-    final currentSelectedIds = selectedOrganizations
-        .map((e) => e['id'])
-        .toList();
+    final currentSelectedIds = selectedOrganizations.map((e) => e['id']).toList();
 
     await Get.toNamed(
       Routes.TREE_SELECTOR,
@@ -152,15 +149,11 @@ class EnterpriseClaimController extends GetxController {
   /// 加载组织机构下已认领的企业列表
   Future<void> _loadOrgEnterprises(int orgId) async {
     try {
-
       // 显示加载提示
       isLoading.value = true;
 
       // 调用接口获取企业列表
-      final enterprises = await _enterpriseRepository.getOrgEnterpriseList(
-        orgId: orgId,
-      );
-
+      final enterprises = await _enterpriseRepository.getOrgEnterpriseList(orgId: orgId);
 
       // 更新已选企业列表
       selectedEnterprises.value = enterprises;
@@ -169,11 +162,11 @@ class EnterpriseClaimController extends GetxController {
       _filterEnterprises();
 
       if (enterprises.isNotEmpty) {
-        BrnToast.show('已加载 ${enterprises.length} 家已认领企业', Get.context!);
+        ToastUtil.info('已加载 ${enterprises.length} 家已认领企业');
       }
     } catch (e, stackTrace) {
       AppLogger.e('加载企业列表失败: $e', error: e, stackTrace: stackTrace);
-      BrnToast.show('加载企业列表失败', Get.context!);
+      ToastUtil.error('加载企业列表失败');
       // 清空企业列表
       selectedEnterprises.clear();
     } finally {
@@ -189,7 +182,6 @@ class EnterpriseClaimController extends GetxController {
 
   /// 选择企业
   Future<void> selectEnterprises(BuildContext context) async {
-
     // 先获取已认领的企业ID列表
     List<int> disabledEnterpriseIds = [];
 
@@ -200,17 +192,13 @@ class EnterpriseClaimController extends GetxController {
         final firstOrgId = selectedOrganizations.first['id'] as int?;
 
         if (firstOrgId != null) {
-          disabledEnterpriseIds = await _enterpriseRepository.getOrgEnterprises(
-            orgId: firstOrgId,
-          );
-        } else {
-        }
+          disabledEnterpriseIds = await _enterpriseRepository.getOrgEnterprises(orgId: firstOrgId);
+        } else {}
       } catch (e, stackTrace) {
         AppLogger.e('获取已认领企业列表失败: $e', error: e, stackTrace: stackTrace);
         // 继续执行，只是不禁用任何项
       }
-    } else {
-    }
+    } else {}
 
     final currentSelectedIds = selectedEnterprises.map((e) => e.id).toList();
 
@@ -226,17 +214,16 @@ class EnterpriseClaimController extends GetxController {
           final enterpriseId = item['id'] as int;
           final enterpriseName = item['name'] as String;
 
-
           try {
-            final claimedOrgs = await _enterpriseRepository
-                .checkEnterpriseClaimedByOthers(enterpriseId: enterpriseId);
+            final claimedOrgs = await _enterpriseRepository.checkEnterpriseClaimedByOthers(
+              enterpriseId: enterpriseId,
+            );
 
             if (claimedOrgs.isNotEmpty) {
               // 已被其他监管所认领，显示确认对话框
               final org = claimedOrgs.first;
               final orgName = org['name'] as String;
               final orgPhone = org['phone'] as String;
-
 
               // 显示确认对话框
               final confirmed = await _showClaimConfirmDialog(
@@ -257,23 +244,18 @@ class EnterpriseClaimController extends GetxController {
           }
         },
         'onSearch': (String keyword, int pageNum, int pageSize) async {
-
           final result = await _enterpriseRepository.getEnterpriseList(
             pageNum: pageNum,
             pageSize: pageSize,
             name: keyword.isEmpty ? null : keyword,
           );
 
-
           return {
-            'list': result.list
-                .map((e) => {'id': e.id, 'name': e.name})
-                .toList(),
+            'list': result.list.map((e) => {'id': e.id, 'name': e.name}).toList(),
             'total': result.total,
           };
         },
         'onConfirm': (List<Map<String, dynamic>> selected) async {
-
           // 获取分页选择器返回的所有选中ID（包括跨页面的）
           final returnedIds = selected.map((e) => e['id'] as int).toSet();
 
@@ -295,8 +277,7 @@ class EnterpriseClaimController extends GetxController {
           final newEnterprises = <SupplierModel>[];
           for (final id in idsToAdd) {
             try {
-              final enterprise = await _enterpriseRepository
-                  .getEnterpriseDetail(id);
+              final enterprise = await _enterpriseRepository.getEnterpriseDetail(id);
               newEnterprises.add(enterprise);
             } catch (e, stackTrace) {
               AppLogger.e('获取企业详情失败: id=$id, error=$e', error: e, stackTrace: stackTrace);
@@ -304,14 +285,10 @@ class EnterpriseClaimController extends GetxController {
           }
 
           // 合并：保留的 + 新增的
-          selectedEnterprises.value = [
-            ...remainingEnterprises,
-            ...newEnterprises,
-          ];
+          selectedEnterprises.value = [...remainingEnterprises, ...newEnterprises];
 
           // 同步更新过滤列表
           _filterEnterprises();
-
         },
       },
     );
@@ -326,7 +303,6 @@ class EnterpriseClaimController extends GetxController {
 
   /// 提交认领
   Future<void> handleSubmit() async {
-
     // 验证
     if (selectedOrganizations.isEmpty) {
       ToastUtil.warning('请选择组织机构');
@@ -338,7 +314,6 @@ class EnterpriseClaimController extends GetxController {
       return;
     }
 
-
     try {
       isSubmitting.value = true;
 
@@ -346,17 +321,10 @@ class EnterpriseClaimController extends GetxController {
       final orgId = selectedOrganizations.first['id'] as int;
 
       // 获取企业ID列表
-      final enterpriseIds = selectedEnterprises
-          .map((e) => e.id)
-          .whereType<int>()
-          .toList();
-
+      final enterpriseIds = selectedEnterprises.map((e) => e.id).whereType<int>().toList();
 
       // 调用批量认领接口
-      await _enterpriseRepository.batchClaimEnterprises(
-        orgId: orgId,
-        enterpriseIds: enterpriseIds,
-      );
+      await _enterpriseRepository.batchClaimEnterprises(orgId: orgId, enterpriseIds: enterpriseIds);
 
       ToastUtil.success('认领成功');
 
