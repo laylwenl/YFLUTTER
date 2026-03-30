@@ -2,20 +2,15 @@ import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_constants.dart';
 
 class QuestionStatsTable extends StatelessWidget {
+
+  const QuestionStatsTable({
+    required this.singleCount, required this.multiCount, required this.judgeCount, required this.essayCount, required this.totalCount, super.key,
+  });
   final int singleCount;
   final int multiCount;
   final int judgeCount;
   final int essayCount;
   final int totalCount;
-
-  const QuestionStatsTable({
-    super.key,
-    required this.singleCount,
-    required this.multiCount,
-    required this.judgeCount,
-    required this.essayCount,
-    required this.totalCount,
-  });
 
   @override
   Widget build(BuildContext context) {

@@ -76,8 +76,8 @@ class ExamPaperController extends GetxController
   bool _hasAutoSubmitted = false;
 
   final List<Map<String, dynamic>> _abnormalBehaviors = [];
-  int _backgroundCount = 0;
-  int _disconnectCount = 0;
+  final int _backgroundCount = 0;
+  final int _disconnectCount = 0;
 
   @override
   void onInit() {

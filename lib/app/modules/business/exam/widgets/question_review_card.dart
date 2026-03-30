@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 /// 题目选项显示
 class QuestionOptionDisplay {
-  final String key;
-  final String text;
 
   const QuestionOptionDisplay({required this.key, required this.text});
+  final String key;
+  final String text;
 }
 
 /// 选项状态枚举
@@ -13,6 +13,12 @@ enum OptionState { normal, correct, wrong, missed }
 
 /// 错题卡片组件
 class QuestionReviewCard extends StatefulWidget {
+
+  const QuestionReviewCard({
+    required this.order, required this.typeLabel, required this.scoreLabel, required this.question, required this.options, required this.userAnswer, required this.correctAnswer, super.key,
+    this.analysis,
+    this.showDecoration = true,
+  });
   final int order;
   final String typeLabel;
   final String scoreLabel;
@@ -22,19 +28,6 @@ class QuestionReviewCard extends StatefulWidget {
   final String correctAnswer;
   final String? analysis;
   final bool showDecoration;
-
-  const QuestionReviewCard({
-    super.key,
-    required this.order,
-    required this.typeLabel,
-    required this.scoreLabel,
-    required this.question,
-    required this.options,
-    required this.userAnswer,
-    required this.correctAnswer,
-    this.analysis,
-    this.showDecoration = true,
-  });
 
   @override
   State<QuestionReviewCard> createState() => _QuestionReviewCardState();

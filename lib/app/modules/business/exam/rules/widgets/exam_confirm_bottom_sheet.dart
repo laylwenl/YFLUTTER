@@ -3,16 +3,13 @@ import '../../../../../core/constants/app_constants.dart';
 
 /// 考试确认底部弹出框
 class ExamConfirmBottomSheet extends StatelessWidget {
+
+  const ExamConfirmBottomSheet({
+    required this.attemptNo, required this.remainingAttempts, required this.onConfirm, super.key,
+  });
   final int attemptNo;
   final int remainingAttempts;
   final VoidCallback onConfirm;
-
-  const ExamConfirmBottomSheet({
-    super.key,
-    required this.attemptNo,
-    required this.remainingAttempts,
-    required this.onConfirm,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +20,7 @@ class ExamConfirmBottomSheet extends StatelessWidget {
       ),
       child: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(AppConstants.spacingLarge),
+          padding: const EdgeInsets.all(AppConstants.spacingLarge),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -37,7 +34,7 @@ class ExamConfirmBottomSheet extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: AppConstants.spacingLarge),
+              const SizedBox(height: AppConstants.spacingLarge),
 
               // 考试次数和机会信息
               RichText(
@@ -72,11 +69,11 @@ class ExamConfirmBottomSheet extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: AppConstants.spacingLarge),
+              const SizedBox(height: AppConstants.spacingLarge),
 
               // 提示信息
               Container(
-                padding: EdgeInsets.all(AppConstants.spacingMedium),
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFEF2F2),
                   borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
@@ -95,7 +92,7 @@ class ExamConfirmBottomSheet extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: AppConstants.spacingLarge),
+              const SizedBox(height: AppConstants.spacingLarge),
 
               // 按钮组
               Row(
@@ -122,7 +119,7 @@ class ExamConfirmBottomSheet extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(width: AppConstants.spacingSmall),
+                  const SizedBox(width: AppConstants.spacingSmall),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {

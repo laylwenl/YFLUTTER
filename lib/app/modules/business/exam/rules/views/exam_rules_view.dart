@@ -12,7 +12,7 @@ class ExamRulesView extends GetView<ExamRulesController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: CommonAppBar(title: '考试须知'),
+      appBar: const CommonAppBar(title: '考试须知'),
       body: Obx(() {
         final exam = controller.examData.value;
         if (exam == null) {
@@ -30,14 +30,14 @@ class ExamRulesView extends GetView<ExamRulesController> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(AppConstants.spacingMedium),
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 考试名称 - 使用自定义样式
                     Container(
                       width: double.infinity,
-                      padding: EdgeInsets.all(AppConstants.spacingMedium),
+                      padding: const EdgeInsets.all(AppConstants.spacingMedium),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(
@@ -62,11 +62,11 @@ class ExamRulesView extends GetView<ExamRulesController> {
                       ),
                     ),
 
-                    SizedBox(height: AppConstants.spacingMedium),
+                    const SizedBox(height: AppConstants.spacingMedium),
 
                     // 考试信息卡片
                     Container(
-                      padding: EdgeInsets.all(AppConstants.spacingMedium),
+                      padding: const EdgeInsets.all(AppConstants.spacingMedium),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(
@@ -83,7 +83,7 @@ class ExamRulesView extends GetView<ExamRulesController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SectionTitle(
+                          const SectionTitle(
                             title: '考试信息',
                             marginBottom: AppConstants.spacingMedium,
                           ),
@@ -103,8 +103,8 @@ class ExamRulesView extends GetView<ExamRulesController> {
                             label: '及格分数：',
                             value: '${examInfo.passScore ?? 0}分',
                           ),
-                          ExamInfoRow(label: '考试类型：', value: '常规考试'),
-                          ExamInfoRow(label: '考试范围：', value: '完全公开'),
+                          const ExamInfoRow(label: '考试类型：', value: '常规考试'),
+                          const ExamInfoRow(label: '考试范围：', value: '完全公开'),
                           ExamInfoRow(
                             label: '难度等级：',
                             value: examInfo.difficultyLevelName ?? '简单',
@@ -118,11 +118,11 @@ class ExamRulesView extends GetView<ExamRulesController> {
                       ),
                     ),
 
-                    SizedBox(height: AppConstants.spacingMedium),
+                    const SizedBox(height: AppConstants.spacingMedium),
 
                     // 考试规则卡片
                     Container(
-                      padding: EdgeInsets.all(AppConstants.spacingMedium),
+                      padding: const EdgeInsets.all(AppConstants.spacingMedium),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(
@@ -139,7 +139,7 @@ class ExamRulesView extends GetView<ExamRulesController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SectionTitle(
+                          const SectionTitle(
                             title: '考试规则',
                             marginBottom: AppConstants.spacingMedium,
                           ),
@@ -172,7 +172,7 @@ class ExamRulesView extends GetView<ExamRulesController> {
               ),
               child: SafeArea(
                 child: Padding(
-                  padding: EdgeInsets.all(AppConstants.spacingMedium),
+                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
                   child: SizedBox(
                     width: double.infinity,
                     height: 44,
@@ -211,7 +211,7 @@ class ExamRulesView extends GetView<ExamRulesController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
+          padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
           child: Text(
             text,
             style: const TextStyle(
@@ -221,7 +221,7 @@ class ExamRulesView extends GetView<ExamRulesController> {
             ),
           ),
         ),
-        if (showDivider) Divider(height: 1, color: const Color(0xFFF3F4F6)),
+        if (showDivider) const Divider(height: 1, color: Color(0xFFF3F4F6)),
       ],
     );
   }

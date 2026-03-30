@@ -75,7 +75,7 @@ class ExamPaperView extends GetView<ExamPaperController> {
             children: [
               // 题目统计表格
               Padding(
-                padding: EdgeInsets.all(AppConstants.spacingMedium),
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
                 child: QuestionStatsTable(
                   singleCount: controller.typeStats['single'] ?? 0,
                   multiCount: controller.typeStats['multi'] ?? 0,
@@ -88,7 +88,7 @@ class ExamPaperView extends GetView<ExamPaperController> {
               // 题目卡片区域
               Expanded(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: AppConstants.spacingMedium,
                   ),
                   child: Obx(() {
@@ -133,7 +133,7 @@ class ExamPaperView extends GetView<ExamPaperController> {
                 ),
                 child: SafeArea(
                   child: Padding(
-                    padding: EdgeInsets.all(AppConstants.spacingMedium),
+                    padding: const EdgeInsets.all(AppConstants.spacingMedium),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -146,7 +146,7 @@ class ExamPaperView extends GetView<ExamPaperController> {
                                 controller.answeredCount.value,
                                 const Color(0xFF2563EB),
                               ),
-                              SizedBox(width: AppConstants.spacingMedium),
+                              const SizedBox(width: AppConstants.spacingMedium),
                               _buildStatusItem(
                                 '未答',
                                 controller.unansweredCount,
@@ -155,7 +155,7 @@ class ExamPaperView extends GetView<ExamPaperController> {
                             ],
                           ),
                         ),
-                        SizedBox(height: AppConstants.spacingSmall),
+                        const SizedBox(height: AppConstants.spacingSmall),
                         // 交卷按钮
                         SizedBox(
                           width: double.infinity,

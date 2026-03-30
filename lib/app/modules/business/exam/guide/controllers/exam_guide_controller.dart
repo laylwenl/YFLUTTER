@@ -35,7 +35,7 @@ class ExamGuideController extends GetxController {
 
   /// 开始引导
   void startGuide(BuildContext context) {
-    Timer(Duration(milliseconds: 300), () {
+    Timer(const Duration(milliseconds: 300), () {
       guide.start(context);
     });
   }

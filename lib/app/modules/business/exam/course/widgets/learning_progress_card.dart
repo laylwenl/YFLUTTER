@@ -3,25 +3,21 @@ import '../../../../../core/constants/app_constants.dart';
 
 /// 正在学习的课程进度卡片
 class LearningProgressCard extends StatelessWidget {
+
+  const LearningProgressCard({
+    required this.title, required this.courseName, required this.progress, required this.onContinue, super.key,
+  });
   final String title;
   final String courseName;
   final int progress;
   final VoidCallback onContinue;
 
-  const LearningProgressCard({
-    super.key,
-    required this.title,
-    required this.courseName,
-    required this.progress,
-    required this.onContinue,
-  });
-
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: AppConstants.spacingMedium),
+      margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFF3C9CFF), Color(0xFF2A62FF)],
@@ -29,9 +25,9 @@ class LearningProgressCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         boxShadow: [
           BoxShadow(
-            color: Color(0xFF3C9CFF).withValues(alpha: 0.3),
+            color: const Color(0xFF3C9CFF).withValues(alpha: 0.3),
             blurRadius: 16,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -76,7 +72,7 @@ class LearningProgressCard extends StatelessWidget {
             ),
             // 内容
             Padding(
-              padding: EdgeInsets.all(AppConstants.spacingLarge),
+              padding: const EdgeInsets.all(AppConstants.spacingLarge),
               child: Row(
                 children: [
                   // 左侧内容
@@ -86,13 +82,13 @@ class LearningProgressCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
                         ),
-                        SizedBox(height: AppConstants.spacingSmall),
+                        const SizedBox(height: AppConstants.spacingSmall),
                         Text(
                           courseName,
                           style: TextStyle(
@@ -100,7 +96,7 @@ class LearningProgressCard extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.9),
                           ),
                         ),
-                        SizedBox(height: AppConstants.spacingSmall),
+                        const SizedBox(height: AppConstants.spacingSmall),
                         Text(
                           '学习进度 $progress%',
                           style: TextStyle(
@@ -108,11 +104,11 @@ class LearningProgressCard extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.85),
                           ),
                         ),
-                        SizedBox(height: AppConstants.spacingMedium),
+                        const SizedBox(height: AppConstants.spacingMedium),
                         GestureDetector(
                           onTap: onContinue,
                           child: Container(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: AppConstants.spacingLarge,
                               vertical: AppConstants.spacingSmall,
                             ),
@@ -120,7 +116,7 @@ class LearningProgressCard extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.25),
                               borderRadius: BorderRadius.circular(25),
                             ),
-                            child: Text(
+                            child: const Text(
                               '继续学习',
                               style: TextStyle(
                                 fontSize: 14,
@@ -171,13 +167,13 @@ class LearningProgressCard extends StatelessWidget {
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.2),
                   blurRadius: 8,
-                  offset: Offset(0, 2),
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
             child: Container(
-              margin: EdgeInsets.all(8),
-              decoration: BoxDecoration(
+              margin: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -185,7 +181,7 @@ class LearningProgressCard extends StatelessWidget {
                   colors: [Colors.white, Color(0xFFE8F4FF)],
                 ),
               ),
-              child: Icon(Icons.play_arrow, color: Color(0xFF3C9CFF), size: 20),
+              child: const Icon(Icons.play_arrow, color: Color(0xFF3C9CFF), size: 20),
             ),
           ),
         ],
@@ -200,7 +196,7 @@ class LearningProgressCard extends StatelessWidget {
   Widget _buildRipple(double size, int delay) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
-      duration: Duration(milliseconds: 2500),
+      duration: const Duration(milliseconds: 2500),
       builder: (context, value, child) {
         return Container(
           width: size * (0.85 + value * 0.45),

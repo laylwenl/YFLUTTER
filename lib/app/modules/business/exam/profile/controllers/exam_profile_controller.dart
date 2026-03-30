@@ -108,6 +108,6 @@ class ExamProfileController extends GetxController {
       seconds = int.tryParse(duration) ?? 0;
     }
     final hours = (seconds / 3600).toStringAsFixed(1);
-    return '${hours}小时';
+    return '$hours小时';
   }
 }

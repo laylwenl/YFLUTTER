@@ -12,7 +12,7 @@ class ExamTestView extends GetView<ExamTestController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppBar(title: '考试中心', showLeading: false),
+      appBar: const CommonAppBar(title: '考试中心', showLeading: false),
       body: SafeArea(
         child: Column(
           children: [

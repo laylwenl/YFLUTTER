@@ -18,7 +18,7 @@ class UserInfoCard extends StatelessWidget {
       final avatarUrl = AvatarUtil.resolveAvatar(user?.avatar);
 
       return Container(
-        padding: EdgeInsets.all(AppConstants.radiusMedium),
+        padding: const EdgeInsets.all(AppConstants.radiusMedium),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -45,12 +45,12 @@ class UserInfoCard extends StatelessWidget {
                     ? Image.network(
                         avatarUrl,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _buildDefaultAvatar(),
+                        errorBuilder: (_, _, _) => _buildDefaultAvatar(),
                       )
                     : _buildDefaultAvatar(),
               ),
             ),
-            SizedBox(width: AppConstants.spacingLarge),
+            const SizedBox(width: AppConstants.spacingLarge),
             // 用户信息
             Expanded(
               child: Column(
@@ -64,7 +64,7 @@ class UserInfoCard extends StatelessWidget {
                       color: Color(0xFF1F2937),
                     ),
                   ),
-                  SizedBox(height: AppConstants.spacingXSmall),
+                  const SizedBox(height: AppConstants.spacingXSmall),
                   Text(
                     enterprise?.name ?? '',
                     style: const TextStyle(

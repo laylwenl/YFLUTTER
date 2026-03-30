@@ -4,14 +4,12 @@ import '../../../../../data/models/exam_model.dart';
 
 /// 培训课程卡片（单个卡片，不是横向滚动）
 class TrainingCourseCard extends StatelessWidget {
-  final TrainingCourse course;
-  final VoidCallback onTap;
 
   const TrainingCourseCard({
-    super.key,
-    required this.course,
-    required this.onTap,
+    required this.course, required this.onTap, super.key,
   });
+  final TrainingCourse course;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +20,7 @@ class TrainingCourseCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
           boxShadow: [
             BoxShadow(
-              color: Color(0xFF3C9CFF).withValues(alpha: 0.2),
+              color: const Color(0xFF3C9CFF).withValues(alpha: 0.2),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -42,7 +40,7 @@ class TrainingCourseCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
@@ -54,7 +52,7 @@ class TrainingCourseCard extends StatelessWidget {
                   )
                 else
                   Container(
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -79,14 +77,14 @@ class TrainingCourseCard extends StatelessWidget {
 
                 // 内容
                 Padding(
-                  padding: EdgeInsets.all(AppConstants.spacingLarge),
+                  padding: const EdgeInsets.all(AppConstants.spacingLarge),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // 标题和分类放在顶部
                       Text(
                         course.title,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -95,7 +93,7 @@ class TrainingCourseCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (course.category != null) ...[
-                        SizedBox(height: 6),
+                        const SizedBox(height: 6),
                         Text(
                           course.category!,
                           style: TextStyle(
@@ -107,13 +105,13 @@ class TrainingCourseCard extends StatelessWidget {
                         ),
                       ],
 
-                      Spacer(),
+                      const Spacer(),
 
                       // "开始学习"按钮放在右侧
                       Align(
                         alignment: Alignment.centerRight,
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: AppConstants.spacingMedium,
                             vertical: AppConstants.spacingXSmall,
                           ),
@@ -121,7 +119,7 @@ class TrainingCourseCard extends StatelessWidget {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Text(
+                          child: const Text(
                             '开始学习',
                             style: TextStyle(
                               fontSize: 14,

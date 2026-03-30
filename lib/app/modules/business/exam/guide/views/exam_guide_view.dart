@@ -23,18 +23,18 @@ class ExamGuideView extends GetView<ExamGuideController> {
       },
       child: Scaffold(
         backgroundColor: const Color(0xFFF7F9FF),
-        appBar: CommonAppBar(title: '培训考试系统', showLeading: false),
+        appBar: const CommonAppBar(title: '培训考试系统', showLeading: false),
         body: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(AppConstants.radiusMedium),
+                padding: const EdgeInsets.all(AppConstants.radiusMedium),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 欢迎区域
                     _buildWelcomeSection(),
-                    SizedBox(height: AppConstants.radiusMedium),
+                    const SizedBox(height: AppConstants.radiusMedium),
 
                     // 功能介绍卡片
                     _buildFeatureCard(
@@ -44,7 +44,7 @@ class ExamGuideView extends GetView<ExamGuideController> {
                       description: '丰富的在线培训课程，随时随地学习食品安全知识',
                       color: const Color(0xFF3C9CFF),
                     ),
-                    SizedBox(height: AppConstants.spacingMedium),
+                    const SizedBox(height: AppConstants.spacingMedium),
 
                     _buildFeatureCard(
                       key: controller.guide.keys[1],
@@ -53,7 +53,7 @@ class ExamGuideView extends GetView<ExamGuideController> {
                       description: '实时跟踪学习进度，掌握学习情况',
                       color: const Color(0xFF10B981),
                     ),
-                    SizedBox(height: AppConstants.spacingMedium),
+                    const SizedBox(height: AppConstants.spacingMedium),
 
                     _buildFeatureCard(
                       key: controller.guide.keys[2],
@@ -62,7 +62,7 @@ class ExamGuideView extends GetView<ExamGuideController> {
                       description: '完成培训后参加考试，获取从业资格证书',
                       color: const Color(0xFFF59E0B),
                     ),
-                    SizedBox(height: AppConstants.spacingMedium),
+                    const SizedBox(height: AppConstants.spacingMedium),
 
                     _buildFeatureCard(
                       key: controller.guide.keys[3],
@@ -87,7 +87,7 @@ class ExamGuideView extends GetView<ExamGuideController> {
   Widget _buildWelcomeSection() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(AppConstants.radiusMedium),
+      padding: const EdgeInsets.all(AppConstants.radiusMedium),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF3C9CFF), Color(0xFF2563EB)],
@@ -96,12 +96,12 @@ class ExamGuideView extends GetView<ExamGuideController> {
         ),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
       ),
-      child: Column(
+      child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.waving_hand, size: 48, color: Colors.white),
+          Icon(Icons.waving_hand, size: 48, color: Colors.white),
           SizedBox(height: AppConstants.radiusMedium),
-          const Text(
+          Text(
             '欢迎使用培训考试系统',
             style: TextStyle(
               fontSize: 24,
@@ -110,7 +110,7 @@ class ExamGuideView extends GetView<ExamGuideController> {
             ),
           ),
           SizedBox(height: AppConstants.radiusMedium),
-          const Text(
+          Text(
             '提升食品安全知识，保障从业资质',
             style: TextStyle(fontSize: 14, color: Colors.white70),
           ),
@@ -129,7 +129,7 @@ class ExamGuideView extends GetView<ExamGuideController> {
   }) {
     return Container(
       key: key,
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -152,7 +152,7 @@ class ExamGuideView extends GetView<ExamGuideController> {
             ),
             child: Icon(icon, color: color, size: 24),
           ),
-          SizedBox(width: AppConstants.spacingMedium),
+          const SizedBox(width: AppConstants.spacingMedium),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,7 +165,7 @@ class ExamGuideView extends GetView<ExamGuideController> {
                     color: Color(0xFF333333),
                   ),
                 ),
-                SizedBox(height: AppConstants.spacingMedium),
+                const SizedBox(height: AppConstants.spacingMedium),
                 Text(
                   description,
                   style: const TextStyle(
@@ -184,7 +184,7 @@ class ExamGuideView extends GetView<ExamGuideController> {
   /// 构建吸底按钮
   Widget _buildBottomButton() {
     return Container(
-      padding: EdgeInsets.all(AppConstants.radiusMedium),
+      padding: const EdgeInsets.all(AppConstants.radiusMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [

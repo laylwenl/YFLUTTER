@@ -58,7 +58,7 @@ class NoticeDetailController extends GetxController {
       await fetchAttachments();
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       Get.snackbar('错误', '获取详情失败');
     } finally {
       isLoading.value = false;
@@ -152,7 +152,7 @@ class NoticeDetailController extends GetxController {
       } else {
         ToastUtil.error(result['message'] ?? '下载失败');
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 确保关闭加载对话框
       try {
         Navigator.of(dialogContext, rootNavigator: true).pop();

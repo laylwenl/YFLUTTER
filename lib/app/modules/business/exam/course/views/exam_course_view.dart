@@ -16,7 +16,7 @@ class ExamCourseView extends StatelessWidget {
     final controller = Get.find<ExamCourseController>();
 
     return Scaffold(
-      appBar: CommonAppBar(title: '课程学习', showLeading: false),
+      appBar: const CommonAppBar(title: '课程学习', showLeading: false),
       body: SafeArea(
         child: Column(
           children: [
@@ -26,7 +26,7 @@ class ExamCourseView extends StatelessWidget {
                   // 正在学习的课程卡片
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.only(
+                      padding: const EdgeInsets.only(
                         top: AppConstants.spacingMedium,
                         left: AppConstants.spacingMedium,
                         right: AppConstants.spacingMedium,
@@ -41,7 +41,7 @@ class ExamCourseView extends StatelessWidget {
                             onContinue: controller.continueLearning,
                           );
                         }
-                        return SizedBox.shrink();
+                        return const SizedBox.shrink();
                       }),
                     ),
                   ),
@@ -49,7 +49,7 @@ class ExamCourseView extends StatelessWidget {
                   // 考试通知横幅
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: AppConstants.spacingMedium,
                       ),
                       child: Obx(
@@ -64,11 +64,11 @@ class ExamCourseView extends StatelessWidget {
                   // 培训课程区域
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: AppConstants.spacingMedium,
                       ),
                       child: Container(
-                        padding: EdgeInsets.all(AppConstants.spacingMedium),
+                        padding: const EdgeInsets.all(AppConstants.spacingMedium),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(
@@ -83,7 +83,7 @@ class ExamCourseView extends StatelessWidget {
                               marginBottom: AppConstants.spacingXSmall,
                               trailing: GestureDetector(
                                 onTap: controller.viewMoreCourses,
-                                child: Row(
+                                child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
@@ -102,7 +102,7 @@ class ExamCourseView extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Padding(
+                            const Padding(
                               padding: EdgeInsets.only(
                                 top: AppConstants.spacingXSmall,
                                 bottom: AppConstants.spacingMedium,
@@ -134,8 +134,8 @@ class ExamCourseView extends StatelessWidget {
                     pinned: true,
                     delegate: _SearchBarDelegate(
                       child: Container(
-                        color: Color(0xFFF5F5F5),
-                        padding: EdgeInsets.all(AppConstants.spacingMedium),
+                        color: const Color(0xFFF5F5F5),
+                        padding: const EdgeInsets.all(AppConstants.spacingMedium),
                         child: Container(
                           decoration: BoxDecoration(
                             color: Colors.white,
@@ -180,10 +180,10 @@ class ExamCourseView extends StatelessWidget {
                     pinned: true,
                     delegate: _TabBarDelegate(
                       tabBar: Container(
-                        margin: EdgeInsets.symmetric(
+                        margin: const EdgeInsets.symmetric(
                           horizontal: AppConstants.spacingMedium,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.vertical(
                             top: Radius.circular(AppConstants.radiusMedium),
@@ -196,20 +196,20 @@ class ExamCourseView extends StatelessWidget {
                           ),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.vertical(
+                          borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(AppConstants.radiusMedium),
                           ),
                           child: TabBar(
                             controller: controller.tabController,
-                            labelColor: Color(0xFF3C9CFF),
-                            unselectedLabelColor: Color(0xFF666666),
-                            indicatorColor: Color(0xFF3C9CFF),
+                            labelColor: const Color(0xFF3C9CFF),
+                            unselectedLabelColor: const Color(0xFF666666),
+                            indicatorColor: const Color(0xFF3C9CFF),
                             indicatorWeight: 2,
-                            labelStyle: TextStyle(
+                            labelStyle: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
-                            unselectedLabelStyle: TextStyle(
+                            unselectedLabelStyle: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.normal,
                             ),
@@ -231,13 +231,13 @@ class ExamCourseView extends StatelessWidget {
                       return SliverToBoxAdapter(
                         child: Container(
                           height: 300,
-                          margin: EdgeInsets.fromLTRB(
+                          margin: const EdgeInsets.fromLTRB(
                             AppConstants.spacingMedium,
                             0,
                             AppConstants.spacingMedium,
                             AppConstants.spacingMedium,
                           ),
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.vertical(
                               bottom: Radius.circular(
@@ -245,7 +245,7 @@ class ExamCourseView extends StatelessWidget {
                               ),
                             ),
                           ),
-                          child: Center(
+                          child: const Center(
                             child: CircularProgressIndicator(
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 Color(0xFF3C9CFF),
@@ -260,13 +260,13 @@ class ExamCourseView extends StatelessWidget {
                       return SliverToBoxAdapter(
                         child: Container(
                           height: 300,
-                          margin: EdgeInsets.fromLTRB(
+                          margin: const EdgeInsets.fromLTRB(
                             AppConstants.spacingMedium,
                             0,
                             AppConstants.spacingMedium,
                             AppConstants.spacingMedium,
                           ),
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.vertical(
                               bottom: Radius.circular(
@@ -274,7 +274,7 @@ class ExamCourseView extends StatelessWidget {
                               ),
                             ),
                           ),
-                          child: Center(
+                          child: const Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -300,13 +300,13 @@ class ExamCourseView extends StatelessWidget {
 
                     return SliverToBoxAdapter(
                       child: Container(
-                        margin: EdgeInsets.fromLTRB(
+                        margin: const EdgeInsets.fromLTRB(
                           AppConstants.spacingMedium,
                           0,
                           AppConstants.spacingMedium,
                           AppConstants.spacingMedium,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.vertical(
                             bottom: Radius.circular(AppConstants.radiusMedium),
@@ -320,13 +320,13 @@ class ExamCourseView extends StatelessWidget {
                                 onTap: () =>
                                     controller.viewNoticeDetail(notice),
                               );
-                            }).toList(),
+                            }),
                             // 加载更多指示器
                             if (controller.hasMore.value)
                               Builder(
                                 builder: (context) {
                                   Future.microtask(() => controller.loadMore());
-                                  return Padding(
+                                  return const Padding(
                                     padding: EdgeInsets.all(
                                       AppConstants.spacingLarge,
                                     ),
@@ -342,7 +342,7 @@ class ExamCourseView extends StatelessWidget {
                                 },
                               )
                             else
-                              Padding(
+                              const Padding(
                                 padding: EdgeInsets.all(
                                   AppConstants.spacingLarge,
                                 ),
@@ -373,9 +373,9 @@ class ExamCourseView extends StatelessWidget {
 
 // 搜索栏吸顶代理
 class _SearchBarDelegate extends SliverPersistentHeaderDelegate {
-  final Widget child;
 
   _SearchBarDelegate({required this.child});
+  final Widget child;
 
   @override
   double get minExtent => 72; // 增加高度以完全遮挡
@@ -400,9 +400,9 @@ class _SearchBarDelegate extends SliverPersistentHeaderDelegate {
 
 // Tab 栏吸顶代理
 class _TabBarDelegate extends SliverPersistentHeaderDelegate {
-  final Widget tabBar;
 
   _TabBarDelegate({required this.tabBar});
+  final Widget tabBar;
 
   @override
   double get minExtent => 48;

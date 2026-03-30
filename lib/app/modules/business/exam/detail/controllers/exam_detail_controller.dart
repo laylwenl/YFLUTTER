@@ -120,22 +120,14 @@ class ExamDetailController extends GetxController {
 
 /// 信息行数据
 class InfoRow {
-  final String label;
-  final String value;
 
   InfoRow({required this.label, required this.value});
+  final String label;
+  final String value;
 }
 
 /// 错题项
 class WrongQuestionItem {
-  final int order;
-  final String typeLabel;
-  final String scoreLabel;
-  final String question;
-  final List<QuestionOptionDisplay> options;
-  final String userAnswer;
-  final String correctAnswer;
-  final String analysis;
 
   WrongQuestionItem({
     required this.order,
@@ -147,4 +139,12 @@ class WrongQuestionItem {
     required this.correctAnswer,
     required this.analysis,
   });
+  final int order;
+  final String typeLabel;
+  final String scoreLabel;
+  final String question;
+  final List<QuestionOptionDisplay> options;
+  final String userAnswer;
+  final String correctAnswer;
+  final String analysis;
 }

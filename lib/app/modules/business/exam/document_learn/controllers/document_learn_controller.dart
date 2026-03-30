@@ -312,7 +312,7 @@ class DocumentLearnController extends GetxController
       builder: (BuildContext context) {
         return Container(
           height: MediaQuery.of(context).size.height * 0.6,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(AppConstants.radiusLarge),
@@ -322,7 +322,7 @@ class DocumentLearnController extends GetxController
             children: [
               // 标题栏
               Container(
-                padding: EdgeInsets.symmetric(
+                padding: const EdgeInsets.symmetric(
                   horizontal: AppConstants.spacingLarge,
                 ),
                 decoration: const BoxDecoration(
@@ -352,7 +352,7 @@ class DocumentLearnController extends GetxController
               Expanded(
                 child: ListView.builder(
                   itemCount: chapters.length,
-                  padding: EdgeInsets.all(AppConstants.spacingMedium),
+                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
                   itemBuilder: (context, index) {
                     final chapter = chapters[index];
                     final isActive = index == currentChapterIndex.value;
@@ -386,10 +386,10 @@ class DocumentLearnController extends GetxController
                       child: Opacity(
                         opacity: isUnlocked ? 1.0 : 0.5,
                         child: Container(
-                          margin: EdgeInsets.only(
+                          margin: const EdgeInsets.only(
                             bottom: AppConstants.spacingMedium,
                           ),
-                          padding: EdgeInsets.all(AppConstants.spacingMedium),
+                          padding: const EdgeInsets.all(AppConstants.spacingMedium),
                           decoration: BoxDecoration(
                             color: isActive
                                 ? const Color(0xFFEEF4FF)
@@ -415,11 +415,11 @@ class DocumentLearnController extends GetxController
                                     Row(
                                       children: [
                                         if (!isUnlocked)
-                                          Padding(
+                                          const Padding(
                                             padding: EdgeInsets.only(
                                               right: AppConstants.spacingSmall,
                                             ),
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.lock_outline,
                                               size: 16,
                                               color: Color(0xFF9CA3AF),
@@ -441,7 +441,7 @@ class DocumentLearnController extends GetxController
                                         ),
                                       ],
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       height: AppConstants.spacingXSmall,
                                     ),
                                     Row(
@@ -455,11 +455,11 @@ class DocumentLearnController extends GetxController
                                         ),
                                         if (chapter.learningProgress != null &&
                                             chapter.learningProgress! > 0) ...[
-                                          SizedBox(
+                                          const SizedBox(
                                             width: AppConstants.spacingMedium,
                                           ),
                                           Container(
-                                            padding: EdgeInsets.symmetric(
+                                            padding: const EdgeInsets.symmetric(
                                               horizontal:
                                                   AppConstants.spacingSmall,
                                               vertical: 2,
@@ -484,7 +484,7 @@ class DocumentLearnController extends GetxController
                                   ],
                                 ),
                               ),
-                              SizedBox(width: AppConstants.spacingMedium),
+                              const SizedBox(width: AppConstants.spacingMedium),
                               if (!isUnlocked)
                                 const Icon(
                                   Icons.lock,

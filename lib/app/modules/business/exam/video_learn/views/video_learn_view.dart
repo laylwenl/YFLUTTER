@@ -249,9 +249,9 @@ class _VideoLearnViewState extends State<VideoLearnView> {
 
 /// 自定义视频控制层（禁用快进快退和倍速）
 class _CustomVideoControls extends StatelessWidget {
-  final VideoLearnController controller;
 
   const _CustomVideoControls({required this.controller});
+  final VideoLearnController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -293,9 +293,9 @@ class _CustomVideoControls extends StatelessWidget {
 
 /// 视频进度条
 class _VideoProgressBar extends StatelessWidget {
-  final VideoLearnController controller;
 
   const _VideoProgressBar({required this.controller});
+  final VideoLearnController controller;
 
   String _formatTime(Duration duration) {
     final minutes = duration.inMinutes;

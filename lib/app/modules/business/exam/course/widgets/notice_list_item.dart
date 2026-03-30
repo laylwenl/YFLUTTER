@@ -4,10 +4,10 @@ import '../../../../../data/models/exam_model.dart';
 
 /// 通知列表项
 class NoticeListItem extends StatelessWidget {
+
+  const NoticeListItem({required this.notice, required this.onTap, super.key});
   final NoticeAnnouncement notice;
   final VoidCallback onTap;
-
-  const NoticeListItem({super.key, required this.notice, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +18,8 @@ class NoticeListItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(AppConstants.spacingMedium),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(AppConstants.spacingMedium),
+        decoration: const BoxDecoration(
           border: Border(
             bottom: BorderSide(color: Color(0xFFEEEEEE), width: 1),
           ),
@@ -35,7 +35,7 @@ class NoticeListItem extends StatelessWidget {
                   // 标题
                   Text(
                     notice.title,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF333333),
@@ -43,22 +43,22 @@ class NoticeListItem extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: AppConstants.spacingSmall),
+                  const SizedBox(height: AppConstants.spacingSmall),
 
                   // 阅读数和时间
                   Row(
                     children: [
                       Text(
                         '阅读 ${notice.readCount ?? 0}',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFF999999),
                         ),
                       ),
-                      SizedBox(width: AppConstants.spacingMedium),
+                      const SizedBox(width: AppConstants.spacingMedium),
                       Text(
                         notice.publishTime ?? notice.publishDate ?? '',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFF999999),
                         ),
@@ -71,7 +71,7 @@ class NoticeListItem extends StatelessWidget {
 
             // 右侧缩略图（只在有有效图片时显示）
             if (hasValidImage) ...[
-              SizedBox(width: AppConstants.spacingMedium),
+              const SizedBox(width: AppConstants.spacingMedium),
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
                 child: Image.network(
@@ -81,7 +81,7 @@ class NoticeListItem extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     // 图片加载失败时返回空容器（不显示）
-                    return SizedBox.shrink();
+                    return const SizedBox.shrink();
                   },
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress == null) return child;
@@ -89,8 +89,8 @@ class NoticeListItem extends StatelessWidget {
                     return Container(
                       width: 80,
                       height: 60,
-                      color: Color(0xFFF5F5F5),
-                      child: Center(
+                      color: const Color(0xFFF5F5F5),
+                      child: const Center(
                         child: SizedBox(
                           width: 20,
                           height: 20,

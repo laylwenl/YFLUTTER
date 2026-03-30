@@ -3,6 +3,12 @@ import '../../../../../core/constants/app_constants.dart';
 import '../../../../../data/models/exam/exam_paper_model.dart';
 
 class QuestionCard extends StatelessWidget {
+
+  const QuestionCard({
+    required this.question, required this.currentIndex, required this.totalQuestions, required this.currentAnswer, required this.onSelect, required this.onEssayInput, super.key,
+    this.onPrev,
+    this.onNext,
+  });
   final QuestionItem question;
   final int currentIndex;
   final int totalQuestions;
@@ -11,18 +17,6 @@ class QuestionCard extends StatelessWidget {
   final Function(String, int) onEssayInput;
   final VoidCallback? onPrev;
   final VoidCallback? onNext;
-
-  const QuestionCard({
-    super.key,
-    required this.question,
-    required this.currentIndex,
-    required this.totalQuestions,
-    required this.currentAnswer,
-    required this.onSelect,
-    required this.onEssayInput,
-    this.onPrev,
-    this.onNext,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +35,7 @@ class QuestionCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -52,7 +46,7 @@ class QuestionCard extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(
+                    padding: const EdgeInsets.symmetric(
                       horizontal: AppConstants.spacingMedium,
                       vertical: AppConstants.spacingSmall,
                     ),
@@ -71,9 +65,9 @@ class QuestionCard extends StatelessWidget {
                     ),
                   ),
                   if (question.score != null) ...[
-                    SizedBox(width: AppConstants.spacingSmall),
+                    const SizedBox(width: AppConstants.spacingSmall),
                     Container(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: AppConstants.spacingMedium,
                         vertical: AppConstants.spacingSmall,
                       ),
@@ -101,7 +95,7 @@ class QuestionCard extends StatelessWidget {
             ],
           ),
 
-          SizedBox(height: AppConstants.spacingMedium),
+          const SizedBox(height: AppConstants.spacingMedium),
 
           // 题目内容
           Text(
@@ -114,7 +108,7 @@ class QuestionCard extends StatelessWidget {
             ),
           ),
 
-          SizedBox(height: AppConstants.spacingMedium),
+          const SizedBox(height: AppConstants.spacingMedium),
 
           // 选项或输入框
           if (type != 'essay')
@@ -122,7 +116,7 @@ class QuestionCard extends StatelessWidget {
           else
             _buildEssayInput(),
 
-          SizedBox(height: AppConstants.spacingMedium),
+          const SizedBox(height: AppConstants.spacingMedium),
 
           // 上一题/下一题按钮
           Row(
@@ -152,7 +146,7 @@ class QuestionCard extends StatelessWidget {
                   ),
                 ),
               if (onPrev != null && onNext != null)
-                SizedBox(width: AppConstants.spacingSmall),
+                const SizedBox(width: AppConstants.spacingSmall),
               if (onNext != null)
                 Expanded(
                   child: ElevatedButton(
@@ -191,8 +185,8 @@ class QuestionCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => onSelect(option, question),
       child: Container(
-        margin: EdgeInsets.only(bottom: AppConstants.spacingSmall),
-        padding: EdgeInsets.symmetric(
+        margin: const EdgeInsets.only(bottom: AppConstants.spacingSmall),
+        padding: const EdgeInsets.symmetric(
           horizontal: AppConstants.spacingMedium,
           vertical: AppConstants.spacingMedium,
         ),
@@ -243,7 +237,7 @@ class QuestionCard extends StatelessWidget {
     );
 
     return Container(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(AppConstants.spacingMedium),

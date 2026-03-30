@@ -12,7 +12,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: CommonAppBar(title: '考试详情'),
+      appBar: const CommonAppBar(title: '考试详情'),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -29,7 +29,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
         }
 
         return SingleChildScrollView(
-          padding: EdgeInsets.only(
+          padding: const EdgeInsets.only(
             left: AppConstants.spacingMedium,
             right: AppConstants.spacingMedium,
             top: AppConstants.spacingMedium,
@@ -40,11 +40,11 @@ class ExamDetailView extends GetView<ExamDetailController> {
             children: [
               // 成绩卡片
               _buildScoreCard(result),
-              SizedBox(height: AppConstants.spacingMedium),
+              const SizedBox(height: AppConstants.spacingMedium),
 
               // 考试信息
               _buildInfoCard(),
-              SizedBox(height: AppConstants.spacingMedium),
+              const SizedBox(height: AppConstants.spacingMedium),
 
               // 错题列表
               if (controller.wrongQuestions.isNotEmpty)
@@ -62,7 +62,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
     final isPassed = controller.isPass;
 
     return Container(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.spacingMedium),
@@ -84,7 +84,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
               color: Color(0xFF1F2937),
             ),
           ),
-          SizedBox(height: AppConstants.spacingMedium),
+          const SizedBox(height: AppConstants.spacingMedium),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -128,9 +128,9 @@ class ExamDetailView extends GetView<ExamDetailController> {
               ),
             ],
           ),
-          SizedBox(height: AppConstants.spacingMedium),
+          const SizedBox(height: AppConstants.spacingMedium),
           Container(
-            padding: EdgeInsets.symmetric(
+            padding: const EdgeInsets.symmetric(
               horizontal: AppConstants.spacingMedium,
               vertical: AppConstants.spacingXSmall,
             ),
@@ -151,7 +151,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
               ),
             ),
           ),
-          SizedBox(height: AppConstants.spacingMedium),
+          const SizedBox(height: AppConstants.spacingMedium),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -193,7 +193,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          const Padding(
             padding: EdgeInsets.all(AppConstants.spacingMedium),
             child: SectionTitle(title: '错题解析', marginBottom: 0),
           ),
@@ -204,7 +204,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
               children: [
                 const Divider(height: 1, color: Color(0xFFE5E7EB)),
                 Padding(
-                  padding: EdgeInsets.all(AppConstants.spacingMedium),
+                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
                   child: QuestionReviewCard(
                     order: item.order,
                     typeLabel: item.typeLabel,
@@ -229,7 +229,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
     final infoList = controller.infoRows.toList();
 
     return Container(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.spacingMedium),
@@ -244,7 +244,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(title: '考试信息', marginBottom: AppConstants.spacingSmall),
+          const SectionTitle(title: '考试信息', marginBottom: AppConstants.spacingSmall),
           ...infoList.asMap().entries.map((entry) {
             final index = entry.key;
             final row = entry.value;
@@ -258,7 +258,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
                         bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1),
                       ),
               ),
-              padding: EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 vertical: AppConstants.spacingSmall,
               ),
               child: Row(

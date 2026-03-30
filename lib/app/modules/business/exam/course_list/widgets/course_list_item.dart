@@ -4,15 +4,15 @@ import '../../../../../data/models/exam_model.dart';
 
 /// 课程列表项 - 完全按照 uni 项目 CourseCard 设计
 class CourseListItem extends StatelessWidget {
+
+  const CourseListItem({required this.course, required this.onTap, super.key});
   final TrainingCourse course;
   final VoidCallback onTap;
-
-  const CourseListItem({super.key, required this.course, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: AppConstants.spacingMedium),
+      margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -32,7 +32,7 @@ class CourseListItem extends StatelessWidget {
 
           // 课程信息
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -49,7 +49,7 @@ class CourseListItem extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
 
-                SizedBox(height: AppConstants.spacingLarge),
+                const SizedBox(height: AppConstants.spacingLarge),
 
                 // 底部标签和按钮
                 Row(
@@ -92,9 +92,9 @@ class CourseListItem extends StatelessWidget {
                           color: const Color(0xFF3C9CFF),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: const [
+                          children: [
                             Text(
                               '去学习',
                               style: TextStyle(
@@ -127,7 +127,7 @@ class CourseListItem extends StatelessWidget {
   /// 构建封面图
   Widget _buildCoverImage() {
     return ClipRRect(
-      borderRadius: BorderRadius.vertical(
+      borderRadius: const BorderRadius.vertical(
         top: Radius.circular(AppConstants.radiusMedium),
       ),
       child: AspectRatio(
@@ -276,15 +276,15 @@ class CourseListItem extends StatelessWidget {
     if (duration == null || duration == 0) return '0分钟';
 
     if (duration < 60) {
-      return '${duration}秒';
+      return '$duration秒';
     } else if (duration < 3600) {
       final minutes = duration ~/ 60;
       final seconds = duration % 60;
-      return seconds > 0 ? '${minutes}分钟${seconds}秒' : '${minutes}分钟';
+      return seconds > 0 ? '$minutes分钟$seconds秒' : '$minutes分钟';
     } else {
       final hours = duration ~/ 3600;
       final minutes = (duration % 3600) ~/ 60;
-      return minutes > 0 ? '${hours}小时${minutes}分钟' : '${hours}小时';
+      return minutes > 0 ? '$hours小时$minutes分钟' : '$hours小时';
     }
   }
 }

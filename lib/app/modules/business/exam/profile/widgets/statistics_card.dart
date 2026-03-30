@@ -5,9 +5,9 @@ import '../../../../../widgets/section_title/section_title.dart';
 
 /// 学习统计卡片组件
 class StatisticsCard extends StatelessWidget {
-  final ExamStatistics? statistics;
 
-  const StatisticsCard({super.key, required this.statistics});
+  const StatisticsCard({required this.statistics, super.key});
+  final ExamStatistics? statistics;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +17,7 @@ class StatisticsCard extends StatelessWidget {
     }
 
     return Container(
-      padding: EdgeInsets.all(AppConstants.radiusMedium),
+      padding: const EdgeInsets.all(AppConstants.radiusMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -32,7 +32,7 @@ class StatisticsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(title: '学习统计'),
+          const SectionTitle(title: '学习统计'),
           _buildStatsSection(
             icon: '📚',
             title: '课程学习',
@@ -50,7 +50,7 @@ class StatisticsCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: AppConstants.spacingMedium),
+          const SizedBox(height: AppConstants.spacingMedium),
           _buildStatsSection(
             icon: '📝',
             title: '考试情况',
@@ -68,7 +68,7 @@ class StatisticsCard extends StatelessWidget {
             ],
           ),
           if (stats.pendingExams + stats.completedExams > 0) ...[
-            SizedBox(height: AppConstants.spacingMedium),
+            const SizedBox(height: AppConstants.spacingMedium),
             _buildProgressBar(
               '考试完成进度',
               stats.examProgress,
@@ -76,7 +76,7 @@ class StatisticsCard extends StatelessWidget {
             ),
           ],
           if (stats.totalCourses > 0) ...[
-            SizedBox(height: AppConstants.spacingMedium),
+            const SizedBox(height: AppConstants.spacingMedium),
             _buildProgressBar(
               '课程完成进度',
               stats.learningProgress,
@@ -94,7 +94,7 @@ class StatisticsCard extends StatelessWidget {
     required List<Widget> stats,
   }) {
     return Container(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F9FF),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -105,7 +105,7 @@ class StatisticsCard extends StatelessWidget {
           Row(
             children: [
               Text(icon, style: const TextStyle(fontSize: 20)),
-              SizedBox(width: AppConstants.spacingXSmall),
+              const SizedBox(width: AppConstants.spacingXSmall),
               Text(
                 title,
                 style: const TextStyle(
@@ -116,7 +116,7 @@ class StatisticsCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: AppConstants.spacingMedium),
+          const SizedBox(height: AppConstants.spacingMedium),
           Row(
             children: stats
                 .map((stat) => Expanded(child: stat))
@@ -127,7 +127,7 @@ class StatisticsCard extends StatelessWidget {
                       ? [widget]
                       : [
                           ...list,
-                          SizedBox(width: AppConstants.spacingMedium),
+                          const SizedBox(width: AppConstants.spacingMedium),
                           widget,
                         ],
                 ),
@@ -139,7 +139,7 @@ class StatisticsCard extends StatelessWidget {
 
   Widget _buildStatBox(String label, String value, Color? color) {
     return Container(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -158,7 +158,7 @@ class StatisticsCard extends StatelessWidget {
               color: color ?? const Color(0xFF1F2937),
             ),
           ),
-          SizedBox(height: AppConstants.spacingXSmall),
+          const SizedBox(height: AppConstants.spacingXSmall),
           Text(
             label,
             style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
@@ -192,7 +192,7 @@ class StatisticsCard extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: AppConstants.spacingSmall),
+        const SizedBox(height: AppConstants.spacingSmall),
         ClipRRect(
           borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
           child: LinearProgressIndicator(

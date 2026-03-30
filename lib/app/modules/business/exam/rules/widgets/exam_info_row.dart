@@ -3,23 +3,21 @@ import '../../../../../core/constants/app_constants.dart';
 
 /// 考试信息行组件
 class ExamInfoRow extends StatelessWidget {
+
+  const ExamInfoRow({
+    required this.label, required this.value, super.key,
+    this.showDivider = true,
+  });
   final String label;
   final String value;
   final bool showDivider;
-
-  const ExamInfoRow({
-    super.key,
-    required this.label,
-    required this.value,
-    this.showDivider = true,
-  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
+          padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingSmall),
           child: Row(
             children: [
               SizedBox(

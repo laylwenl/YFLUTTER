@@ -93,7 +93,7 @@ mixin ExamLifecycleMixin on GetxController, WidgetsBindingObserver {
             await prefs.remove('pending_exam_id');
             await prefs.remove('pending_paper_id');
             await prefs.remove('pending_background_time');
-          } catch (e, stackTrace) {
+          } catch (e) {
             // 提交失败，保留本地存储，下次进入时再尝试
             // 错误消息已在 submitPaper 中显示
           }
@@ -140,7 +140,7 @@ mixin ExamLifecycleMixin on GetxController, WidgetsBindingObserver {
           ? DateTime.now().difference(_disconnectTime!).inSeconds
           : 0;
       _isConnected = true;
-      recordAbnormalBehavior('reconnect', '网络恢复，断网时长: ${duration}秒');
+      recordAbnormalBehavior('reconnect', '网络恢复，断网时长: $duration秒');
       _disconnectTime = null;
       _onNetworkReconnected();
     }

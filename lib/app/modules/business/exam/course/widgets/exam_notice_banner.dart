@@ -3,10 +3,10 @@ import '../../../../../core/constants/app_constants.dart';
 
 /// 考试通知横幅
 class ExamNoticeBanner extends StatelessWidget {
+
+  const ExamNoticeBanner({required this.count, required this.onTap, super.key});
   final int count;
   final VoidCallback onTap;
-
-  const ExamNoticeBanner({super.key, required this.count, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -17,8 +17,8 @@ class ExamNoticeBanner extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.only(bottom: AppConstants.spacingMedium),
-        padding: EdgeInsets.symmetric(
+        margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
+        padding: const EdgeInsets.symmetric(
           horizontal: AppConstants.spacingLarge,
           vertical: AppConstants.spacingMedium,
         ),
@@ -29,19 +29,19 @@ class ExamNoticeBanner extends StatelessWidget {
         child: Row(
           children: [
             // 喇叭图标
-            Icon(Icons.volume_up, color: Color(0xFFFF9800), size: 20),
-            SizedBox(width: AppConstants.spacingSmall),
+            const Icon(Icons.volume_up, color: Color(0xFFFF9800), size: 20),
+            const SizedBox(width: AppConstants.spacingSmall),
 
             // 文本
             Expanded(
               child: Text(
                 '您有 $count 条新的考试需要处理',
-                style: TextStyle(fontSize: 14, color: Color(0xFFFF9800)),
+                style: const TextStyle(fontSize: 14, color: Color(0xFFFF9800)),
               ),
             ),
 
             // 立即考试按钮
-            Row(
+            const Row(
               children: [
                 Text(
                   '立即考试',

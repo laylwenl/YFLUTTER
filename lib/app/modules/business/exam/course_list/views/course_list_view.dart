@@ -13,13 +13,13 @@ class CourseListView extends StatelessWidget {
     final controller = Get.find<CourseListController>();
 
     return Scaffold(
-      appBar: CommonAppBar(title: '课程列表'),
+      appBar: const CommonAppBar(title: '课程列表'),
       body: SafeArea(
         child: Column(
           children: [
             // 搜索栏
             Container(
-              padding: EdgeInsets.all(AppConstants.spacingMedium),
+              padding: const EdgeInsets.all(AppConstants.spacingMedium),
               child: CommonSearchBar(
                 hintText: '请输入课程名称',
                 backgroundColor: Colors.white,
@@ -156,7 +156,7 @@ class CourseListView extends StatelessWidget {
                         }
 
                         return ListView.builder(
-                          padding: EdgeInsets.all(AppConstants.spacingMedium),
+                          padding: const EdgeInsets.all(AppConstants.spacingMedium),
                           itemCount:
                               controller.courseList.length +
                               (controller.hasMore.value ? 1 : 1),
@@ -164,11 +164,11 @@ class CourseListView extends StatelessWidget {
                             if (index == controller.courseList.length) {
                               if (controller.hasMore.value) {
                                 Future.microtask(() => controller.loadMore());
-                                return Padding(
+                                return const Padding(
                                   padding: EdgeInsets.all(
                                     AppConstants.spacingLarge,
                                   ),
-                                  child: const Center(
+                                  child: Center(
                                     child: CircularProgressIndicator(
                                       valueColor: AlwaysStoppedAnimation<Color>(
                                         Color(0xFF3C9CFF),
@@ -177,11 +177,11 @@ class CourseListView extends StatelessWidget {
                                   ),
                                 );
                               } else {
-                                return Padding(
+                                return const Padding(
                                   padding: EdgeInsets.all(
                                     AppConstants.spacingLarge,
                                   ),
-                                  child: const Center(
+                                  child: Center(
                                     child: Text(
                                       '没有更多了',
                                       style: TextStyle(

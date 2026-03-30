@@ -6,14 +6,12 @@ import 'training_course_card.dart';
 
 /// 培训课程轮播图
 class TrainingCourseCarousel extends StatefulWidget {
-  final List<TrainingCourse> courses;
-  final Function(TrainingCourse) onCourseTap;
 
   const TrainingCourseCarousel({
-    super.key,
-    required this.courses,
-    required this.onCourseTap,
+    required this.courses, required this.onCourseTap, super.key,
   });
+  final List<TrainingCourse> courses;
+  final Function(TrainingCourse) onCourseTap;
 
   @override
   State<TrainingCourseCarousel> createState() => _TrainingCourseCarouselState();
@@ -27,7 +25,7 @@ class _TrainingCourseCarouselState extends State<TrainingCourseCarousel> {
   @override
   Widget build(BuildContext context) {
     if (widget.courses.isEmpty) {
-      return Center(
+      return const Center(
         child: Padding(
           padding: EdgeInsets.all(AppConstants.spacingMedium),
           child: Text(
@@ -55,8 +53,8 @@ class _TrainingCourseCarouselState extends State<TrainingCourseCarousel> {
             aspectRatio: 16 / 9,
             viewportFraction: 1.0,
             autoPlay: widget.courses.length > 1,
-            autoPlayInterval: Duration(seconds: 5),
-            autoPlayAnimationDuration: Duration(milliseconds: 800),
+            autoPlayInterval: const Duration(seconds: 5),
+            autoPlayAnimationDuration: const Duration(milliseconds: 800),
             autoPlayCurve: Curves.fastOutSlowIn,
             enlargeCenterPage: false,
             onPageChanged: (index, reason) {
@@ -81,7 +79,7 @@ class _TrainingCourseCarouselState extends State<TrainingCourseCarousel> {
                   child: Container(
                     width: _currentIndex == entry.key ? 20.0 : 8.0,
                     height: 8.0,
-                    margin: EdgeInsets.symmetric(horizontal: 4.0),
+                    margin: const EdgeInsets.symmetric(horizontal: 4.0),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4.0),
                       color: _currentIndex == entry.key

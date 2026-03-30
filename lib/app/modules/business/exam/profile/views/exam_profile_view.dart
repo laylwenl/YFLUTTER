@@ -15,27 +15,27 @@ class ExamProfileView extends GetView<ExamProfileController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FF),
-      appBar: CommonAppBar(title: '我的', showLeading: false),
+      appBar: const CommonAppBar(title: '我的', showLeading: false),
       body: RefreshIndicator(
         onRefresh: controller.fetchData,
         color: const Color(0xFF3C9CFF),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.all(AppConstants.spacingMedium),
+          padding: const EdgeInsets.all(AppConstants.spacingMedium),
           child: Column(
             children: [
               const UserInfoCard(),
-              SizedBox(height: AppConstants.spacingMedium),
+              const SizedBox(height: AppConstants.spacingMedium),
               Obx(
                 () => StatisticsCard(statistics: controller.statistics.value),
               ),
-              SizedBox(height: AppConstants.spacingMedium),
+              const SizedBox(height: AppConstants.spacingMedium),
               Obx(
                 () => RecentLearningCard(
                   lastLearningCourse: controller.lastLearningCourse.value,
                 ),
               ),
-              SizedBox(height: AppConstants.spacingMedium),
+              const SizedBox(height: AppConstants.spacingMedium),
               Obx(
                 () => ExamListCard(
                   examList: controller.examList.toList(),

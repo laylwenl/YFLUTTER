@@ -101,7 +101,7 @@ class ExamCourseController extends GetxController
       pendingExamCount.value = result.count;
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 静默失败
     }
   }
@@ -116,7 +116,7 @@ class ExamCourseController extends GetxController
       trainingCourses.value = result.list;
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       // 静默失败
     }
   }
@@ -160,7 +160,7 @@ class ExamCourseController extends GetxController
       }
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e, stackTrace) {
+    } catch (e) {
       Get.snackbar('错误', '获取列表失败，请稍后重试');
     } finally {
       isLoading.value = false;

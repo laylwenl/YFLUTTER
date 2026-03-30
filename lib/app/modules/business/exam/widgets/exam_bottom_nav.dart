@@ -3,14 +3,12 @@ import '../../../../core/constants/app_constants.dart';
 
 /// 培训考试模块底部导航
 class ExamBottomNav extends StatelessWidget {
-  final int currentIndex;
-  final Function(int) onTap;
 
   const ExamBottomNav({
-    super.key,
-    required this.currentIndex,
-    required this.onTap,
+    required this.currentIndex, required this.onTap, super.key,
   });
+  final int currentIndex;
+  final Function(int) onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +26,7 @@ class ExamBottomNav extends StatelessWidget {
       child: SafeArea(
         child: Container(
           height: 56,
-          padding: EdgeInsets.symmetric(horizontal: AppConstants.spacingMedium),
+          padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMedium),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -82,7 +80,7 @@ class ExamBottomNav extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(isActive ? activeIcon : icon, color: color, size: 24),
-              SizedBox(height: AppConstants.spacingXSmall),
+              const SizedBox(height: AppConstants.spacingXSmall),
               Text(
                 label,
                 style: TextStyle(

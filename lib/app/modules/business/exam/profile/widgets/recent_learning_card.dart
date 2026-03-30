@@ -7,9 +7,9 @@ import '../controllers/exam_profile_controller.dart';
 
 /// 最近学习卡片组件
 class RecentLearningCard extends StatelessWidget {
-  final TrainingCourse? lastLearningCourse;
 
-  const RecentLearningCard({super.key, required this.lastLearningCourse});
+  const RecentLearningCard({required this.lastLearningCourse, super.key});
+  final TrainingCourse? lastLearningCourse;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class RecentLearningCard extends StatelessWidget {
     }
 
     return Container(
-      padding: EdgeInsets.all(AppConstants.radiusMedium),
+      padding: const EdgeInsets.all(AppConstants.radiusMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -36,9 +36,9 @@ class RecentLearningCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(title: '最近学习'),
+          const SectionTitle(title: '最近学习'),
           Container(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             decoration: BoxDecoration(
               color: const Color(0xFFF7F9FF),
               borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -54,7 +54,7 @@ class RecentLearningCard extends StatelessWidget {
                     color: Color(0xFF1F2937),
                   ),
                 ),
-                SizedBox(height: AppConstants.spacingMedium),
+                const SizedBox(height: AppConstants.spacingMedium),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -72,7 +72,7 @@ class RecentLearningCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: AppConstants.spacingSmall),
+                const SizedBox(height: AppConstants.spacingSmall),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(
                     AppConstants.radiusMedium,
@@ -86,7 +86,7 @@ class RecentLearningCard extends StatelessWidget {
                     minHeight: 8,
                   ),
                 ),
-                SizedBox(height: AppConstants.spacingMedium),
+                const SizedBox(height: AppConstants.spacingMedium),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

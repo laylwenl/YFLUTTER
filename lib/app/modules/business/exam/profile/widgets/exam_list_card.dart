@@ -5,21 +5,18 @@ import '../../../../../data/models/exam/exam_list_model.dart';
 
 /// 考试列表卡片组件
 class ExamListCard extends StatelessWidget {
+
+  const ExamListCard({
+    required this.examList, required this.onMoreTap, required this.onExamTap, super.key,
+  });
   final List<ExamListItem> examList;
   final VoidCallback onMoreTap;
   final Function(ExamListItem) onExamTap;
 
-  const ExamListCard({
-    super.key,
-    required this.examList,
-    required this.onMoreTap,
-    required this.onExamTap,
-  });
-
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(AppConstants.radiusMedium),
+      padding: const EdgeInsets.all(AppConstants.radiusMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -55,7 +52,7 @@ class ExamListCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: AppConstants.spacingMedium),
+          const SizedBox(height: AppConstants.spacingMedium),
           // 考试列表
           if (examList.isEmpty)
             const Center(
@@ -93,7 +90,7 @@ class ExamListCard extends StatelessWidget {
 
     return Container(
       margin: EdgeInsets.only(bottom: isLast ? 0 : AppConstants.spacingMedium),
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F9FF),
         borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
@@ -114,7 +111,7 @@ class ExamListCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: AppConstants.spacingXSmall),
+                const SizedBox(height: AppConstants.spacingXSmall),
                 // 发布时间
                 if (exam.examInfo.publishTime != null)
                   Text(
@@ -144,7 +141,7 @@ class ExamListCard extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: AppConstants.spacingMedium),
+          const SizedBox(width: AppConstants.spacingMedium),
           BrnSmallMainButton(
             title: buttonText,
             onTap: isEnable ? () => onExamTap(exam) : null,

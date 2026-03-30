@@ -16,7 +16,7 @@ class CourseDetailView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      appBar: CommonAppBar(title: '课程详情'),
+      appBar: const CommonAppBar(title: '课程详情'),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(
@@ -108,7 +108,7 @@ class CourseDetailView extends StatelessWidget {
             ),
           // 课程标题和分类
           Padding(
-            padding: EdgeInsets.all(AppConstants.spacingMedium),
+            padding: const EdgeInsets.all(AppConstants.spacingMedium),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -163,8 +163,8 @@ class CourseDetailView extends StatelessWidget {
     CourseDetailController controller,
   ) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppConstants.spacingMedium),
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      margin: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -260,8 +260,8 @@ class CourseDetailView extends StatelessWidget {
 
   Widget _buildCourseDescription(LearningCourseItem course) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppConstants.spacingMedium),
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      margin: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -304,12 +304,12 @@ class CourseDetailView extends StatelessWidget {
     CourseDetailController controller,
   ) {
     return Container(
-      margin: EdgeInsets.only(
+      margin: const EdgeInsets.only(
         left: AppConstants.spacingMedium,
         right: AppConstants.spacingMedium,
         bottom: AppConstants.spacingMedium,
       ),
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
@@ -406,10 +406,10 @@ class CourseDetailView extends StatelessWidget {
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.schedule,
                               size: 14,
-                              color: const Color(0xFF94A3B8),
+                              color: Color(0xFF94A3B8),
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -467,7 +467,7 @@ class CourseDetailView extends StatelessWidget {
 
   Widget _buildBottomButton(CourseDetailController controller) {
     return Container(
-      padding: EdgeInsets.all(AppConstants.spacingMedium),
+      padding: const EdgeInsets.all(AppConstants.spacingMedium),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [

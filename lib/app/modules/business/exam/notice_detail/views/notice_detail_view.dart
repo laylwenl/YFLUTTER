@@ -13,10 +13,10 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppBar(title: '详情'),
+      appBar: const CommonAppBar(title: '详情'),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return Center(
+          return const Center(
             child: CircularProgressIndicator(
               valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF3C9CFF)),
             ),
@@ -25,7 +25,7 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
 
         final notice = controller.notice.value;
         if (notice == null) {
-          return Center(
+          return const Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -52,11 +52,11 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                 Obx(() {
                   // 如果图片加载失败，不显示
                   if (controller.imageLoadFailed.value) {
-                    return SizedBox.shrink();
+                    return const SizedBox.shrink();
                   }
 
                   return Padding(
-                    padding: EdgeInsets.only(
+                    padding: const EdgeInsets.only(
                       top: AppConstants.spacingMedium,
                       left: AppConstants.spacingMedium,
                       right: AppConstants.spacingMedium,
@@ -74,8 +74,8 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                             width: double.infinity,
                             fit: BoxFit.cover,
                             placeholder: (context, url) => Container(
-                              color: Color(0xFFF5F5F5),
-                              child: Center(
+                              color: const Color(0xFFF5F5F5),
+                              child: const Center(
                                 child: CircularProgressIndicator(
                                   valueColor: AlwaysStoppedAnimation<Color>(
                                     Color(0xFF3C9CFF),
@@ -88,7 +88,7 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                               WidgetsBinding.instance.addPostFrameCallback((_) {
                                 controller.imageLoadFailed.value = true;
                               });
-                              return SizedBox.shrink();
+                              return const SizedBox.shrink();
                             },
                           ),
                         ),
@@ -99,8 +99,8 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
 
               // 内容区域
               Container(
-                margin: EdgeInsets.all(AppConstants.spacingMedium),
-                padding: EdgeInsets.all(AppConstants.spacingMedium),
+                margin: const EdgeInsets.all(AppConstants.spacingMedium),
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(
@@ -113,7 +113,7 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                     // 标题
                     Text(
                       notice.title,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF323233),
@@ -121,43 +121,43 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                       ),
                     ),
 
-                    SizedBox(height: AppConstants.spacingMedium),
+                    const SizedBox(height: AppConstants.spacingMedium),
 
-                    Divider(color: Color(0xFFE8E8E8), height: 1),
+                    const Divider(color: Color(0xFFE8E8E8), height: 1),
 
-                    SizedBox(height: AppConstants.spacingMedium),
+                    const SizedBox(height: AppConstants.spacingMedium),
 
                     // 富文本内容
                     if (notice.content != null && notice.content!.isNotEmpty)
                       Html(
                         data: notice.content!,
                         style: {
-                          "body": Style(
+                          'body': Style(
                             fontSize: FontSize(14),
-                            lineHeight: LineHeight(1.8),
-                            color: Color(0xFF323233),
+                            lineHeight: const LineHeight(1.8),
+                            color: const Color(0xFF323233),
                             margin: Margins.zero,
                             padding: HtmlPaddings.zero,
                           ),
-                          "p": Style(
+                          'p': Style(
                             margin: Margins.symmetric(vertical: 8),
-                            lineHeight: LineHeight(1.8),
+                            lineHeight: const LineHeight(1.8),
                           ),
-                          "h1, h2, h3, h4, h5, h6": Style(
+                          'h1, h2, h3, h4, h5, h6': Style(
                             margin: Margins.only(top: 12, bottom: 8),
                             fontWeight: FontWeight.w600,
                           ),
-                          "ul, ol": Style(
+                          'ul, ol': Style(
                             margin: Margins.symmetric(vertical: 8),
                             padding: HtmlPaddings.only(left: 20),
                           ),
-                          "li": Style(margin: Margins.symmetric(vertical: 4)),
-                          "img": Style(
+                          'li': Style(margin: Margins.symmetric(vertical: 4)),
+                          'img': Style(
                             width: Width(double.infinity),
                             margin: Margins.symmetric(vertical: 8),
                           ),
-                          "a": Style(
-                            color: Color(0xFF3C9CFF),
+                          'a': Style(
+                            color: const Color(0xFF3C9CFF),
                             textDecoration: TextDecoration.underline,
                           ),
                         },
@@ -174,16 +174,16 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
               // 附件模块
               Obx(() {
                 if (controller.attachments.isEmpty) {
-                  return SizedBox.shrink();
+                  return const SizedBox.shrink();
                 }
 
                 return Container(
-                  margin: EdgeInsets.only(
+                  margin: const EdgeInsets.only(
                     left: AppConstants.spacingMedium,
                     right: AppConstants.spacingMedium,
                     bottom: AppConstants.spacingMedium,
                   ),
-                  padding: EdgeInsets.all(AppConstants.spacingMedium),
+                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(
@@ -193,7 +193,7 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         '附件下载',
                         style: TextStyle(
                           fontSize: 16,
@@ -201,10 +201,10 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                           color: Color(0xFF323233),
                         ),
                       ),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       ...controller.attachments.map((attachment) {
                         return _buildAttachmentItem(attachment);
-                      }).toList(),
+                      }),
                     ],
                   ),
                 );
@@ -212,12 +212,12 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
 
               // 元信息
               Container(
-                margin: EdgeInsets.only(
+                margin: const EdgeInsets.only(
                   left: AppConstants.spacingMedium,
                   right: AppConstants.spacingMedium,
                   bottom: AppConstants.spacingMedium,
                 ),
-                padding: EdgeInsets.all(AppConstants.spacingMedium),
+                padding: const EdgeInsets.all(AppConstants.spacingMedium),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(
@@ -258,12 +258,12 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
         children: [
           Text(
             '$label：',
-            style: TextStyle(fontSize: 14, color: Color(0xFF969799)),
+            style: const TextStyle(fontSize: 14, color: Color(0xFF969799)),
           ),
           Expanded(
             child: Text(
               value,
-              style: TextStyle(fontSize: 14, color: Color(0xFF323233)),
+              style: const TextStyle(fontSize: 14, color: Color(0xFF323233)),
             ),
           ),
         ],
@@ -281,41 +281,41 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
     return GestureDetector(
       onTap: () => controller.downloadAttachment(attachment),
       child: Container(
-        margin: EdgeInsets.only(bottom: 8),
-        padding: EdgeInsets.all(12),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Color(0xFFF7F8FA),
+          color: const Color(0xFFF7F8FA),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
-            Icon(Icons.insert_drive_file, size: 24, color: Color(0xFF3C9CFF)),
-            SizedBox(width: 8),
+            const Icon(Icons.insert_drive_file, size: 24, color: Color(0xFF3C9CFF)),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     fileName,
-                    style: TextStyle(fontSize: 14, color: Color(0xFF323233)),
+                    style: const TextStyle(fontSize: 14, color: Color(0xFF323233)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (fileSize.isNotEmpty || suffix.isNotEmpty)
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                   if (fileSize.isNotEmpty || suffix.isNotEmpty)
                     Row(
                       children: [
                         if (fileSize.isNotEmpty)
                           Text(
                             fileSize,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 12,
                               color: Color(0xFF969799),
                             ),
                           ),
                         if (fileSize.isNotEmpty && suffix.isNotEmpty)
-                          Padding(
+                          const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
                               '·',
@@ -328,7 +328,7 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                         if (suffix.isNotEmpty)
                           Text(
                             suffix,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 12,
                               color: Color(0xFF969799),
                             ),
@@ -338,7 +338,7 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                 ],
               ),
             ),
-            Icon(Icons.download, size: 20, color: Color(0xFF969799)),
+            const Icon(Icons.download, size: 20, color: Color(0xFF969799)),
           ],
         ),
       ),
