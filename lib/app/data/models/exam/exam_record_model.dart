@@ -1,17 +1,5 @@
 /// 考试记录模型
 class ExamRecord {
-  final int id;
-  final int examId;
-  final int paperId;
-  final String examName;
-  final String paperName;
-  final int paperNo;
-  final String startTime;
-  final String endTime;
-  final int duration;
-  final double? score;
-  final int isPass;
-  final double passScore;
 
   ExamRecord({
     required this.id,
@@ -23,9 +11,7 @@ class ExamRecord {
     required this.startTime,
     required this.endTime,
     required this.duration,
-    this.score,
-    required this.isPass,
-    required this.passScore,
+    required this.isPass, required this.passScore, this.score,
   });
 
   factory ExamRecord.fromJson(Map<String, dynamic> json) {
@@ -44,6 +30,18 @@ class ExamRecord {
       passScore: _toDouble(json['passScore']) ?? 0,
     );
   }
+  final int id;
+  final int examId;
+  final int paperId;
+  final String examName;
+  final String paperName;
+  final int paperNo;
+  final String startTime;
+  final String endTime;
+  final int duration;
+  final double? score;
+  final int isPass;
+  final double passScore;
 
   static double? _toDouble(dynamic value) {
     if (value == null) return null;
@@ -54,7 +52,7 @@ class ExamRecord {
   }
 
   /// 获取考试次数标签
-  String get attemptLabel => '第${paperNo}次考试';
+  String get attemptLabel => '第$paperNo次考试';
 
   /// 是否通过
   bool get isPassed => score != null && score! >= passScore && passScore > 0;

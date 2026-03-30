@@ -1,21 +1,13 @@
 /// 试卷详情模型
 class ExamPaperDetail {
-  final int id;
-  final int examId;
-  final int? paperNo;
-  final String? paperName;
-  final String? startTime;
-  final int? status;
-  final List<QuestionItem> questions;
 
   ExamPaperDetail({
     required this.id,
     required this.examId,
-    this.paperNo,
+    required this.questions, this.paperNo,
     this.paperName,
     this.startTime,
     this.status,
-    required this.questions,
   });
 
   factory ExamPaperDetail.fromJson(Map<String, dynamic> json) {
@@ -33,36 +25,30 @@ class ExamPaperDetail {
           [],
     );
   }
+  final int id;
+  final int examId;
+  final int? paperNo;
+  final String? paperName;
+  final String? startTime;
+  final int? status;
+  final List<QuestionItem> questions;
 
   int get paperId => id;
 }
 
 /// 题目项
 class QuestionItem {
-  final int questionId;
-  final String questionType;
-  final String questionTypeName;
-  final String questionContent;
-  final String? analysis;
-  final String? answer;
-  final double? score;
-  final String? userAnswer;
-  final double? userScore;
-  final int isCorrect;
-  final List<QuestionOption> options;
 
   QuestionItem({
     required this.questionId,
     required this.questionType,
     required this.questionTypeName,
     required this.questionContent,
-    this.analysis,
+    required this.isCorrect, required this.options, this.analysis,
     this.answer,
     this.score,
     this.userAnswer,
     this.userScore,
-    required this.isCorrect,
-    required this.options,
   });
 
   factory QuestionItem.fromJson(Map<String, dynamic> json) {
@@ -84,6 +70,17 @@ class QuestionItem {
           [],
     );
   }
+  final int questionId;
+  final String questionType;
+  final String questionTypeName;
+  final String questionContent;
+  final String? analysis;
+  final String? answer;
+  final double? score;
+  final String? userAnswer;
+  final double? userScore;
+  final int isCorrect;
+  final List<QuestionOption> options;
 
   QuestionItem copyWith({
     int? questionId,
@@ -116,11 +113,6 @@ class QuestionItem {
 
 /// 题目选项
 class QuestionOption {
-  final int id;
-  final String optionContent;
-  final String optionCode;
-  final int isCorrect;
-  final int? sortOrder;
 
   QuestionOption({
     required this.id,
@@ -139,4 +131,9 @@ class QuestionOption {
       sortOrder: json['sortOrder'] as int?,
     );
   }
+  final int id;
+  final String optionContent;
+  final String optionCode;
+  final int isCorrect;
+  final int? sortOrder;
 }

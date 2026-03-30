@@ -2,33 +2,15 @@ import 'enforcement_file.dart';
 
 /// 执法记录会话
 class EnforcementSession {
-  final String sessionId;
-  final DateTime startTime;
-  DateTime? endTime;
-  final List<EnforcementFile> files;
-  final String? deviceId;
-  LocationInfo? location;
-  SessionStatus status;
 
   EnforcementSession({
     required this.sessionId,
     required this.startTime,
-    this.endTime,
-    required this.files,
+    required this.files, this.endTime,
     this.deviceId,
     this.location,
     this.status = SessionStatus.active,
   });
-
-  Map<String, dynamic> toJson() => {
-        'sessionId': sessionId,
-        'startTime': startTime.toIso8601String(),
-        'endTime': endTime?.toIso8601String(),
-        'files': files.map((f) => f.toJson()).toList(),
-        'deviceId': deviceId,
-        'location': location?.toJson(),
-        'status': status.name,
-      };
 
   factory EnforcementSession.fromJson(Map<String, dynamic> json) =>
       EnforcementSession(
@@ -46,6 +28,23 @@ class EnforcementSession {
         status: SessionStatus.values
             .firstWhere((e) => e.name == json['status']),
       );
+  final String sessionId;
+  final DateTime startTime;
+  DateTime? endTime;
+  final List<EnforcementFile> files;
+  final String? deviceId;
+  LocationInfo? location;
+  SessionStatus status;
+
+  Map<String, dynamic> toJson() => {
+        'sessionId': sessionId,
+        'startTime': startTime.toIso8601String(),
+        'endTime': endTime?.toIso8601String(),
+        'files': files.map((f) => f.toJson()).toList(),
+        'deviceId': deviceId,
+        'location': location?.toJson(),
+        'status': status.name,
+      };
 }
 
 /// 会话状态
@@ -56,12 +55,6 @@ enum SessionStatus {
 
 /// 文件统计信息
 class FileStatistics {
-  final int totalCount;
-  final int photoCount;
-  final int videoCount;
-  final int audioCount;
-  final int totalSize;
-  final int uploadedCount;
 
   FileStatistics({
     required this.totalCount,
@@ -71,4 +64,10 @@ class FileStatistics {
     required this.totalSize,
     required this.uploadedCount,
   });
+  final int totalCount;
+  final int photoCount;
+  final int videoCount;
+  final int audioCount;
+  final int totalSize;
+  final int uploadedCount;
 }

@@ -1,7 +1,5 @@
 /// 考试结果详情模型
 class ExamResultDetail {
-  final ExamResultInfo examInfo;
-  final PaperResultInfo paperInfo;
 
   ExamResultDetail({required this.examInfo, required this.paperInfo});
 
@@ -15,16 +13,12 @@ class ExamResultDetail {
       ),
     );
   }
+  final ExamResultInfo examInfo;
+  final PaperResultInfo paperInfo;
 }
 
 /// 考试信息
 class ExamResultInfo {
-  final int id;
-  final String examName;
-  final String? examDesc;
-  final double? passScore;
-  final int? examDuration;
-  final int? maxAttempts;
 
   ExamResultInfo({
     required this.id,
@@ -45,6 +39,12 @@ class ExamResultInfo {
       maxAttempts: json['maxAttempts'] as int?,
     );
   }
+  final int id;
+  final String examName;
+  final String? examDesc;
+  final double? passScore;
+  final int? examDuration;
+  final int? maxAttempts;
 
   static double? _toDouble(dynamic value) {
     if (value == null) return null;
@@ -57,22 +57,14 @@ class ExamResultInfo {
 
 /// 试卷结果信息
 class PaperResultInfo {
-  final int paperId;
-  final String paperName;
-  final int paperNo;
-  final String? startTime;
-  final String? endTime;
-  final double? totalScore;
-  final List<QuestionResultItem> questions;
 
   PaperResultInfo({
     required this.paperId,
     required this.paperName,
     required this.paperNo,
-    this.startTime,
+    required this.questions, this.startTime,
     this.endTime,
     this.totalScore,
-    required this.questions,
   });
 
   factory PaperResultInfo.fromJson(Map<String, dynamic> json) {
@@ -92,6 +84,13 @@ class PaperResultInfo {
           [],
     );
   }
+  final int paperId;
+  final String paperName;
+  final int paperNo;
+  final String? startTime;
+  final String? endTime;
+  final double? totalScore;
+  final List<QuestionResultItem> questions;
 
   static double? _toDouble(dynamic value) {
     if (value == null) return null;
@@ -104,28 +103,16 @@ class PaperResultInfo {
 
 /// 题目结果项
 class QuestionResultItem {
-  final int questionId;
-  final String questionType;
-  final String questionTypeName;
-  final String questionContent;
-  final String? analysis;
-  final String? answer;
-  final double? score;
-  final String? userAnswer;
-  final int isCorrect;
-  final List<QuestionOption> options;
 
   QuestionResultItem({
     required this.questionId,
     required this.questionType,
     required this.questionTypeName,
     required this.questionContent,
-    this.analysis,
+    required this.isCorrect, required this.options, this.analysis,
     this.answer,
     this.score,
     this.userAnswer,
-    required this.isCorrect,
-    required this.options,
   });
 
   factory QuestionResultItem.fromJson(Map<String, dynamic> json) {
@@ -146,6 +133,16 @@ class QuestionResultItem {
           [],
     );
   }
+  final int questionId;
+  final String questionType;
+  final String questionTypeName;
+  final String questionContent;
+  final String? analysis;
+  final String? answer;
+  final double? score;
+  final String? userAnswer;
+  final int isCorrect;
+  final List<QuestionOption> options;
 
   static double? _toDouble(dynamic value) {
     if (value == null) return null;
@@ -172,10 +169,6 @@ class QuestionResultItem {
 
 /// 题目选项
 class QuestionOption {
-  final int id;
-  final String optionContent;
-  final String optionCode;
-  final int isCorrect;
 
   QuestionOption({
     required this.id,
@@ -192,4 +185,8 @@ class QuestionOption {
       isCorrect: json['isCorrect'] as int? ?? 0,
     );
   }
+  final int id;
+  final String optionContent;
+  final String optionCode;
+  final int isCorrect;
 }

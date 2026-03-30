@@ -1,10 +1,5 @@
 /// 追溯查询相关数据模型
 class EnterpriseItem {
-  final int id;
-  final String name;
-  final String? legalPersonName;
-  final String? contactNumber;
-  final String? businessAddress;
 
   EnterpriseItem({
     required this.id,
@@ -23,6 +18,11 @@ class EnterpriseItem {
       businessAddress: json['businessAddress'] as String?,
     );
   }
+  final int id;
+  final String name;
+  final String? legalPersonName;
+  final String? contactNumber;
+  final String? businessAddress;
 
   Map<String, dynamic> toJson() {
     return {
@@ -36,10 +36,6 @@ class EnterpriseItem {
 }
 
 class EnterpriseListResponse {
-  final int total;
-  final List<EnterpriseItem> list;
-  final int pageNum;
-  final int pageSize;
 
   EnterpriseListResponse({
     required this.total,
@@ -58,31 +54,13 @@ class EnterpriseListResponse {
       pageSize: json['pageSize'] as int,
     );
   }
+  final int total;
+  final List<EnterpriseItem> list;
+  final int pageNum;
+  final int pageSize;
 }
 
 class EnterpriseDetail {
-  final int id;
-  final String creditCode;
-  final String name;
-  final String? legalPersonName;
-  final String? contactNumber;
-  final String? enterpriseCategory;
-  final String? establishedAt;
-  final String? businessAddress;
-  final String? registrationAuthority;
-  final String? registerStatus;
-  final dynamic registeredCapital;
-  final String? subjectType;
-  final String? riskLevel;
-  final String? enterpriseStatus;
-  final dynamic isHalal;
-  final String? businessScope;
-  final String? licenseNumber;
-  final String? licenseExpireDate;
-  final String? businessItems;
-  final String? foodCategory;
-  final String? businessFormat;
-  final String? enterpriseType;
 
   EnterpriseDetail({
     required this.id,
@@ -135,17 +113,31 @@ class EnterpriseDetail {
       enterpriseType: json['enterpriseType'] as String?,
     );
   }
+  final int id;
+  final String creditCode;
+  final String name;
+  final String? legalPersonName;
+  final String? contactNumber;
+  final String? enterpriseCategory;
+  final String? establishedAt;
+  final String? businessAddress;
+  final String? registrationAuthority;
+  final String? registerStatus;
+  final dynamic registeredCapital;
+  final String? subjectType;
+  final String? riskLevel;
+  final String? enterpriseStatus;
+  final dynamic isHalal;
+  final String? businessScope;
+  final String? licenseNumber;
+  final String? licenseExpireDate;
+  final String? businessItems;
+  final String? foodCategory;
+  final String? businessFormat;
+  final String? enterpriseType;
 }
 
 class SupplierItem {
-  final int id;
-  final String name;
-  final String? creditCode;
-  final String? legalPersonName;
-  final String? contactNumber;
-  final String? businessAddress;
-  final String? enterpriseStatus;
-  final String? establishedAt;
 
   SupplierItem({
     required this.id,
@@ -170,10 +162,17 @@ class SupplierItem {
       establishedAt: json['establishedAt'] as String?,
     );
   }
+  final int id;
+  final String name;
+  final String? creditCode;
+  final String? legalPersonName;
+  final String? contactNumber;
+  final String? businessAddress;
+  final String? enterpriseStatus;
+  final String? establishedAt;
 }
 
 class SupplierListResponse {
-  final List<SupplierItem> list;
 
   SupplierListResponse({required this.list});
 
@@ -190,25 +189,10 @@ class SupplierListResponse {
       return SupplierListResponse(list: []);
     }
   }
+  final List<SupplierItem> list;
 }
 
 class FoodItem {
-  final int id;
-  final String foodName;
-  final String? foodCode;
-  final String? specifications;
-  final String? category;
-  final String? manufacturer;
-  final String? origin;
-  final String? batchNumber;
-  final String? createdAt;
-  final String? expiresAt;
-  final double? stockQuantity;
-  final String? standardCode;
-  final String? licenseNumber;
-  final String? inspectionReportNo;
-  final String? source;
-  final String? createEnterpriseName;
 
   FoodItem({
     required this.id,
@@ -249,14 +233,25 @@ class FoodItem {
       createEnterpriseName: json['createEnterpriseName'] as String?,
     );
   }
+  final int id;
+  final String foodName;
+  final String? foodCode;
+  final String? specifications;
+  final String? category;
+  final String? manufacturer;
+  final String? origin;
+  final String? batchNumber;
+  final String? createdAt;
+  final String? expiresAt;
+  final double? stockQuantity;
+  final String? standardCode;
+  final String? licenseNumber;
+  final String? inspectionReportNo;
+  final String? source;
+  final String? createEnterpriseName;
 }
 
 class FoodListResponse {
-  final int total;
-  final List<FoodItem> list;
-  final int pageNum;
-  final int pageSize;
-  final bool hasNextPage;
 
   FoodListResponse({
     required this.total,
@@ -277,34 +272,23 @@ class FoodListResponse {
       hasNextPage: json['hasNextPage'] as bool? ?? false,
     );
   }
+  final int total;
+  final List<FoodItem> list;
+  final int pageNum;
+  final int pageSize;
+  final bool hasNextPage;
 }
 
 /// 追溯时间轴节点
 class TraceNode {
-  final String purchaseDate;
-  final double purchaseQuantity;
-  final String? purchaseAmount;
-  final String purchaser;
-  final String? voucherType;
-  final String? inspector;
-  final int? inspectionResult;
-  final int enterpriseId;
-  final String enterpriseName;
-  final int supplierId;
-  final String supplierName;
 
   TraceNode({
     required this.purchaseDate,
     required this.purchaseQuantity,
-    this.purchaseAmount,
-    required this.purchaser,
+    required this.purchaser, required this.enterpriseId, required this.enterpriseName, required this.supplierId, required this.supplierName, this.purchaseAmount,
     this.voucherType,
     this.inspector,
     this.inspectionResult,
-    required this.enterpriseId,
-    required this.enterpriseName,
-    required this.supplierId,
-    required this.supplierName,
   });
 
   factory TraceNode.fromJson(Map<String, dynamic> json) {
@@ -322,12 +306,21 @@ class TraceNode {
       supplierName: json['supplierName'] as String,
     );
   }
+  final String purchaseDate;
+  final double purchaseQuantity;
+  final String? purchaseAmount;
+  final String purchaser;
+  final String? voucherType;
+  final String? inspector;
+  final int? inspectionResult;
+  final int enterpriseId;
+  final String enterpriseName;
+  final int supplierId;
+  final String supplierName;
 }
 
 /// 追溯时间轴详情
 class FoodTraceTimeline {
-  final FoodItem foodInfo;
-  final List<TraceNode> nodes;
 
   FoodTraceTimeline({required this.foodInfo, required this.nodes});
 
@@ -339,4 +332,6 @@ class FoodTraceTimeline {
           .toList(),
     );
   }
+  final FoodItem foodInfo;
+  final List<TraceNode> nodes;
 }

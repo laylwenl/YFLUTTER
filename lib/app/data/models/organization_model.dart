@@ -1,13 +1,6 @@
 import '../../core/utils/app_logger.dart';
 
 class OrganizationModel {
-  final int? id;
-  final String? name;
-  final String? code;
-  final String? path;
-  final int? parentId;
-  final int? sortOrder;
-  final List<OrganizationModel>? children;
 
   OrganizationModel({
     this.id,
@@ -36,10 +29,10 @@ class OrganizationModel {
             : int.tryParse(json['sortOrder']?.toString() ?? '0'),
         children: json['children'] != null && json['children'] is List
             ? (json['children'] as List)
-                  .where((e) => e is Map<String, dynamic>)
+                  .whereType<Map<String, dynamic>>()
                   .map(
                     (e) =>
-                        OrganizationModel.fromJson(e as Map<String, dynamic>),
+                        OrganizationModel.fromJson(e),
                   )
                   .toList()
             : null,
@@ -49,6 +42,13 @@ class OrganizationModel {
       rethrow;
     }
   }
+  final int? id;
+  final String? name;
+  final String? code;
+  final String? path;
+  final int? parentId;
+  final int? sortOrder;
+  final List<OrganizationModel>? children;
 
   Map<String, dynamic> toJson() {
     return {

@@ -1,17 +1,5 @@
 /// 用户信息模型
 class UserModel {
-  final int userId;
-  final String username;
-  final String nickname;
-  final String avatar;
-  final String? roleCategory; // 角色类别：business/supervision
-  final String? roleCode;
-  final String? roleName;
-  final String? mobile;
-  final String? email;
-  final int? sex;
-  final String? deptName;
-  final String? postName;
 
   UserModel({
     required this.userId,
@@ -45,6 +33,18 @@ class UserModel {
       postName: json['postName'] as String?,
     );
   }
+  final int userId;
+  final String username;
+  final String nickname;
+  final String avatar;
+  final String? roleCategory; // 角色类别：business/supervision
+  final String? roleCode;
+  final String? roleName;
+  final String? mobile;
+  final String? email;
+  final int? sex;
+  final String? deptName;
+  final String? postName;
 
   Map<String, dynamic> toJson() {
     return {
@@ -98,14 +98,7 @@ class UserModel {
 }
 
 /// 企业信息模型
-class EnterpriseModel {
-  final int? id;
-  final String? name;
-  final String? creditCode;
-  final String? legalPerson;
-  final String? address;
-  final String? contactPhone;
-  final String? enterpriseType; // 企业类型：2-供应商，3-餐饮企业
+class EnterpriseModel { // 企业类型：2-供应商，3-餐饮企业
 
   EnterpriseModel({
     this.id,
@@ -130,6 +123,13 @@ class EnterpriseModel {
       enterpriseType: json['enterpriseType']?.toString(),
     );
   }
+  final int? id;
+  final String? name;
+  final String? creditCode;
+  final String? legalPerson;
+  final String? address;
+  final String? contactPhone;
+  final String? enterpriseType;
 
   Map<String, dynamic> toJson() {
     return {

@@ -7,12 +7,6 @@ enum FileType {
 
 /// 位置信息
 class LocationInfo {
-  final double longitude;
-  final double latitude;
-  final String? address;
-  final double? altitude;
-  final double? speed;
-  final double? direction;
 
   LocationInfo({
     required this.longitude,
@@ -23,15 +17,6 @@ class LocationInfo {
     this.direction,
   });
 
-  Map<String, dynamic> toJson() => {
-        'longitude': longitude,
-        'latitude': latitude,
-        'address': address,
-        'altitude': altitude,
-        'speed': speed,
-        'direction': direction,
-      };
-
   factory LocationInfo.fromJson(Map<String, dynamic> json) => LocationInfo(
         longitude: json['longitude'] ?? 0.0,
         latitude: json['latitude'] ?? 0.0,
@@ -40,25 +25,25 @@ class LocationInfo {
         speed: json['speed'],
         direction: json['direction'],
       );
+  final double longitude;
+  final double latitude;
+  final String? address;
+  final double? altitude;
+  final double? speed;
+  final double? direction;
+
+  Map<String, dynamic> toJson() => {
+        'longitude': longitude,
+        'latitude': latitude,
+        'address': address,
+        'altitude': altitude,
+        'speed': speed,
+        'direction': direction,
+      };
 }
 
 /// 执法文件记录
 class EnforcementFile {
-  final String id;
-  final FileType type;
-  final String filePath;
-  final String fileName;
-  final int fileSize;
-  final int? duration; // 时长(秒) - 仅视频/音频
-  final String? thumbnail; // 缩略图路径 - 仅视频
-  final DateTime createTime;
-  final LocationInfo? location;
-  final String? deviceId;
-  final int? userId;
-  bool uploaded;
-  DateTime? uploadTime;
-  String? uploadUrl;
-  String? remoteFileId;
 
   EnforcementFile({
     required this.id,
@@ -66,9 +51,8 @@ class EnforcementFile {
     required this.filePath,
     required this.fileName,
     required this.fileSize,
-    this.duration,
+    required this.createTime, this.duration,
     this.thumbnail,
-    required this.createTime,
     this.location,
     this.deviceId,
     this.userId,
@@ -77,24 +61,6 @@ class EnforcementFile {
     this.uploadUrl,
     this.remoteFileId,
   });
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type.name,
-        'filePath': filePath,
-        'fileName': fileName,
-        'fileSize': fileSize,
-        'duration': duration,
-        'thumbnail': thumbnail,
-        'createTime': createTime.toIso8601String(),
-        'location': location?.toJson(),
-        'deviceId': deviceId,
-        'userId': userId,
-        'uploaded': uploaded,
-        'uploadTime': uploadTime?.toIso8601String(),
-        'uploadUrl': uploadUrl,
-        'remoteFileId': remoteFileId,
-      };
 
   factory EnforcementFile.fromJson(Map<String, dynamic> json) =>
       EnforcementFile(
@@ -118,4 +84,37 @@ class EnforcementFile {
         uploadUrl: json['uploadUrl'],
         remoteFileId: json['remoteFileId'],
       );
+  final String id;
+  final FileType type;
+  final String filePath;
+  final String fileName;
+  final int fileSize;
+  final int? duration; // 时长(秒) - 仅视频/音频
+  final String? thumbnail; // 缩略图路径 - 仅视频
+  final DateTime createTime;
+  final LocationInfo? location;
+  final String? deviceId;
+  final int? userId;
+  bool uploaded;
+  DateTime? uploadTime;
+  String? uploadUrl;
+  String? remoteFileId;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'type': type.name,
+        'filePath': filePath,
+        'fileName': fileName,
+        'fileSize': fileSize,
+        'duration': duration,
+        'thumbnail': thumbnail,
+        'createTime': createTime.toIso8601String(),
+        'location': location?.toJson(),
+        'deviceId': deviceId,
+        'userId': userId,
+        'uploaded': uploaded,
+        'uploadTime': uploadTime?.toIso8601String(),
+        'uploadUrl': uploadUrl,
+        'remoteFileId': remoteFileId,
+      };
 }

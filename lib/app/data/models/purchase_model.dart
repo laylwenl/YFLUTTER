@@ -1,29 +1,5 @@
 /// 进货台账模型
 class PurchaseModel {
-  final int? id;
-  final String? supplierName;
-  final int? supplierId;
-  final String? supplierPhone;
-  final String? foodName;
-  final int? foodId;
-  final String? foodCode;
-  final String? purchaseDate;
-  final double? quantity;
-  final String? unit;
-  final String? voucherType;
-  final String? voucherNumber;
-  final String? batchNumber;
-  final String? productionDate;
-  final String? expiryDate;
-  final String? specification;
-  final String? manufacturer;
-  final String? inspector;
-  final String? inspectionReport;
-  final String? storageConditions;
-  final String? remark;
-  final String? createTime;
-  final String? updateTime;
-  final List<Attachment>? attachments;
 
   PurchaseModel({
     this.id,
@@ -84,6 +60,30 @@ class PurchaseModel {
           : null,
     );
   }
+  final int? id;
+  final String? supplierName;
+  final int? supplierId;
+  final String? supplierPhone;
+  final String? foodName;
+  final int? foodId;
+  final String? foodCode;
+  final String? purchaseDate;
+  final double? quantity;
+  final String? unit;
+  final String? voucherType;
+  final String? voucherNumber;
+  final String? batchNumber;
+  final String? productionDate;
+  final String? expiryDate;
+  final String? specification;
+  final String? manufacturer;
+  final String? inspector;
+  final String? inspectionReport;
+  final String? storageConditions;
+  final String? remark;
+  final String? createTime;
+  final String? updateTime;
+  final List<Attachment>? attachments;
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -119,10 +119,8 @@ class PurchaseModel {
 
 /// 附件模型
 class Attachment {
-  final int? fileId;
-  final String fileUrl;
 
-  Attachment({this.fileId, required this.fileUrl});
+  Attachment({required this.fileUrl, this.fileId});
 
   factory Attachment.fromJson(Map<String, dynamic> json) {
     return Attachment(
@@ -130,6 +128,8 @@ class Attachment {
       fileUrl: json['filePath'] as String? ?? json['fileUrl'] as String? ?? '',
     );
   }
+  final int? fileId;
+  final String fileUrl;
 
   Map<String, dynamic> toJson() {
     return {if (fileId != null) 'fileId': fileId, 'filePath': fileUrl};

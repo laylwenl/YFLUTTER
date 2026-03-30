@@ -1,21 +1,5 @@
 /// 考试信息
 class ExamInfo {
-  final int id;
-  final String examName;
-  final String? examDesc;
-  final String? employeeLevel;
-  final String? questionCategory;
-  final String? employeeLevelName;
-  final int? difficultyLevel;
-  final String? difficultyLevelName;
-  final int? totalQuestions;
-  final int? totalScore;
-  final int? examDuration;
-  final int? maxAttempts;
-  final int? status;
-  final String? publishTime;
-  final String? deadlineTime;
-  final int? passScore;
 
   ExamInfo({
     required this.id,
@@ -56,6 +40,22 @@ class ExamInfo {
       passScore: json['passScore'] as int?,
     );
   }
+  final int id;
+  final String examName;
+  final String? examDesc;
+  final String? employeeLevel;
+  final String? questionCategory;
+  final String? employeeLevelName;
+  final int? difficultyLevel;
+  final String? difficultyLevelName;
+  final int? totalQuestions;
+  final int? totalScore;
+  final int? examDuration;
+  final int? maxAttempts;
+  final int? status;
+  final String? publishTime;
+  final String? deadlineTime;
+  final int? passScore;
 
   Map<String, dynamic> toJson() {
     return {
@@ -81,19 +81,6 @@ class ExamInfo {
 
 /// 用户考试信息
 class UserExam {
-  final int? id;
-  final int? attemptNo;
-  final String? firstAttemptTime;
-  final String? startTime;
-  final String? endTime;
-  final String? lastSubmitTime;
-  final int? lastPaperId;
-  final int? duration;
-  final double? score;
-  final double? bestScore;
-  final int? isPass;
-  final int? status;
-  final String? remark;
 
   UserExam({
     this.id,
@@ -128,6 +115,19 @@ class UserExam {
       remark: json['remark'] as String?,
     );
   }
+  final int? id;
+  final int? attemptNo;
+  final String? firstAttemptTime;
+  final String? startTime;
+  final String? endTime;
+  final String? lastSubmitTime;
+  final int? lastPaperId;
+  final int? duration;
+  final double? score;
+  final double? bestScore;
+  final int? isPass;
+  final int? status;
+  final String? remark;
 
   static double? _toDouble(dynamic value) {
     if (value == null) return null;
@@ -158,8 +158,6 @@ class UserExam {
 
 /// 考试列表项
 class ExamListItem {
-  final ExamInfo examInfo;
-  final UserExam? userExam;
 
   ExamListItem({required this.examInfo, this.userExam});
 
@@ -171,6 +169,8 @@ class ExamListItem {
           : null,
     );
   }
+  final ExamInfo examInfo;
+  final UserExam? userExam;
 
   Map<String, dynamic> toJson() {
     return {'examInfo': examInfo.toJson(), 'userExam': userExam?.toJson()};

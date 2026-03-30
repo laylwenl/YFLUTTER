@@ -1,45 +1,8 @@
 /// 食品模型
 class FoodModel {
-  final int? id;
-  final String foodName;
-  final String? foodCode;
-  final String? category;
-  final String? brand;
-  final String? specifications;
-  final String? unit;
-  final String? productionLicense;
-  final String? manufacturer;
-  final String? shelfLife;
-  final String? storageConditions;
-  final String? remark;
-  final String? createTime;
-  final String? updateTime;
-  // 食品档案相关字段
-  final String? batchNumber;
-  final String? createdAt;
-  final String? expiresAt;
-  final String? origin;
-  final int? enterpriseId;
-  final int? supplierId;
-  final String? supplierName;
-  final int? stockQuantity;
-  final String? stockStatus;
-  final String? ingredients;
-  final String? standardCode;
-  final String? licenseNumber;
-  final String? inspectionReportNo;
-  final String? inspectionReportUrl;
-  final bool? isHalal;
-  final String? source;
-  final List<FoodAttachmentItem>? attachments;
-  final List<EnterpriseItem>? enterprises;
-  final List<EnterpriseItem>? enterpriseList;
-  final List<EnterpriseItem>? supplierList;
-  final bool? canOperate;
 
   FoodModel({
-    this.id,
-    required this.foodName,
+    required this.foodName, this.id,
     this.foodCode,
     this.category,
     this.brand,
@@ -116,6 +79,42 @@ class FoodModel {
       canOperate: json['canOperate'] as bool?,
     );
   }
+  final int? id;
+  final String foodName;
+  final String? foodCode;
+  final String? category;
+  final String? brand;
+  final String? specifications;
+  final String? unit;
+  final String? productionLicense;
+  final String? manufacturer;
+  final String? shelfLife;
+  final String? storageConditions;
+  final String? remark;
+  final String? createTime;
+  final String? updateTime;
+  // 食品档案相关字段
+  final String? batchNumber;
+  final String? createdAt;
+  final String? expiresAt;
+  final String? origin;
+  final int? enterpriseId;
+  final int? supplierId;
+  final String? supplierName;
+  final int? stockQuantity;
+  final String? stockStatus;
+  final String? ingredients;
+  final String? standardCode;
+  final String? licenseNumber;
+  final String? inspectionReportNo;
+  final String? inspectionReportUrl;
+  final bool? isHalal;
+  final String? source;
+  final List<FoodAttachmentItem>? attachments;
+  final List<EnterpriseItem>? enterprises;
+  final List<EnterpriseItem>? enterpriseList;
+  final List<EnterpriseItem>? supplierList;
+  final bool? canOperate;
 
   static List<EnterpriseItem>? _parseEnterprises(dynamic data) {
     if (data == null) return null;
@@ -175,17 +174,11 @@ class FoodModel {
 
 /// 食品附件项
 class FoodAttachmentItem {
-  final int? id;
-  final int? foodId;
-  final int? fileId;
-  final String fileUrl;
-  final int? trashed;
 
   FoodAttachmentItem({
-    this.id,
+    required this.fileUrl, this.id,
     this.foodId,
     this.fileId,
-    required this.fileUrl,
     this.trashed,
   });
 
@@ -198,6 +191,11 @@ class FoodAttachmentItem {
       trashed: json['trashed'] as int?,
     );
   }
+  final int? id;
+  final int? foodId;
+  final int? fileId;
+  final String fileUrl;
+  final int? trashed;
 
   Map<String, dynamic> toJson() {
     return {
@@ -212,8 +210,6 @@ class FoodAttachmentItem {
 
 /// 企业项
 class EnterpriseItem {
-  final int? id;
-  final String? name;
 
   EnterpriseItem({this.id, this.name});
 
@@ -223,6 +219,8 @@ class EnterpriseItem {
       name: json['name'] as String?,
     );
   }
+  final int? id;
+  final String? name;
 
   Map<String, dynamic> toJson() {
     return {if (id != null) 'id': id, if (name != null) 'name': name};

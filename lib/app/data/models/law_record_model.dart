@@ -1,15 +1,5 @@
 /// 执法记录文件模型
 class LawRecordItem {
-  final dynamic id;
-  final String fileName;
-  final String officerName;
-  final String badgeNumber;
-  final String orgName;
-  final String deviceId;
-  final String fileCategory; // 'video' | 'image' | 'audio'
-  final String uploadTime;
-  final int? fileSize;
-  final int? duration;
 
   LawRecordItem({
     required this.id,
@@ -38,6 +28,16 @@ class LawRecordItem {
       duration: json['duration'],
     );
   }
+  final dynamic id;
+  final String fileName;
+  final String officerName;
+  final String badgeNumber;
+  final String orgName;
+  final String deviceId;
+  final String fileCategory; // 'video' | 'image' | 'audio'
+  final String uploadTime;
+  final int? fileSize;
+  final int? duration;
 
   Map<String, dynamic> toJson() {
     return {
@@ -57,8 +57,6 @@ class LawRecordItem {
 
 /// 执法记录分页响应
 class LawRecordPageResponse {
-  final List<LawRecordItem> list;
-  final int total;
 
   LawRecordPageResponse({
     required this.list,
@@ -74,12 +72,12 @@ class LawRecordPageResponse {
       total: json['total'] ?? 0,
     );
   }
+  final List<LawRecordItem> list;
+  final int total;
 }
 
 /// 文件URL响应
 class LawRecordUrlsResponse {
-  final String previewUrl;
-  final String downloadUrl;
 
   LawRecordUrlsResponse({
     required this.previewUrl,
@@ -92,4 +90,6 @@ class LawRecordUrlsResponse {
       downloadUrl: json['downloadUrl'] ?? '',
     );
   }
+  final String previewUrl;
+  final String downloadUrl;
 }

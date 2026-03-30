@@ -1,14 +1,14 @@
 /// 登录表单
 class LoginForm {
-  final String username;
-  final String password;
-  final bool captcha;
 
   LoginForm({
     required this.username,
     required this.password,
     this.captcha = true,
   });
+  final String username;
+  final String password;
+  final bool captcha;
 
   Map<String, dynamic> toJson() {
     return {
@@ -21,9 +21,6 @@ class LoginForm {
 
 /// Token信息（单Token模式）
 class TokenInfo {
-  final String token;
-  final int expiresIn;
-  final String? refreshToken;
 
   TokenInfo({
     required this.token,
@@ -42,6 +39,9 @@ class TokenInfo {
       refreshToken: json['refreshToken'] as String?,
     );
   }
+  final String token;
+  final int expiresIn;
+  final String? refreshToken;
 
   Map<String, dynamic> toJson() {
     return {
@@ -54,10 +54,6 @@ class TokenInfo {
 
 /// 双Token信息
 class DoubleTokenInfo {
-  final String accessToken;
-  final int accessExpiresIn;
-  final String refreshToken;
-  final int refreshExpiresIn;
 
   DoubleTokenInfo({
     required this.accessToken,
@@ -74,6 +70,10 @@ class DoubleTokenInfo {
       refreshExpiresIn: json['refreshExpiresIn'] as int,
     );
   }
+  final String accessToken;
+  final int accessExpiresIn;
+  final String refreshToken;
+  final int refreshExpiresIn;
 
   Map<String, dynamic> toJson() {
     return {

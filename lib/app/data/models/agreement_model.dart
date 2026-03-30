@@ -1,14 +1,5 @@
 /// 协议模型
 class AgreementModel {
-  final int id;
-  final String agreementType;
-  final String agreementTypeName;
-  final String title;
-  final String content;
-  final String version;
-  final String? appCode;
-  final String? publishTime;
-  final String? effectiveTime;
 
   AgreementModel({
     required this.id,
@@ -35,6 +26,15 @@ class AgreementModel {
       effectiveTime: json['effectiveTime'] as String?,
     );
   }
+  final int id;
+  final String agreementType;
+  final String agreementTypeName;
+  final String title;
+  final String content;
+  final String version;
+  final String? appCode;
+  final String? publishTime;
+  final String? effectiveTime;
 
   Map<String, dynamic> toJson() {
     return {

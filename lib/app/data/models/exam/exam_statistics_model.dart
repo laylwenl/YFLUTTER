@@ -1,10 +1,5 @@
 /// 考试统计模型
-class ExamStatistics {
-  final int totalCourses; // 总课程数
-  final int learningCourses; // 学习中的课程数
-  final int completedCourses; // 已完成的课程数
-  final int pendingExams; // 待参加考试数
-  final int completedExams; // 已参加考试数
+class ExamStatistics { // 已参加考试数
 
   ExamStatistics({
     required this.totalCourses,
@@ -23,6 +18,11 @@ class ExamStatistics {
       completedExams: json['completedExams'] as int? ?? 0,
     );
   }
+  final int totalCourses; // 总课程数
+  final int learningCourses; // 学习中的课程数
+  final int completedCourses; // 已完成的课程数
+  final int pendingExams; // 待参加考试数
+  final int completedExams;
 
   /// 计算学习进度百分比
   int get learningProgress {

@@ -3,23 +3,10 @@ library;
 
 /// 附件模型
 class AttachmentModel {
-  final int attachmentId;
-  final String? fileId;
-  final String fileName;
-  final String? displayName;
-  final int? fileSize;
-  final String? fileType;
-  final String? suffix;
-  final String? url;
-  final String? fileUrl;
-  final String? description;
-  final int category;
-  final String relatedId;
 
   AttachmentModel({
     required this.attachmentId,
-    this.fileId,
-    required this.fileName,
+    required this.fileName, required this.category, required this.relatedId, this.fileId,
     this.displayName,
     this.fileSize,
     this.fileType,
@@ -27,8 +14,6 @@ class AttachmentModel {
     this.url,
     this.fileUrl,
     this.description,
-    required this.category,
-    required this.relatedId,
   });
 
   factory AttachmentModel.fromJson(Map<String, dynamic> json) {
@@ -47,33 +32,33 @@ class AttachmentModel {
       relatedId: json['relatedId']?.toString() ?? '',
     );
   }
+  final int attachmentId;
+  final String? fileId;
+  final String fileName;
+  final String? displayName;
+  final int? fileSize;
+  final String? fileType;
+  final String? suffix;
+  final String? url;
+  final String? fileUrl;
+  final String? description;
+  final int category;
+  final String relatedId;
 }
 
 /// 待考试信息
 class PendingExamInfo {
-  final int count;
 
   PendingExamInfo({required this.count});
 
   factory PendingExamInfo.fromJson(Map<String, dynamic> json) {
     return PendingExamInfo(count: json['count'] as int? ?? 0);
   }
+  final int count;
 }
 
 /// 培训课程模型
-class TrainingCourse {
-  final int id;
-  final String title;
-  final String? description;
-  final String? coverImage;
-  final int? duration; // 时长（秒）
-  final int? progress; // 学习进度（0-100）
-  final String? category;
-  final String? createTime;
-  final String? courseCode;
-  final int? totalDuration;
-  final int? creditHours; // 学时
-  final String? courseTypeName; // 课程类型名称
+class TrainingCourse { // 课程类型名称
 
   TrainingCourse({
     required this.id,
@@ -128,29 +113,31 @@ class TrainingCourse {
       courseTypeName: json['courseTypeName'] as String?,
     );
   }
+  final int id;
+  final String title;
+  final String? description;
+  final String? coverImage;
+  final int? duration; // 时长（秒）
+  final int? progress; // 学习进度（0-100）
+  final String? category;
+  final String? createTime;
+  final String? courseCode;
+  final int? totalDuration;
+  final int? creditHours; // 学时
+  final String? courseTypeName;
 }
 
 /// 通知公告模型
-class NoticeAnnouncement {
-  final int id;
-  final String title;
-  final String? content;
-  final String? coverImage;
-  final int? readCount;
-  final String? publishTime;
-  final String? publishDate;
-  final String type; // notice: 通知公告, policy: 政策法规, faq: 常见问题
-  final String? publisher; // 发布单位
+class NoticeAnnouncement { // 发布单位
 
   NoticeAnnouncement({
     required this.id,
     required this.title,
-    this.content,
+    required this.type, this.content,
     this.coverImage,
     this.readCount,
     this.publishTime,
     this.publishDate,
-    required this.type,
     this.publisher,
   });
 
@@ -171,23 +158,25 @@ class NoticeAnnouncement {
       publisher: json['publisher'] as String?,
     );
   }
+  final int id;
+  final String title;
+  final String? content;
+  final String? coverImage;
+  final int? readCount;
+  final String? publishTime;
+  final String? publishDate;
+  final String type; // notice: 通知公告, policy: 政策法规, faq: 常见问题
+  final String? publisher;
 }
 
 /// 课程分类树节点
 class CategoryTreeItem {
-  final String? courseCategory;
-  final String? categoryName;
-  final String? courseType;
-  final String? typeName;
-  final int courseCount;
-  final List<CategoryTreeItem> children;
 
   CategoryTreeItem({
-    this.courseCategory,
+    required this.courseCount, this.courseCategory,
     this.categoryName,
     this.courseType,
     this.typeName,
-    required this.courseCount,
     this.children = const [],
   });
 
@@ -205,27 +194,16 @@ class CategoryTreeItem {
           [],
     );
   }
+  final String? courseCategory;
+  final String? categoryName;
+  final String? courseType;
+  final String? typeName;
+  final int courseCount;
+  final List<CategoryTreeItem> children;
 }
 
 /// 课程章节模型
 class LearningChapter {
-  final int chapterId;
-  final int courseId;
-  final String chapterTitle;
-  final String duration; // 时长（秒）
-  final String url;
-  final int sortOrder;
-  final String? chapterCreateTime;
-  final int? learningRecordId;
-  final int? userId;
-  final String? learningStartTime;
-  final String? lastLearningTime;
-  final String? totalLearningDuration; // 已学习时长（秒）
-  final int? completionStatus; // 0: 未完成, 1: 已完成
-  final String? completionTime;
-  final double? learningProgress; // 学习进度（0-100）
-  final bool hasStartedLearning;
-  final bool isCompleted;
 
   LearningChapter({
     required this.chapterId,
@@ -268,6 +246,23 @@ class LearningChapter {
       isCompleted: json['isCompleted'] as bool? ?? false,
     );
   }
+  final int chapterId;
+  final int courseId;
+  final String chapterTitle;
+  final String duration; // 时长（秒）
+  final String url;
+  final int sortOrder;
+  final String? chapterCreateTime;
+  final int? learningRecordId;
+  final int? userId;
+  final String? learningStartTime;
+  final String? lastLearningTime;
+  final String? totalLearningDuration; // 已学习时长（秒）
+  final int? completionStatus; // 0: 未完成, 1: 已完成
+  final String? completionTime;
+  final double? learningProgress; // 学习进度（0-100）
+  final bool hasStartedLearning;
+  final bool isCompleted;
 
   // 辅助方法：安全转换为 int
   static int _toInt(dynamic value) {
@@ -299,8 +294,6 @@ class LearningChapter {
 
 /// 课程详情（包含课程信息和章节列表）
 class LearningCourseDetail {
-  final LearningCourseItem course;
-  final List<LearningChapter> chapters;
 
   LearningCourseDetail({required this.course, required this.chapters});
 
@@ -316,72 +309,32 @@ class LearningCourseDetail {
           [],
     );
   }
+  final LearningCourseItem course;
+  final List<LearningChapter> chapters;
 }
 
 /// 用户课程学习记录（完整版）
 class LearningCourseItem {
-  final int id;
-  final int userId;
-  final int courseId;
-  final int courseIdFromRecord;
-  final String? learningStartTime;
-  final String? lastLearningTime;
-  final String? totalLearningDuration; // 已学习时长（秒）
-  final int completionStatus; // 0: 未完成, 1: 已完成
-  final String? completionTime;
-  final int? lastChapterId;
-  final double learningProgress; // 学习进度（0-100）
-  final int isPassed;
-  final int trashed;
-  final String? createBy;
-  final String? createTime;
-  final String? updateBy;
-  final String? updateTime;
-  final String? userName;
-  final String courseName;
-  final String courseCode;
-  final String courseCategory;
-  final int? teacherId;
-  final String courseType; // 1: 图文类, 2: 视频类
-  final int courseTotalDuration; // 课程总时长（秒）
-  final int creditHours; // 学时
-  final String? courseUrl;
-  final String? courseImageUrl;
-  final String? courseDescription;
-  final int courseLearningCount;
-  final String? courseCategoryName;
-  final String? courseTypeName;
 
   LearningCourseItem({
     required this.id,
     required this.userId,
     required this.courseId,
     required this.courseIdFromRecord,
-    this.learningStartTime,
+    required this.completionStatus, required this.learningProgress, required this.isPassed, required this.trashed, required this.courseName, required this.courseCode, required this.courseCategory, required this.courseType, required this.courseTotalDuration, required this.creditHours, required this.courseLearningCount, this.learningStartTime,
     this.lastLearningTime,
     this.totalLearningDuration,
-    required this.completionStatus,
     this.completionTime,
     this.lastChapterId,
-    required this.learningProgress,
-    required this.isPassed,
-    required this.trashed,
     this.createBy,
     this.createTime,
     this.updateBy,
     this.updateTime,
     this.userName,
-    required this.courseName,
-    required this.courseCode,
-    required this.courseCategory,
     this.teacherId,
-    required this.courseType,
-    required this.courseTotalDuration,
-    required this.creditHours,
     this.courseUrl,
     this.courseImageUrl,
     this.courseDescription,
-    required this.courseLearningCount,
     this.courseCategoryName,
     this.courseTypeName,
   });
@@ -421,6 +374,37 @@ class LearningCourseItem {
       courseTypeName: json['courseTypeName'] as String?,
     );
   }
+  final int id;
+  final int userId;
+  final int courseId;
+  final int courseIdFromRecord;
+  final String? learningStartTime;
+  final String? lastLearningTime;
+  final String? totalLearningDuration; // 已学习时长（秒）
+  final int completionStatus; // 0: 未完成, 1: 已完成
+  final String? completionTime;
+  final int? lastChapterId;
+  final double learningProgress; // 学习进度（0-100）
+  final int isPassed;
+  final int trashed;
+  final String? createBy;
+  final String? createTime;
+  final String? updateBy;
+  final String? updateTime;
+  final String? userName;
+  final String courseName;
+  final String courseCode;
+  final String courseCategory;
+  final int? teacherId;
+  final String courseType; // 1: 图文类, 2: 视频类
+  final int courseTotalDuration; // 课程总时长（秒）
+  final int creditHours; // 学时
+  final String? courseUrl;
+  final String? courseImageUrl;
+  final String? courseDescription;
+  final int courseLearningCount;
+  final String? courseCategoryName;
+  final String? courseTypeName;
 
   // 辅助方法：安全转换为 int
   static int _toInt(dynamic value) {
