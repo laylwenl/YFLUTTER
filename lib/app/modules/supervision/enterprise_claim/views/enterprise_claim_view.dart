@@ -11,7 +11,6 @@ class EnterpriseClaimView extends GetView<EnterpriseClaimController> {
 
   @override
   Widget build(BuildContext context) {
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -128,13 +127,13 @@ class EnterpriseClaimView extends GetView<EnterpriseClaimController> {
                 children: [
                   Expanded(
                     child: SectionTitle(
-                      title: '已认领企业 (${controller.filteredEnterprises.length})',
+                      title: '已认领 (${controller.filteredEnterprises.length})',
                       marginBottom: 0,
                     ),
                   ),
                   const SizedBox(width: AppConstants.spacingMedium),
                   SizedBox(
-                    width: 200,
+                    width: 180,
                     child: CommonSearchBar(
                       hintText: '搜索企业名称',
                       backgroundColor: Colors.white,
