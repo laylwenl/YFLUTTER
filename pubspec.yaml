@@ -31,6 +31,9 @@ dependencies:
   # 树形视图组件
   flutter_fancy_tree_view: ^1.6.0
   
+  # 加载和提示组件
+  flutter_easyloading: ^3.0.5
+  
   # 其他常用依赖
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.2.2      # 本地存储
@@ -54,6 +57,11 @@ dependencies:
   equatable: ^2.0.5               # 简化对象比较
   freezed_annotation: ^2.4.0      # Freezed 注解
   json_annotation: ^4.9.0         # JSON 序列化注解
+  collection: ^1.18.0             # 集合工具（类似 lodash）
+  
+  # UI 增强
+  badges: ^3.1.0                  # 角标/徽章
+  flutter_animate: ^4.5.0         # 简单动画
   
   # 执法仪功能依赖
   web_socket_channel: ^2.4.0      # WebSocket通信

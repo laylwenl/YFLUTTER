@@ -1,23 +1,24 @@
+import 'package:fconsole/fconsole.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fconsole/fconsole.dart';
 import 'package:fvp/fvp.dart' as fvp;
-import 'app/routes/app_pages.dart';
-import 'app/core/theme/app_theme.dart';
-import 'app/controllers/auth_controller.dart';
+import 'package:get/get.dart';
+
 import 'app/controllers/app_controller.dart';
-import 'app/modules/dictionary/index.dart';
-import 'app/data/repositories/auth_repository.dart';
-import 'app/data/repositories/food_repository.dart';
-import 'app/data/repositories/supplier_repository.dart';
-import 'app/data/repositories/purchase_repository.dart';
-import 'app/data/repositories/exam_repository.dart';
-import 'app/data/repositories/enterprise_repository.dart';
+import 'app/controllers/auth_controller.dart';
 import 'app/core/services/storage_service.dart';
+import 'app/core/theme/app_theme.dart';
+import 'app/data/repositories/auth_repository.dart';
+import 'app/data/repositories/enterprise_repository.dart';
+import 'app/data/repositories/exam_repository.dart';
+import 'app/data/repositories/food_repository.dart';
+import 'app/data/repositories/purchase_repository.dart';
+import 'app/data/repositories/supplier_repository.dart';
+import 'app/modules/dictionary/index.dart';
+import 'app/routes/app_pages.dart';
 
 // 全局 NavigatorKey
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -68,11 +69,7 @@ Future<void> _init() async {
 class MyFConsoleDelegate extends FConsoleCardDelegate {
   @override
   List<FConsoleCard> cardsBuilder(DefaultCards defaultCards) {
-    return [
-      defaultCards.logCard,
-      defaultCards.flowCard,
-      defaultCards.sysInfoCard,
-    ];
+    return [defaultCards.logCard, defaultCards.flowCard, defaultCards.sysInfoCard];
   }
 }
 
@@ -116,9 +113,7 @@ class MyApp extends StatelessWidget {
         final appController = Get.find<AppController>();
 
         return Obx(() {
-          final textScaleFactor = appController.careMode.value
-              ? appController.fontSizeScale
-              : 1.0;
+          final textScaleFactor = appController.careMode.value ? appController.fontSizeScale : 1.0;
 
           return GetMaterialApp(
             title: '智慧食安',
@@ -129,8 +124,8 @@ class MyApp extends StatelessWidget {
             themeMode: ThemeMode.system,
             initialRoute: AppPages.INITIAL,
             getPages: AppPages.routes,
-            defaultTransition: Transition.cupertino,
-            transitionDuration: const Duration(milliseconds: 250),
+            defaultTransition: Transition.fadeIn,
+            transitionDuration: const Duration(milliseconds: 300),
             localizationsDelegates: const [
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,

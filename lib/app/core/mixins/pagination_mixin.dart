@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:get/get.dart';
 
 /// 分页列表通用 Mixin
@@ -30,10 +31,7 @@ mixin PaginationMixin<T> on GetxController {
   });
 
   /// 加载列表
-  Future<void> loadList({
-    bool isRefresh = false,
-    Map<String, dynamic>? extraParams,
-  }) async {
+  Future<void> loadList({bool isRefresh = false, Map<String, dynamic>? extraParams}) async {
     if (isRefresh) {
       pageNum = 1;
       hasMore.value = true;
@@ -78,10 +76,7 @@ mixin PaginationMixin<T> on GetxController {
   }
 
   /// 搜索（立即执行）
-  Future<void> search(
-    String keyword, {
-    Map<String, dynamic>? extraParams,
-  }) async {
+  Future<void> search(String keyword, {Map<String, dynamic>? extraParams}) async {
     searchKeyword = keyword;
     pageNum = 1;
     hasMore.value = true;
