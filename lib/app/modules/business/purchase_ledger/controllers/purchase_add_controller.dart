@@ -719,8 +719,8 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
   /// 上传附件
   Future<void> uploadAttachments() async {
     try {
-      final List<XFile>? images = await _imagePicker.pickMultiImage();
-      if (images != null && images.isNotEmpty) {
+      final List<XFile> images = await _imagePicker.pickMultiImage();
+      if (images.isNotEmpty) {
         // 检查是否超过最大数量
         final remainingCount = 8 - attachments.length;
         if (remainingCount <= 0) {

@@ -79,8 +79,8 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '食品信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -182,8 +182,8 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '供应商信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -233,8 +233,8 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '进货台账信息', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -352,8 +352,8 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.spacingLarge),
+          const Padding(
+            padding: EdgeInsets.all(AppConstants.spacingLarge),
             child: SectionTitle(title: '相关图片', marginBottom: 0),
           ),
           const Divider(height: 1, color: Color(0xFFF1F6FF)),
@@ -374,17 +374,17 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                       ),
                       color: const Color(0xFFFAFAFA),
                     ),
-                    child: Column(
+                    child: const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           '+',
                           style: TextStyle(
                             fontSize: 32,
                             color: Color(0xFF999999),
                           ),
                         ),
-                        const Text(
+                        Text(
                           '上传图片',
                           style: TextStyle(
                             fontSize: 12,
@@ -448,7 +448,7 @@ class PurchaseAddView extends GetView<PurchaseAddController> {
                                 height: 20,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.black.withOpacity(0.6),
+                                  color: Colors.black.withValues(alpha: 0.6),
                                 ),
                                 child: const Icon(
                                   Icons.visibility,

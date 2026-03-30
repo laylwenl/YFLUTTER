@@ -28,10 +28,6 @@ class PurchaseDetailController extends GetxController {
     }
   }
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
 
   Future<void> fetchPurchaseDetail() async {
     isLoading.value = true;

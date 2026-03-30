@@ -59,8 +59,8 @@ class PurchaseLedgerView extends GetView<PurchaseLedgerController> {
               ),
             ),
             // 标题
-            Padding(
-              padding: const EdgeInsets.only(
+            const Padding(
+              padding: EdgeInsets.only(
                 left: AppConstants.spacingMedium,
                 top: AppConstants.spacingMedium,
               ),

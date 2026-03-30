@@ -5,11 +5,6 @@ import '../../../../controllers/app_controller.dart';
 
 /// 功能模块项
 class ModuleItem {
-  final String iconClass;
-  final String label;
-  final String description;
-  final String iconColor;
-  final String? path;
 
   ModuleItem({
     required this.iconClass,
@@ -18,6 +13,11 @@ class ModuleItem {
     required this.iconColor,
     this.path,
   });
+  final String iconClass;
+  final String label;
+  final String description;
+  final String iconColor;
+  final String? path;
 }
 
 class BusinessHomeController extends GetxController with BottomNavMixin {
