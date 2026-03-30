@@ -1,16 +1,36 @@
 {
-    "kiroAgent.configureMCP": "Disabled",
-    
-    // Flutter DevTools 自动打开配置
-    "dart.openDevTools": "flutter",
-    "dart.devToolsTheme": "dark",
-    "dart.devToolsPort": 9100,
-    
-    // 调试时自动打开 DevTools
-    "dart.debugExternalPackageLibraries": true,
-    "dart.debugSdkLibraries": false,
-    
-    // Flutter 运行配置
-    "dart.flutterRunLogFile": "${workspaceFolder}/.dart_tool/flutter_run.log",
-    "dart.flutterTestLogFile": "${workspaceFolder}/.dart_tool/flutter_test.log"
+  "dart.lineLength": 100,
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",
+    "source.organizeImports": "explicit"
+  },
+  "[dart]": {
+    "editor.rulers": [100],
+    "editor.selectionHighlight": false,
+    "editor.suggest.snippetsPreventQuickSuggestions": false,
+    "editor.suggestSelection": "first",
+    "editor.tabCompletion": "onlySnippets",
+    "editor.wordBasedSuggestions": "off",
+    "editor.defaultFormatter": "Dart-Code.dart-code"
+  },
+  "dart.debugExternalPackageLibraries": false,
+  "dart.debugSdkLibraries": false,
+  "dart.previewFlutterUiGuides": true,
+  "dart.previewFlutterUiGuidesCustomTracking": true,
+  "files.associations": {
+    "*.dart": "dart"
+  },
+  "files.exclude": {
+    "**/.dart_tool": true,
+    "**/.flutter-plugins": true,
+    "**/.flutter-plugins-dependencies": true,
+    "**/.packages": true,
+    "**/build": true
+  },
+  "search.exclude": {
+    "**/.dart_tool": true,
+    "**/build": true,
+    "**/.git": true
+  }
 }
