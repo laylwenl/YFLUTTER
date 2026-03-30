@@ -20,6 +20,7 @@ dependencies:
   
   # 网络请求
   dio: ^5.4.0
+  pretty_dio_logger: ^1.4.0       # 更美观的网络日志
   talker_flutter: ^4.1.2          # Talker 日志库（降级以兼容 fconsole 2.6.3）
   talker_dio_logger: ^4.1.2       # Dio 日志拦截器（降级以兼容 fconsole 2.6.3）
   fconsole: ^2.6.3                # 调试面板（可拖拽悬浮窗，支持 FlowLog 和网络请求追踪）
@@ -44,6 +45,15 @@ dependencies:
   photo_view: ^0.15.0             # 图片预览
   connectivity_plus: ^5.0.2       # 网络连接监听
   package_info_plus: ^4.2.0       # 应用信息（版本号等）
+  
+  # 依赖注入
+  get_it: ^7.7.0                  # 服务定位器
+  injectable: ^2.4.0              # 自动生成依赖注入代码
+  
+  # 工具类
+  equatable: ^2.0.5               # 简化对象比较
+  freezed_annotation: ^2.4.0      # Freezed 注解
+  json_annotation: ^4.9.0         # JSON 序列化注解
   
   # 执法仪功能依赖
   web_socket_channel: ^2.4.0      # WebSocket通信
@@ -78,7 +88,16 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  # 代码质量
   flutter_lints: ^6.0.0
+  very_good_analysis: ^6.0.0
+  
+  # 代码生成工具
+  build_runner: ^2.4.0
+  json_serializable: ^6.8.0
+  freezed: ^2.5.0
+  
+  # 图标生成
   flutter_launcher_icons: ^0.13.1
 
 flutter:

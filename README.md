@@ -1,6 +1,9 @@
-# Flutter 食品安全监管系统
+# 智慧食安 - Flutter 食品安全监管系统
 
 这是一个基于 Flutter + GetX + Dio + Bruno UI 的食品安全监管系统，支持监管侧和企业侧双端。
+
+[![Flutter CI](https://github.com/yourusername/food_app/workflows/Flutter%20CI/badge.svg)](https://github.com/yourusername/food_app/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## 🎯 功能特性
 
@@ -144,12 +147,27 @@ flutter run
 
 ## 技术栈
 
+### 核心框架
 - Flutter SDK: ^3.12.0
 - GetX: ^4.7.3 - 状态管理和路由
 - Dio: ^5.4.0 - 网络请求
-- Bruno: ^3.3.0 - UI 组件库
+- Bruno: ^3.4.3 - UI 组件库
+
+### 开发工具
+- Freezed: ^2.5.0 - 不可变数据类生成
+- json_serializable: ^6.8.0 - JSON 序列化
+- get_it: ^7.7.0 - 依赖注入
+- injectable: ^2.4.0 - 自动依赖注入
+
+### 调试工具
+- Talker: ^4.1.2 - 日志系统
+- FConsole: ^2.6.3 - 调试面板
+- pretty_dio_logger: ^1.4.0 - 网络日志
+
+### 其他
 - flutter_screenutil: ^5.9.0 - 屏幕适配
 - shared_preferences: ^2.2.2 - 本地存储
+- cached_network_image: ^3.3.1 - 图片缓存
 
 ## 开发说明
 
@@ -184,6 +202,27 @@ authController.login(username: 'xxx', password: 'xxx');
 - 登录成功后会自动保存 Token 和用户信息
 - 退出登录会清除所有本地数据
 
-## License
+## 📖 文档
+
+- [开发指南](docs/开发指南.md) - 详细的开发教程和常用命令
+- [架构文档](docs/架构文档.md) - 项目架构说明
+- [编码规范](docs/编码规范.md) - 代码规范和最佳实践
+- [贡献指南](docs/贡献指南.md) - 如何参与项目开发
+- [优化清单](docs/优化清单.md) - 项目优化进度追踪
+- [Makefile使用指南](docs/Makefile使用指南.md) - 构建命令说明
+
+## 🤝 贡献
+
+欢迎贡献代码！请查看 [贡献指南](docs/贡献指南.md)。
+
+## 📝 License
 
 MIT
+
+## 👥 维护者
+
+- [@yourusername](https://github.com/yourusername)
+
+## 🙏 致谢
+
+感谢所有为这个项目做出贡献的开发者！
