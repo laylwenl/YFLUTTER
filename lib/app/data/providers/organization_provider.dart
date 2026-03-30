@@ -7,6 +7,7 @@
  * @FilePath: /food-app-flutter/lib/app/data/providers/organization_provider.dart
  */
 import '../../core/network/dio_client.dart';
+import '../../core/utils/app_logger.dart';
 import '../models/organization_model.dart';
 
 class OrganizationProvider {
@@ -15,16 +16,14 @@ class OrganizationProvider {
   /// 获取组织机构树
   Future<List<OrganizationModel>> getOrganizationTree() async {
     try {
-      // DioClient.get() 已经自动解析到 data 层级，直接返回的就是 data 的内容
       final data = await _client.get<dynamic>('/system/organization/tree');
 
       if (data == null) {
-        print('组织机构数据为空');
         return [];
       }
 
       if (data is! List) {
-        print('组织机构数据格式错误: data不是List类型，实际类型: ${data.runtimeType}');
+        AppLogger.w('组织机构数据格式错误: data不是List类型');
         return [];
       }
 
@@ -34,18 +33,15 @@ class OrganizationProvider {
           final item = data[i];
           if (item is Map<String, dynamic>) {
             result.add(OrganizationModel.fromJson(item));
-          } else {
-            print('组织机构数据项[$i]格式错误: 不是Map类型');
           }
-        } catch (e) {
-          print('解析组织机构数据项[$i]失败: $e');
+        } catch (e, stackTrace) {
+          AppLogger.e('解析组织机构数据项[$i]失败', error: e, stackTrace: stackTrace);
         }
       }
 
-      print('成功解析 ${result.length} 个组织机构');
       return result;
-    } catch (e) {
-      print('获取组织机构树失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取组织机构树失败', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }

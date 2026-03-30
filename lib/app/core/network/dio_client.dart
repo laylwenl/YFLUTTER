@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../config/env_config.dart';
 import 'api_response.dart';
@@ -22,7 +23,7 @@ class DioClient {
 
     // 添加拦截器
     _dio.interceptors.addAll([
-      FConsoleInterceptor(), // FConsole 网络日志
+      if (kDebugMode || kProfileMode) FConsoleInterceptor(), // 只在测试包启用
       LoggingInterceptor(),
       AuthInterceptor(),
     ]);

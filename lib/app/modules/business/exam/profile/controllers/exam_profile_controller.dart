@@ -5,6 +5,7 @@ import '../../../../../data/models/exam/exam_list_model.dart';
 import '../../../../../data/models/exam/exam_statistics_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
 import '../../main/controllers/exam_main_controller.dart';
+import '../../../../../core/utils/app_logger.dart';
 
 class ExamProfileController extends GetxController {
   final ExamRepository _repository = ExamRepository();
@@ -44,8 +45,8 @@ class ExamProfileController extends GetxController {
     try {
       final result = await _repository.getExamStatistics();
       statistics.value = result;
-    } catch (e) {
-      print('获取学习统计失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取学习统计失败: $e', error: e, stackTrace: stackTrace);
     } finally {
       isLoadingStatistics.value = false;
     }
@@ -59,8 +60,8 @@ class ExamProfileController extends GetxController {
     try {
       final result = await _repository.getLastLearningCourse();
       lastLearningCourse.value = result;
-    } catch (e) {
-      print('获取最近学习课程失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取最近学习课程失败: $e', error: e, stackTrace: stackTrace);
     } finally {
       isLoadingLastCourse.value = false;
     }
@@ -77,8 +78,8 @@ class ExamProfileController extends GetxController {
         pageSize: 2,
       );
       examList.value = result.list;
-    } catch (e) {
-      print('获取考试列表失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取考试列表失败: $e', error: e, stackTrace: stackTrace);
     } finally {
       isLoadingExamList.value = false;
     }

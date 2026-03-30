@@ -3,6 +3,7 @@ import '../../../../../core/network/api_exception.dart';
 import '../../../../../data/models/exam/exam_result_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
 import '../../widgets/question_review_card.dart';
+import '../../../../../core/utils/app_logger.dart';
 
 class ExamDetailController extends GetxController {
   final ExamRepository _repository = ExamRepository();
@@ -36,15 +37,12 @@ class ExamDetailController extends GetxController {
         examId: examId!,
         paperId: paperId!,
       );
-      print('📦 考试详情原始数据: $data');
       resultDetail.value = ExamResultDetail.fromJson(data);
-      print('✅ 考试详情解析成功');
     } on ApiException catch (e) {
-      print('❌ API异常: ${e.message}');
+      AppLogger.e('API异常: ${e.message}');
       Get.snackbar('错误', e.message);
     } catch (e, stackTrace) {
-      print('❌ 获取考试详情失败: $e');
-      print('📍 堆栈: $stackTrace');
+      AppLogger.e('获取考试详情失败: $e', error: e, stackTrace: stackTrace);
       Get.snackbar('错误', '获取考试详情失败: $e');
     } finally {
       isLoading.value = false;

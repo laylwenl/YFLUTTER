@@ -7,6 +7,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../widgets/index.dart';
 import '../../../dictionary/index.dart';
 import '../../../../data/providers/enterprise_provider.dart';
+import '../../../../core/utils/app_logger.dart';
 
 /// 证书信息模型
 class EnterpriseCertificateInfo {
@@ -205,7 +206,7 @@ class EnterpriseCertificateUploadState
             .where((opt) => allCertTypes.contains(opt['value']))
             .toList();
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('加载证件类型失败: $e');
     }
   }
@@ -347,7 +348,6 @@ class EnterpriseCertificateUploadState
   }
 
   Future<void> _pickImage(String certType, ImageSource source) async {
-    print('_pickImage 开始: certType=$certType, source=$source');
     try {
       final XFile? image = await _picker.pickImage(
         source: source,
@@ -356,15 +356,13 @@ class EnterpriseCertificateUploadState
         imageQuality: 85,
       );
 
-      print('图片选择结果: ${image?.path}');
 
       if (image != null) {
         await _handleUpload(image.path, certType);
       } else {
-        print('用户取消了图片选择');
       }
-    } catch (e) {
-      print('选择图片失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('选择图片失败: $e', error: e, stackTrace: stackTrace);
       // 使用 mounted 检查，避免在组件销毁后显示 Toast
       if (mounted && context.mounted) {
         BrnToast.show('选择图片失败', context);
@@ -485,7 +483,7 @@ class EnterpriseCertificateUploadState
           BrnToast.show('上传成功', context);
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       if (dialogContext != null && dialogContext!.mounted) {
         Navigator.of(dialogContext!).pop();
       }
@@ -504,7 +502,7 @@ class EnterpriseCertificateUploadState
     try {
       final date = DateTime.parse(dateStr.toString());
       return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-    } catch (e) {
+    } catch (e, stackTrace) {
       return null;
     }
   }

@@ -77,19 +77,15 @@ class EnterpriseArchiveView extends GetView<EnterpriseArchiveController> {
                           return CommonCard(
                             title: enterprise.name,
                             onTap: () async {
-                              print('列表页: 跳转到详情页');
                               final result = await Get.toNamed(
                                 '/supervision/enterprise-detail',
                                 arguments: enterprise.id,
                               );
-                              print('列表页: 从详情页返回, result=$result');
                               // 如果详情页有更新，刷新列表
                               if (result == true) {
-                                print('列表页: 开始刷新列表');
                                 await controller.fetchEnterpriseList(
                                   isRefresh: true,
                                 );
-                                print('列表页: 列表刷新完成');
                               }
                             },
                             content: Column(

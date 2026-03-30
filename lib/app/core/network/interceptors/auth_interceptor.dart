@@ -11,7 +11,7 @@ class AuthInterceptor extends Interceptor {
     '/auth/login',
     '/auth/register',
     '/user/register',
-    '/system/app-agreement/version', // 协议接口无需登录
+    '/system/app-agreement/version',
   ];
 
   @override
@@ -21,9 +21,6 @@ class AuthInterceptor extends Interceptor {
   ) async {
     // 检查是否需要跳过认证（用于预签名 URL）
     if (options.extra['skipAuth'] == true) {
-      if (EnvConfig.enableLog) {
-        print('🔓 跳过认证（预签名 URL）: ${options.path}');
-      }
       handler.next(options);
       return;
     }
@@ -39,21 +36,6 @@ class AuthInterceptor extends Interceptor {
       if (token != null && token.isNotEmpty) {
         final authHeader = '${EnvConfig.tokenPrefix} $token';
         options.headers[EnvConfig.authHeaderKey] = authHeader;
-
-        // 调试日志
-        if (EnvConfig.enableLog) {
-          print('🔑 添加 Token: ${EnvConfig.authHeaderKey}: $authHeader');
-        }
-      } else {
-        // 调试日志
-        if (EnvConfig.enableLog) {
-          print('⚠️ Token 为空，接口: ${options.path}');
-        }
-      }
-    } else {
-      // 调试日志
-      if (EnvConfig.enableLog) {
-        print('🔓 跳过认证，接口: ${options.path}');
       }
     }
 

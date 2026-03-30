@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../data/models/agreement_model.dart';
 import '../../../../data/repositories/agreement_repository.dart';
+import '../../../../core/utils/app_logger.dart';
 
 class PrivacyPolicyController extends GetxController {
   final AgreementRepository _repository = AgreementRepository();
@@ -18,24 +19,19 @@ class PrivacyPolicyController extends GetxController {
 
   /// 获取隐私政策
   Future<void> fetchAgreement() async {
-    print('🔄 [隐私政策] 开始获取...');
     isLoading.value = true;
     hasError.value = false;
 
     try {
       final result = await _repository.getPrivacyPolicy();
       agreement.value = result;
-      print('✅ [隐私政策] 获取成功');
-      print('   - 标题: ${result.title}');
-      print('   - 版本: ${result.version}');
-      print('   - 内容长度: ${result.content.length} 字符');
     } on ApiException catch (e) {
       hasError.value = true;
-      print('❌ [隐私政策] API异常: ${e.message}');
+      AppLogger.e('API异常: ${e.message}');
       Get.snackbar('错误', e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       hasError.value = true;
-      print('❌ [隐私政策] 获取失败: $e');
+      AppLogger.e('获取失败: $e', error: e, stackTrace: stackTrace);
       Get.snackbar('错误', '获取隐私政策失败');
     } finally {
       isLoading.value = false;

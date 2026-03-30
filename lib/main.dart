@@ -1,10 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fconsole/fconsole.dart';
-import 'package:fvp/fvp.dart' as fvp; // 添加 fvp
+import 'package:fvp/fvp.dart' as fvp;
 import 'app/routes/app_pages.dart';
 import 'app/core/theme/app_theme.dart';
 import 'app/controllers/auth_controller.dart';
@@ -21,39 +22,47 @@ import 'app/core/services/storage_service.dart';
 // 全局 NavigatorKey
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-void main() => runAppWithFConsole(
-  const MyApp(),
-  delegate: MyFConsoleDelegate(),
-  beforeRun: () async {
-    WidgetsFlutterBinding.ensureInitialized();
+void main() async {
+  await _init();
 
-    // 初始化 fvp - 启用硬件加速，失败时自动降级到软件解码
-    fvp.registerWith(
-      options: {
-        'platforms': ['android', 'ios'], // 只在移动端使用 fvp
-        'video.decoders': ['AMediaCodec', 'FFmpeg'], // 优先硬件解码，失败降级软件解码
-      },
-    );
+  // 只在Debug/Profile模式启用FConsole
+  if (kDebugMode || kProfileMode) {
+    runAppWithFConsole(const MyApp(), delegate: MyFConsoleDelegate());
+  } else {
+    runApp(const MyApp());
+  }
+}
 
-    // 设置状态栏样式
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-      ),
-    );
+/// 初始化应用
+Future<void> _init() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-    // 设置全局竖屏模式
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+  // 初始化 fvp - 启用硬件加速，失败时自动降级到软件解码
+  fvp.registerWith(
+    options: {
+      'platforms': ['android', 'ios'],
+      'video.decoders': ['AMediaCodec', 'FFmpeg'],
+    },
+  );
 
-    // 初始化全局依赖
-    await _initDependencies();
-  },
-);
+  // 设置状态栏样式
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+    ),
+  );
+
+  // 设置全局竖屏模式
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
+  // 初始化全局依赖
+  await _initDependencies();
+}
 
 /// FConsole 自定义卡片代理
 class MyFConsoleDelegate extends FConsoleCardDelegate {
@@ -92,60 +101,60 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 延迟显示 FConsole 悬浮窗，确保 Widget 树已构建
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showConsole();
-    });
+    // 只在Debug/Profile模式显示 FConsole 悬浮窗
+    if (kDebugMode || kProfileMode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        showConsole();
+      });
+    }
 
-    return ConsoleWidget(
-      options: ConsoleOptions(),
-      child: ScreenUtilInit(
-        designSize: const Size(375, 812),
-        minTextAdapt: true,
-        splitScreenMode: true,
-        builder: (context, child) {
-          // 获取 AppController 来监听关怀模式
-          final appController = Get.find<AppController>();
+    final app = ScreenUtilInit(
+      designSize: const Size(375, 812),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) {
+        final appController = Get.find<AppController>();
 
-          return Obx(() {
-            // 根据关怀模式和字体大小级别计算缩放比例
-            final textScaleFactor = appController.careMode.value
-                ? appController.fontSizeScale
-                : 1.0;
+        return Obx(() {
+          final textScaleFactor = appController.careMode.value
+              ? appController.fontSizeScale
+              : 1.0;
 
-            // 构建应用
-            return GetMaterialApp(
-              title: '智慧食安',
-              debugShowCheckedModeBanner: false,
-              navigatorKey: navigatorKey,
-              theme: AppTheme.lightTheme,
-              darkTheme: AppTheme.darkTheme,
-              themeMode: ThemeMode.system,
-              initialRoute: AppPages.INITIAL,
-              getPages: AppPages.routes,
-              defaultTransition: Transition.cupertino,
-              transitionDuration: const Duration(milliseconds: 250),
-              // 添加本地化支持
-              localizationsDelegates: const [
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
-              locale: const Locale('zh', 'CN'),
-              // 全局字体缩放和安全区
-              builder: (context, widget) {
-                return MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: TextScaler.linear(textScaleFactor)),
-                  child: SafeArea(top: false, child: widget!),
-                );
-              },
-            );
-          });
-        },
-      ),
+          return GetMaterialApp(
+            title: '智慧食安',
+            debugShowCheckedModeBanner: false,
+            navigatorKey: navigatorKey,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: ThemeMode.system,
+            initialRoute: AppPages.INITIAL,
+            getPages: AppPages.routes,
+            defaultTransition: Transition.cupertino,
+            transitionDuration: const Duration(milliseconds: 250),
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
+            locale: const Locale('zh', 'CN'),
+            builder: (context, widget) {
+              return MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(textScaleFactor)),
+                child: SafeArea(top: false, child: widget!),
+              );
+            },
+          );
+        });
+      },
     );
+
+    // 只在Debug/Profile模式包裹 ConsoleWidget
+    if (kDebugMode || kProfileMode) {
+      return ConsoleWidget(options: ConsoleOptions(), child: app);
+    }
+    return app;
   }
 }

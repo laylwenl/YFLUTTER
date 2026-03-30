@@ -4,6 +4,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../data/models/supplier_model.dart';
 import '../../../../widgets/index.dart';
 import '../../../dictionary/index.dart';
+import '../../../../core/utils/app_logger.dart';
 
 class SupplierInfoTab extends StatefulWidget {
   final SupplierModel supplier;
@@ -36,8 +37,8 @@ class _SupplierInfoTabState extends State<SupplierInfoTab> {
       setState(() {
         _certificateTypeLabels = labels;
       });
-    } catch (e) {
-      print('加载证件类型字典失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('加载证件类型字典失败: $e', error: e, stackTrace: stackTrace);
     }
   }
 

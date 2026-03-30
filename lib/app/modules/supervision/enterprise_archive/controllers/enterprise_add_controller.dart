@@ -292,19 +292,16 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
 
     // 从路由参数获取企业类型和编辑信息
     final args = Get.arguments;
-    print('企业新增页面接收到的参数: $args');
 
     if (args is Map<String, dynamic>) {
       // 处理企业类型参数
       if (args['type'] != null) {
         enterpriseType.value = args['type'].toString();
-        print('设置企业类型: ${enterpriseType.value}');
       }
 
       // 处理恢复模式标记
       if (args['restore'] == true || args['restore'] == '1') {
         isRestoreMode.value = true;
-        print('恢复模式: true');
       }
 
       // 处理编辑信息
@@ -321,10 +318,8 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
         }
 
         if (enterpriseId != null) {
-          print('加载企业详情，ID: $enterpriseId');
           _loadEnterpriseDetail(enterpriseId!);
         } else {
-          print('企业 ID 无效: $idValue');
         }
       }
       // 新增模式不设置默认数据
@@ -332,7 +327,6 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
       // 兼容直接传递 id 的情况（编辑模式）
       isEdit.value = true;
       enterpriseId = args;
-      print('加载企业详情，ID: $enterpriseId');
       _loadEnterpriseDetail(enterpriseId!);
     }
     // 新增模式不设置默认数据
@@ -427,7 +421,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
       }
 
       _loadSubjectTypeOptions();
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('加载字典失败: $e');
     }
   }
@@ -445,7 +439,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
 
       final options = await _dictController.getDictionaryOptionsMap(dictType);
       subjectTypeOptions.value = options;
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('加载主体类型字典失败: $e');
     }
   }
@@ -515,7 +509,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
           certificates.value = loadedCerts;
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       BrnToast.show('加载企业详情失败', Get.context!);
       Get.back();
     }
@@ -694,7 +688,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
 
       result += section + currentNum;
       return result / 10000;
-    } catch (e) {
+    } catch (e, stackTrace) {
       return null;
     }
   }
@@ -703,7 +697,6 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
     // 默认使用营业执照类型
     const defaultCertType = 'business-license'; // 营业执照
 
-    print('handleCameraClick - 使用证件类型: $defaultCertType');
 
     final actions = [
       BrnCommonActionSheetItem(
@@ -724,16 +717,13 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
           title: '营业执照',
           actions: actions,
           clickCallBack: (int index, BrnCommonActionSheetItem actionEle) {
-            print('选择了选项: index=$index, certType=$defaultCertType');
             if (index == 0) {
               // 从相册选择
-              print('调用 uploadCertificateFromGallery');
               certificateUploadKey.currentState?.uploadCertificateFromGallery(
                 defaultCertType,
               );
             } else if (index == 1) {
               // 拍照
-              print('调用 uploadCertificateWithCamera');
               certificateUploadKey.currentState?.uploadCertificateWithCamera(
                 defaultCertType,
               );
@@ -1003,7 +993,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
             // 没有重复，直接提交
             await _doSubmit(supplierModel);
           }
-        } catch (e) {
+        } catch (e, stackTrace) {
           // 重复检查失败时，直接提交
           submitting.value = false;
           await _doSubmit(supplierModel);
@@ -1012,7 +1002,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
     } on ApiException catch (e) {
       submitting.value = false;
       ToastUtil.error('错误: ${e.message}');
-    } catch (e) {
+    } catch (e, stackTrace) {
       submitting.value = false;
       ToastUtil.error('保存失败');
     }
@@ -1031,7 +1021,7 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
     } on ApiException catch (e) {
       submitting.value = false;
       ToastUtil.error('错误: ${e.message}');
-    } catch (e) {
+    } catch (e, stackTrace) {
       submitting.value = false;
       ToastUtil.error('保存失败');
     }
@@ -1170,17 +1160,14 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
       title: enterprise.name,
       headerRight: ElevatedButton(
         onPressed: () async {
-          print('恢复按钮点击 - 企业ID: ${enterprise.id}');
 
           // 先关闭底部弹窗
           Get.back();
-          print('已关闭底部弹窗');
 
           // 等待弹窗关闭动画完成
           await Future.delayed(const Duration(milliseconds: 300));
 
           // 直接在当前页面加载企业数据，不跳转
-          print('在当前页面加载企业数据，ID: ${enterprise.id}');
           isEdit.value = true;
           isRestoreMode.value = true;
           enterpriseId = enterprise.id;
@@ -1190,7 +1177,6 @@ class EnterpriseAddController extends GetxController with FormValidationMixin {
           }
 
           await _loadEnterpriseDetail(enterprise.id!);
-          print('企业数据加载完成');
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF52C41A),

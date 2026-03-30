@@ -6,6 +6,7 @@ import '../../../../services/file_storage_service.dart';
 import '../../../../services/file_upload_service.dart';
 import '../../../../core/utils/toast_util.dart';
 import '../../../../widgets/index.dart';
+import '../../../../core/utils/app_logger.dart';
 
 /// 执法文件（用于显示）
 class EnforcementFileDisplay {
@@ -88,7 +89,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
   Future<void> _initializeService() async {
     try {
       fileStorageService = Get.find<FileStorageService>();
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 如果服务不存在，创建一个新的并初始化
       fileStorageService = FileStorageService();
       await fileStorageService.onInit();
@@ -96,7 +97,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
 
     try {
       fileUploadService = Get.find<FileUploadService>();
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 如果服务不存在，创建一个新的
       fileUploadService = FileUploadService();
     }
@@ -119,7 +120,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
           .toList();
 
       updateStatistics();
-    } catch (e) {
+    } catch (e, stackTrace) {
       Get.snackbar('错误', '加载文件列表失败: $e');
     } finally {
       loading.value = false;
@@ -243,12 +244,12 @@ class SupervisionEnforcementRecordsController extends GetxController {
       } else {
         ToastUtil.error('上传失败: ${result['error']}');
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 关闭对话框
       if (dialogOpened) {
         try {
           Navigator.of(Get.context!).pop();
-        } catch (e) {
+        } catch (e, stackTrace) {
           // 忽略
         }
       }
@@ -366,12 +367,12 @@ class SupervisionEnforcementRecordsController extends GetxController {
       } else {
         ToastUtil.warning('成功: $successCount 个，失败: ${failedFiles.length} 个');
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 关闭对话框
       if (dialogOpened) {
         try {
           Navigator.of(Get.context!).pop();
-        } catch (e) {
+        } catch (e, stackTrace) {
           // 忽略
         }
       }
@@ -418,7 +419,7 @@ class SupervisionEnforcementRecordsController extends GetxController {
           loadFiles();
 
           Get.snackbar('成功', '删除成功');
-        } catch (e) {
+        } catch (e, stackTrace) {
           Get.snackbar('错误', '删除失败: $e');
         }
       },
@@ -451,8 +452,8 @@ class SupervisionEnforcementRecordsController extends GetxController {
           for (final fileId in fileIdsToDelete) {
             try {
               await fileStorageService.deleteEnforcementFile(fileId);
-            } catch (e) {
-              print('[EnforcementRecords] 删除文件失败: $fileId, 错误: $e');
+            } catch (e, stackTrace) {
+              AppLogger.e('删除文件失败: $fileId, 错误: $e', error: e, stackTrace: stackTrace);
               // 继续删除其他文件
             }
           }
@@ -462,8 +463,8 @@ class SupervisionEnforcementRecordsController extends GetxController {
           exitBatchMode();
 
           Get.snackbar('成功', '批量删除成功');
-        } catch (e) {
-          print('[EnforcementRecords] 批量删除失败: $e');
+        } catch (e, stackTrace) {
+          AppLogger.e('批量删除失败: $e', error: e, stackTrace: stackTrace);
           Get.snackbar('错误', '批量删除失败: $e');
         }
       },
@@ -538,8 +539,8 @@ class SupervisionEnforcementRecordsController extends GetxController {
       for (final fileId in fileIds) {
         try {
           await fileStorageService.deleteEnforcementFile(fileId);
-        } catch (e) {
-          print('[EnforcementRecords] 删除文件失败: $fileId, 错误: $e');
+        } catch (e, stackTrace) {
+          AppLogger.e('删除文件失败: $fileId, 错误: $e', error: e, stackTrace: stackTrace);
           // 继续删除其他文件
         }
       }
@@ -557,14 +558,14 @@ class SupervisionEnforcementRecordsController extends GetxController {
       await Future.delayed(const Duration(milliseconds: 300));
 
       ToastUtil.success('已清空');
-    } catch (e) {
-      print('[EnforcementRecords] 清空失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('清空失败: $e', error: e, stackTrace: stackTrace);
 
       // 关闭对话框
       if (dialogOpened) {
         try {
           Navigator.of(Get.context!).pop();
-        } catch (e) {
+        } catch (e, stackTrace) {
           // 忽略
         }
       }

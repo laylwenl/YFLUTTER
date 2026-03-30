@@ -8,6 +8,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../widgets/paginated_selector/paginated_selector_binding.dart';
 import '../../../widgets/paginated_selector/paginated_selector_view.dart';
 import '../../../widgets/common_picker/common_single_picker.dart';
+import '../../../core/utils/app_logger.dart';
 
 /// 企业模型
 class EnterpriseModel {
@@ -176,7 +177,6 @@ class RegisterController extends GetxController with FormValidationMixin {
         method: 'GET',
       );
 
-      print('角色列表响应: ${response.data}');
 
       if (response.data != null && response.data is Map<String, dynamic>) {
         final responseData = response.data as Map<String, dynamic>;
@@ -192,15 +192,12 @@ class RegisterController extends GetxController with FormValidationMixin {
                   if (e is Map<String, dynamic>) {
                     return RoleModel.fromJson(e);
                   } else {
-                    print('警告: 角色数据格式不正确: $e');
                     return null;
                   }
                 })
                 .whereType<RoleModel>()
                 .toList();
-            print('角色列表加载成功: ${roleList.length} 个角色');
           } else {
-            print('角色列表数据格式错误: data 不是 List');
             ToastUtil.warning('角色数据格式错误');
           }
         } else {
@@ -210,8 +207,7 @@ class RegisterController extends GetxController with FormValidationMixin {
         }
       }
     } catch (e, stackTrace) {
-      print('加载角色列表失败: $e');
-      print('堆栈跟踪: $stackTrace');
+      AppLogger.e('加载角色列表失败: $e', error: e, stackTrace: stackTrace);
       ToastUtil.error('加载角色列表失败');
     } finally {
       isLoadingRoles.value = false;
@@ -236,7 +232,6 @@ class RegisterController extends GetxController with FormValidationMixin {
         method: 'GET',
       );
 
-      print('企业搜索响应: ${response.data}');
 
       if (response.data != null && response.data is Map<String, dynamic>) {
         final responseData = response.data as Map<String, dynamic>;
@@ -255,14 +250,12 @@ class RegisterController extends GetxController with FormValidationMixin {
                       'name': e['name'] ?? e['enterpriseName'] ?? '',
                     };
                   } else {
-                    print('警告: 企业数据格式不正确: $e');
                     return null;
                   }
                 })
                 .whereType<Map<String, dynamic>>()
                 .toList();
 
-            print('企业列表转换成功: ${list.length} 个企业');
 
             // 对于简单的列表响应，total 就是列表长度
             return {'list': list, 'total': list.length};
@@ -294,11 +287,9 @@ class RegisterController extends GetxController with FormValidationMixin {
         }
       }
 
-      print('企业搜索返回空数据');
       return {'list': [], 'total': 0};
     } catch (e, stackTrace) {
-      print('搜索企业失败: $e');
-      print('堆栈跟踪: $stackTrace');
+      AppLogger.e('搜索企业失败: $e', error: e, stackTrace: stackTrace);
       ToastUtil.error('搜索企业失败');
       return {'list': [], 'total': 0};
     }
@@ -401,7 +392,7 @@ class RegisterController extends GetxController with FormValidationMixin {
       await ToastUtil.successAndBack(successMessage, withResult: false);
     } on ApiException catch (e) {
       ToastUtil.error(e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       ToastUtil.error('注册失败');
     } finally {
       isLoading.value = false;

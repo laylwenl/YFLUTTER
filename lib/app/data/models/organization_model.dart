@@ -1,3 +1,5 @@
+import '../../core/utils/app_logger.dart';
+
 class OrganizationModel {
   final int? id;
   final String? name;
@@ -42,8 +44,8 @@ class OrganizationModel {
                   .toList()
             : null,
       );
-    } catch (e) {
-      print('解析OrganizationModel失败: $e, json: $json');
+    } catch (e, stackTrace) {
+      AppLogger.e('解析OrganizationModel失败', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }

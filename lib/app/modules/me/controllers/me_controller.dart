@@ -9,6 +9,7 @@ import '../../../core/utils/toast_util.dart';
 import '../../../data/providers/user_provider.dart';
 import '../../../widgets/index.dart';
 import '../../../routes/app_pages.dart';
+import '../../../core/utils/app_logger.dart';
 
 /// 我的页面控制器
 class MeController extends GetxController with BottomNavMixin {
@@ -39,7 +40,6 @@ class MeController extends GetxController with BottomNavMixin {
 
   /// 修改密码
   void goToChangePassword() {
-    print('跳转到修改密码页面: ${Routes.CHANGE_PASSWORD}');
     Get.toNamed(Routes.CHANGE_PASSWORD);
   }
 
@@ -60,8 +60,8 @@ class MeController extends GetxController with BottomNavMixin {
 
       updateInfo.value = serverItem;
       showUpdateModal.value = true;
-    } catch (e) {
-      print('获取版本信息失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取版本信息失败: $e', error: e, stackTrace: stackTrace);
       ToastUtil.error('获取版本信息失败');
     } finally {
       isLoading.value = false;
@@ -83,20 +83,18 @@ class MeController extends GetxController with BottomNavMixin {
         platform: '1',
       );
 
-      print('服务器返回 serverItem: $serverItem');
 
       // serverItem 是 Map<String, dynamic>
       final downloadUrl = serverItem['downloadUrl'];
       if (downloadUrl == null || downloadUrl.toString().isEmpty) {
-        print('未找到 downloadUrl');
         ToastUtil.info('未获取到下载地址');
         return;
       }
 
       qrUrl.value = downloadUrl.toString();
       showQrModal.value = true;
-    } catch (e) {
-      print('获取二维码失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取二维码失败: $e', error: e, stackTrace: stackTrace);
       ToastUtil.error('获取二维码地址失败');
     } finally {
       isLoading.value = false;
@@ -127,7 +125,7 @@ class MeController extends GetxController with BottomNavMixin {
           Get.offAllNamed(AppConstants.routeLogin);
 
           ToastUtil.success('已退出登录');
-        } catch (e) {
+        } catch (e, stackTrace) {
           // 如果失败,也关闭对话框
           Navigator.of(dialogContext, rootNavigator: true).pop();
           ToastUtil.error('退出登录失败: ${e.toString()}');

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../data/models/enforcement_file.dart';
 import '../data/models/enforcement_session.dart';
+import '../core/utils/app_logger.dart';
 
 /// 文件存储服务
 class FileStorageService extends GetxService {
@@ -36,9 +37,8 @@ class FileStorageService extends GetxService {
       await Directory('${enforcementDir.path}/videos').create();
       await Directory('${enforcementDir.path}/audios').create();
 
-      print('[FileStorage] 目录初始化完成');
-    } catch (e) {
-      print('[FileStorage] 目录初始化失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('目录初始化失败: $e', error: e, stackTrace: stackTrace);
     }
   }
 
@@ -65,13 +65,12 @@ class FileStorageService extends GetxService {
       
       if (await file.exists()) {
         await file.copy(targetPath);
-        print('[FileStorage] 文件已保存: $targetPath');
         return targetPath;
       } else {
         throw Exception('临时文件不存在');
       }
-    } catch (e) {
-      print('[FileStorage] 保存文件失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('保存文件失败: $e', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -82,10 +81,9 @@ class FileStorageService extends GetxService {
       final file = File(path);
       if (await file.exists()) {
         await file.delete();
-        print('[FileStorage] 文件已删除: $path');
       }
-    } catch (e) {
-      print('[FileStorage] 删除文件失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('删除文件失败: $e', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -98,8 +96,8 @@ class FileStorageService extends GetxService {
         return await file.length();
       }
       return 0;
-    } catch (e) {
-      print('[FileStorage] 获取文件大小失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取文件大小失败: $e', error: e, stackTrace: stackTrace);
       return 0;
     }
   }
@@ -115,18 +113,16 @@ class FileStorageService extends GetxService {
       if (existingIndex >= 0) {
         // 文件已存在，更新它
         files[existingIndex] = file;
-        print('[FileStorage] 文件记录已更新: ${file.id}');
       } else {
         // 文件不存在，添加新文件到列表开头
         files.insert(0, file);
-        print('[FileStorage] 文件记录已添加: ${file.id}');
       }
       
       final jsonList = files.map((f) => f.toJson()).toList();
       await _prefs.setString(_filesKey, jsonEncode(jsonList));
       
-    } catch (e) {
-      print('[FileStorage] 保存文件记录失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('保存文件记录失败: $e', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -139,8 +135,8 @@ class FileStorageService extends GetxService {
       
       final jsonList = jsonDecode(jsonString) as List;
       return jsonList.map((json) => EnforcementFile.fromJson(json)).toList();
-    } catch (e) {
-      print('[FileStorage] 获取文件记录失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取文件记录失败: $e', error: e, stackTrace: stackTrace);
       return [];
     }
   }
@@ -159,9 +155,8 @@ class FileStorageService extends GetxService {
       final jsonList = files.map((f) => f.toJson()).toList();
       await _prefs.setString(_filesKey, jsonEncode(jsonList));
       
-      print('[FileStorage] 文件记录已删除: $fileId');
-    } catch (e) {
-      print('[FileStorage] 删除文件记录失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('删除文件记录失败: $e', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -181,9 +176,8 @@ class FileStorageService extends GetxService {
       final jsonList = sessions.map((s) => s.toJson()).toList();
       await _prefs.setString(_sessionsKey, jsonEncode(jsonList));
       
-      print('[FileStorage] 会话已保存: ${session.sessionId}');
-    } catch (e) {
-      print('[FileStorage] 保存会话失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('保存会话失败: $e', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -196,8 +190,8 @@ class FileStorageService extends GetxService {
       
       final jsonList = jsonDecode(jsonString) as List;
       return jsonList.map((json) => EnforcementSession.fromJson(json)).toList();
-    } catch (e) {
-      print('[FileStorage] 获取会话失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取会话失败: $e', error: e, stackTrace: stackTrace);
       return [];
     }
   }
@@ -210,8 +204,8 @@ class FileStorageService extends GetxService {
       } else {
         await _prefs.setString(_currentSessionKey, jsonEncode(session.toJson()));
       }
-    } catch (e) {
-      print('[FileStorage] 保存当前会话失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('保存当前会话失败: $e', error: e, stackTrace: stackTrace);
     }
   }
 
@@ -222,8 +216,8 @@ class FileStorageService extends GetxService {
       if (jsonString == null) return null;
       
       return EnforcementSession.fromJson(jsonDecode(jsonString));
-    } catch (e) {
-      print('[FileStorage] 获取当前会话失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取当前会话失败: $e', error: e, stackTrace: stackTrace);
       return null;
     }
   }
@@ -247,8 +241,8 @@ class FileStorageService extends GetxService {
     try {
       final tempDir = await getTemporaryDirectory();
       return '${tempDir.path}/$fileName';
-    } catch (e) {
-      print('[FileStorage] 获取临时文件路径失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取临时文件路径失败: $e', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }

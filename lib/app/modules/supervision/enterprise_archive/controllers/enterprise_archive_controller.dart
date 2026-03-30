@@ -20,12 +20,9 @@ class EnterpriseArchiveController extends GetxController
 
     // 从路由参数获取企业类型
     final args = Get.arguments;
-    print('企业档案列表 - 接收到的参数: $args');
     if (args is Map<String, dynamic> && args['type'] != null) {
       enterpriseType.value = args['type'].toString();
-      print('企业档案列表 - 企业类型: ${enterpriseType.value}');
     } else {
-      print('企业档案列表 - 没有企业类型参数');
     }
 
     // 使用 Mixin 的 loadList 方法
@@ -40,9 +37,6 @@ class EnterpriseArchiveController extends GetxController
     Map<String, dynamic>? extraParams,
   }) async {
     try {
-      print(
-        '企业档案列表 - 调用接口参数: pageNum=$pageNum, pageSize=$pageSize, name=$keyword, enterpriseStatus=${selectedStatus.value}, enterpriseType=${enterpriseType.value}',
-      );
       final result = await _repository.getEnterpriseList(
         pageNum: pageNum,
         pageSize: pageSize,
@@ -55,7 +49,7 @@ class EnterpriseArchiveController extends GetxController
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
       rethrow;
-    } catch (e) {
+    } catch (e, stackTrace) {
       Get.snackbar('错误', '获取企业列表失败，请稍后重试');
       rethrow;
     }

@@ -25,7 +25,6 @@ class FoodArchiveController extends GetxController
     String? keyword,
     Map<String, dynamic>? extraParams,
   }) async {
-    print('分页: 开始加载第 $pageNum 页，pageSize: $pageSize');
 
     try {
       final result = await _repository.getFoodList(
@@ -34,12 +33,11 @@ class FoodArchiveController extends GetxController
         foodName: keyword,
       );
 
-      print('分页: 获取到 ${result.list.length} 条数据，总数: ${result.total}');
       return (result.list, result.total);
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
       rethrow;
-    } catch (e) {
+    } catch (e, stackTrace) {
       Get.snackbar('错误', '获取食品列表失败，请稍后重试');
       rethrow;
     }
@@ -61,7 +59,7 @@ class FoodArchiveController extends GetxController
       ToastUtil.success('删除成功');
     } on ApiException catch (e) {
       ToastUtil.error(e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       ToastUtil.error('删除失败，请稍后重试');
     }
   }

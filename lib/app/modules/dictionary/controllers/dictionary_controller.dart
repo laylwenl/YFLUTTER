@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../models/dictionary_model.dart';
 import '../providers/dictionary_provider.dart';
 import '../utils/dictionary_utils.dart';
+import '../../../core/utils/app_logger.dart';
 
 /// 字典控制器 - 管理字典数据缓存
 class DictionaryController extends GetxController {
@@ -36,8 +37,8 @@ class DictionaryController extends GetxController {
       _cache[typeCode] = items;
 
       return items;
-    } catch (e) {
-      print('加载字典 $typeCode 失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('加载字典 $typeCode 失败: $e', error: e, stackTrace: stackTrace);
       rethrow;
     } finally {
       _loadingState[typeCode] = false;

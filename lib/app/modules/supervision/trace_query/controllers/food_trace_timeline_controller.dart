@@ -4,6 +4,7 @@ import '../../../../data/models/trace_models.dart';
 import '../../../../data/repositories/trace_repository.dart';
 import '../../../dictionary/index.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/app_logger.dart';
 
 class FoodTraceTimelineController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -55,8 +56,8 @@ class FoodTraceTimelineController extends GetxController
 
       voucherTypeOptions.value = results[0];
       acceptResultOptions.value = results[1];
-    } catch (e) {
-      print('加载字典数据失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('加载字典数据失败: $e', error: e, stackTrace: stackTrace);
     }
   }
 
@@ -76,7 +77,7 @@ class FoodTraceTimelineController extends GetxController
       timeline.value = data;
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       Get.snackbar('错误', '获取追溯时间轴失败');
     } finally {
       isLoading.value = false;

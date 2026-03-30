@@ -12,7 +12,6 @@ class FoodDetailView extends GetView<FoodDetailController> {
 
   @override
   Widget build(BuildContext context) {
-    print('食品详情页视图: readOnly=${controller.readOnly}');
     return PopScope(
       canPop: false, // 禁止直接返回
       onPopInvokedWithResult: (didPop, result) async {

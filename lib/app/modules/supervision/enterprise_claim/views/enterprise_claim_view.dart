@@ -11,8 +11,6 @@ class EnterpriseClaimView extends GetView<EnterpriseClaimController> {
 
   @override
   Widget build(BuildContext context) {
-    print('EnterpriseClaimView build 被调用');
-    print('Controller: $controller');
 
     return PopScope(
       canPop: false,
@@ -337,13 +335,11 @@ class EnterpriseClaimView extends GetView<EnterpriseClaimController> {
       child: SafeArea(
         top: false,
         child: Obx(() {
-          print('按钮状态: isSubmitting=${controller.isSubmitting.value}');
           return BrnBigMainButton(
             title: '提交认领',
             onTap: controller.isSubmitting.value
                 ? null
                 : () {
-                    print('按钮被点击');
                     controller.handleSubmit();
                   },
           );

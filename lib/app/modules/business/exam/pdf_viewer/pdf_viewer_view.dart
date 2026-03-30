@@ -4,6 +4,7 @@ import 'package:pdfx/pdfx.dart';
 import 'package:internet_file/internet_file.dart';
 import '../../../../widgets/index.dart';
 import '../document_learn/controllers/document_learn_controller.dart';
+import '../../../../core/utils/app_logger.dart';
 
 class PdfViewerView extends StatefulWidget {
   const PdfViewerView({super.key});
@@ -108,7 +109,7 @@ class _PdfViewerViewState extends State<PdfViewerView> {
           isLoading = false;
         });
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       String friendlyMessage = 'PDF文件加载失败';
 
       final errorStr = e.toString().toLowerCase();
@@ -133,7 +134,7 @@ class _PdfViewerViewState extends State<PdfViewerView> {
         });
       }
 
-      print('PDF加载错误: $e');
+      AppLogger.e('PDF加载错误: $e', error: e, stackTrace: stackTrace);
     }
   }
 

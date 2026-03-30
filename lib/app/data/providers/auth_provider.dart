@@ -1,5 +1,6 @@
 import '../../core/network/dio_client.dart';
 import '../../core/services/storage_service.dart';
+import '../../core/utils/app_logger.dart';
 import '../models/auth_model.dart';
 import '../models/user_model.dart';
 
@@ -53,8 +54,8 @@ class AuthProvider {
     try {
       final storage = await StorageService.getInstance();
       await storage.setEnterprise(enterprise.toJson());
-    } catch (e) {
-      print('保存企业信息失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('保存企业信息失败', error: e, stackTrace: stackTrace);
     }
   }
 

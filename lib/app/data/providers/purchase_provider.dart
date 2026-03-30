@@ -1,5 +1,6 @@
 import '../../core/network/api_response.dart';
 import '../../core/network/dio_client.dart';
+import '../../core/utils/app_logger.dart';
 import '../models/purchase_model.dart';
 import 'package:dio/dio.dart' as dio;
 import 'package:image_picker/image_picker.dart';
@@ -124,11 +125,7 @@ class PurchaseProvider {
   Future<List<Map<String, dynamic>>> batchUploadImages(
     List<XFile> images,
   ) async {
-    print('[PurchaseProvider] ========== 批量上传图片 ==========');
-    print('[PurchaseProvider] 文件数量: ${images.length}');
-
     try {
-      // 准备表单数据 - 多个文件使用相同的字段名 'files'
       final List<dio.MultipartFile> files = [];
 
       for (var image in images) {
@@ -143,31 +140,24 @@ class PurchaseProvider {
 
       final formData = dio.FormData.fromMap({'files': files});
 
-      // 使用 DioClient 的 dio 实例上传
       final response = await _client.dio.post(
         '/file/upload/batch',
         data: formData,
       );
 
-      print('[PurchaseProvider] ✅ 批量上传成功');
-      print('[PurchaseProvider] 响应: ${response.data}');
-
-      // 检查响应状态
       final responseData = response.data as Map<String, dynamic>;
       final code = responseData['code'];
       final message = responseData['message'];
 
       if (code != 0 && code != 200) {
-        print('[PurchaseProvider] ❌ 服务器错误: $message');
+        AppLogger.e('批量上传图片服务器错误: $message');
         throw Exception(message ?? '上传失败');
       }
 
-      // 提取数据 - 兼容多种返回格式
       final data = responseData['data'];
       final List<Map<String, dynamic>> uploadedFiles = [];
 
       if (data is List) {
-        // 直接返回数组
         for (var item in data) {
           if (item is Map) {
             uploadedFiles.add({
@@ -177,7 +167,6 @@ class PurchaseProvider {
           }
         }
       } else if (data is Map) {
-        // 返回对象，可能包含 urls 字段
         if (data['urls'] is List) {
           for (var url in data['urls']) {
             if (url is String) {
@@ -190,7 +179,6 @@ class PurchaseProvider {
             }
           }
         } else {
-          // 单个文件对象
           uploadedFiles.add({
             'fileUrl': data['fileUrl'] ?? data['url'] ?? data['path'] ?? '',
             'fileId': data['fileId'] ?? data['id'],
@@ -199,8 +187,8 @@ class PurchaseProvider {
       }
 
       return uploadedFiles;
-    } catch (e) {
-      print('[PurchaseProvider] ❌ 批量上传失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('批量上传图片失败', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }

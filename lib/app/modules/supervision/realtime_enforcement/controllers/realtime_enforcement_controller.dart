@@ -19,6 +19,7 @@ import 'intercom_controller_mixin.dart';
 import 'recording_controller_mixin.dart';
 import 'websocket_controller_mixin.dart';
 import 'lifecycle_controller_mixin.dart';
+import '../../../../core/utils/app_logger.dart';
 
 /// 实时执法主控制器
 /// 使用 Mixin 模式组合各个功能模块
@@ -69,7 +70,7 @@ class RealtimeEnforcementController extends GetxController
   @override
   void onInit() {
     super.onInit();
-    print('[Controller] ========== 控制器初始化开始 ==========');
+
     // 重置状态标志
     isInitializationFailed.value = false;
     isCameraInitialized.value = false;
@@ -80,7 +81,6 @@ class RealtimeEnforcementController extends GetxController
 
   @override
   void onClose() {
-    print('[Controller] ========== 控制器销毁 ==========');
     // 移除生命周期观察者
     WidgetsBinding.instance.removeObserver(this);
     _cleanup();
@@ -97,7 +97,6 @@ class RealtimeEnforcementController extends GetxController
   // ==================== 初始化 ====================
   Future<void> _initializeServices() async {
     try {
-      print('[Controller] 步骤1: 初始化基础服务...');
       // 初始化不需要权限的服务
       audioRecorderService = Get.put(AudioRecorderService());
       fileStorageService = Get.put(FileStorageService());
@@ -110,21 +109,16 @@ class RealtimeEnforcementController extends GetxController
       voiceService = Get.put(VoiceAnnouncementService());
 
       // 等待音频播放器完全初始化（最多等待3秒）
-      print('[Controller] 等待音频播放器初始化...');
       int waitCount = 0;
       while (!audioPlayerService.isInitialized.value && waitCount < 30) {
         await Future.delayed(const Duration(milliseconds: 100));
         waitCount++;
       }
       if (audioPlayerService.isInitialized.value) {
-        print('[Controller] ✅ 音频播放器已就绪');
       } else {
-        print('[Controller] ⚠️ 音频播放器初始化超时，但继续运行');
+        AppLogger.w('音频播放器初始化超时，但继续运行');
       }
 
-      print('[Controller] ✅ 基础服务初始化完成');
-
-      print('[Controller] 步骤2: 请求所有必需权限...');
       // 设置权限请求标志
       setRequestingPermissions(true);
 
@@ -136,25 +130,19 @@ class RealtimeEnforcementController extends GetxController
         // 清除权限请求标志
         setRequestingPermissions(false);
 
-        print('[Controller] ❌ 权限未完全授予，准备返回首页');
+        AppLogger.e('权限未完全授予，准备返回首页');
         // 标记初始化失败
         isInitializationFailed.value = true;
-        print('[Controller] 设置 isInitializationFailed = true');
 
         // 等待一下，让UI显示"正在返回..."
         await Future.delayed(const Duration(milliseconds: 200));
 
         // 返回首页
-        print('[Controller] 调用 Get.back() 返回首页');
         Get.back();
-        print('[Controller] Get.back() 已调用');
 
         return;
       }
 
-      print('[Controller] ✅ 所有权限已授予');
-
-      print('[Controller] 步骤3: 初始化RTMP推流服务（包含相机）...');
       // 权限授予后，初始化RTMP推流服务（会自动初始化相机）
       final cameraInitSuccess = await initializeCamera();
 
@@ -162,37 +150,27 @@ class RealtimeEnforcementController extends GetxController
       setRequestingPermissions(false);
 
       if (!cameraInitSuccess) {
-        print('[Controller] ⚠️ 相机初始化失败');
+        AppLogger.w('相机初始化失败');
         await Future.delayed(const Duration(seconds: 1));
         Get.back();
         return;
       }
 
-      print('[Controller] 步骤4: 启动GPS定位...');
       // 开始GPS定位（非阻塞）
       startLocationTracking().catchError((e) {
-        print('[Controller] ⚠️ GPS定位失败: $e');
+        AppLogger.w('GPS定位失败: $e');
       });
-      print('[Controller] ✅ GPS定位已启动');
 
-      print('[Controller] 步骤5: 启动时间更新...');
       // 更新时间
       _startTimeUpdate();
-      print('[Controller] ✅ 时间更新启动完成');
 
-      print('[Controller] 步骤6: 连接WebSocket...');
       // 连接WebSocket（非阻塞）
       connectWebSocket();
-      print('[Controller] ✅ WebSocket连接已启动');
 
-      print('[Controller] 步骤7: 注册消息处理...');
       // 注册WebSocket消息处理
       _registerWebSocketHandlers();
-      print('[Controller] ✅ 消息处理注册完成');
-
-      print('[Controller] ========== 控制器初始化完成 ==========');
-    } catch (e) {
-      print('[Controller] ❌ 初始化过程出错: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('初始化过程出错', error: e, stackTrace: stackTrace);
       Get.snackbar('初始化错误', '初始化失败: $e', duration: const Duration(seconds: 2));
       await Future.delayed(const Duration(seconds: 2));
       Get.back();
@@ -245,8 +223,8 @@ class RealtimeEnforcementController extends GetxController
       } else {
         ToastUtil.warning('部分文件上传失败');
       }
-    } catch (e) {
-      print('[Controller] 上传文件失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('上传文件失败: $e', error: e, stackTrace: stackTrace);
       ToastUtil.error('文件上传失败');
     }
   }
@@ -260,8 +238,6 @@ class RealtimeEnforcementController extends GetxController
 
   // ==================== 清理资源 ====================
   void _cleanup() {
-    print('[Controller] ========== 清理资源 ==========');
-
     // 恢复竖屏模式
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -277,7 +253,6 @@ class RealtimeEnforcementController extends GetxController
     disposeWebSocket(); // 完全断开 WebSocket
 
     // 删除服务实例，确保下次进入时重新创建
-    print('[Controller] 删除服务实例...');
     Get.delete<AudioRecorderService>(force: true);
     Get.delete<FileStorageService>(force: true);
     Get.delete<WebSocketService>(force: true);
@@ -287,7 +262,5 @@ class RealtimeEnforcementController extends GetxController
     Get.delete<AudioPlayerService>(force: true);
     Get.delete<AudioModeService>(force: true);
     Get.delete<VoiceAnnouncementService>(force: true);
-
-    print('[Controller] ✅ 资源清理完成');
   }
 }

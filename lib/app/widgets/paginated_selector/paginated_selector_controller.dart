@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../../core/utils/app_logger.dart';
 
 class PaginatedSelectorController extends GetxController {
   // 参数
@@ -35,12 +36,6 @@ class PaginatedSelectorController extends GetxController {
     onConfirm = args['onConfirm'];
     onBeforeSelect = args['onBeforeSelect']; // 获取选择前回调
 
-    print('PaginatedSelectorController onInit');
-    print('title=$title');
-    print('isMultiSelect=$isMultiSelect');
-    print('selectedIds=$selectedIds');
-    print('disabledIds=$disabledIds');
-
     // 初始化临时选中列表
     tempSelectedIds.value = [...selectedIds];
   }
@@ -49,7 +44,6 @@ class PaginatedSelectorController extends GetxController {
   void onReady() {
     super.onReady();
     // 页面准备好后自动加载第一页数据（空关键词）
-    print('onReady: 开始加载初始数据');
     _loadData();
   }
 
@@ -59,15 +53,11 @@ class PaginatedSelectorController extends GetxController {
 
     loading.value = true;
     try {
-      print('加载数据: keyword=${searchKeyword.value}, pageNum=$currentPageNum');
-
       final result = await onSearch(
         searchKeyword.value,
         currentPageNum,
         pageSize,
       );
-
-      print('搜索结果: $result');
 
       if (result is Map<String, dynamic>) {
         final list = result['list'] as List<dynamic>? ?? [];
@@ -86,8 +76,6 @@ class PaginatedSelectorController extends GetxController {
         // 判断是否还有更多数据
         hasMore.value = dataList.length < total;
 
-        print('数据加载完成: 当前长度=${dataList.length}, 总数=$total, 还有更多=$hasMore');
-
         // 如果还有更多数据，延迟检查是否需要自动加载下一页
         if (hasMore.value) {
           Future.delayed(const Duration(milliseconds: 300), () {
@@ -95,8 +83,8 @@ class PaginatedSelectorController extends GetxController {
           });
         }
       }
-    } catch (e) {
-      print('加载数据失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('加载数据失败: $e', error: e, stackTrace: stackTrace);
     } finally {
       loading.value = false;
     }
@@ -110,7 +98,6 @@ class PaginatedSelectorController extends GetxController {
     // 简单策略：如果数据量较少（小于20条），自动加载下一页
     // 这样可以确保至少有足够的数据填满屏幕
     if (dataList.length < 20) {
-      print('数据量较少(${dataList.length}条)，自动加载下一页');
       currentPageNum++;
       _loadData(isLoadMore: true);
     }
@@ -139,13 +126,9 @@ class PaginatedSelectorController extends GetxController {
       return;
     }
 
-    print('toggleSelection 被调用: id=$id, isMultiSelect=$isMultiSelect');
-
     // 如果已经选中，直接取消选中，不调用回调
     if (tempSelectedIds.contains(id)) {
-      print('企业已选中，直接取消选中');
       tempSelectedIds.remove(id);
-      print('更新后选中: $tempSelectedIds');
       return;
     }
 
@@ -153,7 +136,6 @@ class PaginatedSelectorController extends GetxController {
     if (onBeforeSelect != null) {
       final canSelect = await onBeforeSelect!(item);
       if (!canSelect) {
-        print('onBeforeSelect 返回 false，取消选择');
         return;
       }
     }
@@ -165,8 +147,6 @@ class PaginatedSelectorController extends GetxController {
       tempSelectedIds.clear();
       tempSelectedIds.add(id);
     }
-
-    print('更新后选中: $tempSelectedIds');
   }
 
   bool isSelected(dynamic id) {
@@ -180,7 +160,6 @@ class PaginatedSelectorController extends GetxController {
   void handleConfirm() {
     // 返回所有选中的ID（不仅仅是当前页面上的）
     // 这样可以正确处理跨页面的选择状态
-    print('确认选择: tempSelectedIds = $tempSelectedIds');
 
     // 获取所有选中ID对应的完整数据
     // 注意：只返回当前dataList中存在的项，其他选中的ID只保留ID
@@ -198,7 +177,6 @@ class PaginatedSelectorController extends GetxController {
       }
     }
 
-    print('确认选择: ${selectedItems.length} 项');
     onConfirm(selectedItems);
     Get.back();
   }

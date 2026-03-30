@@ -8,6 +8,7 @@ import '../../../../services/file_storage_service.dart';
 import '../../../../services/enforcement_session_service.dart';
 import '../../../../services/voice_announcement_service.dart';
 import '../../../../core/utils/toast_util.dart';
+import '../../../../core/utils/app_logger.dart';
 
 /// 录制管理 Mixin
 /// 负责：录像功能、录音功能、录制时长计时、文件保存和管理
@@ -35,29 +36,25 @@ mixin RecordingControllerMixin on GetxController {
   /// 开始/停止录像
   Future<void> toggleVideoRecording() async {
     try {
-      print('[RecordingMixin] ========== 录像操作 ==========');
-
       if (cameraController == null) {
-        print('[RecordingMixin] ❌ 相机控制器为空');
+        AppLogger.e('相机控制器为空');
         Get.snackbar('提示', '相机未初始化');
         return;
       }
 
       if (!isCameraInitialized.value) {
-        print('[RecordingMixin] ❌ 相机未初始化');
+        AppLogger.e('相机未初始化');
         Get.snackbar('提示', '相机未初始化');
         return;
       }
 
       if (!(cameraController!.value.isInitialized ?? false)) {
-        print('[RecordingMixin] ❌ 相机未就绪');
+        AppLogger.e('相机未就绪');
         Get.snackbar('提示', '相机未就绪');
         return;
       }
 
       if (isRecordingVideo.value) {
-        print('[RecordingMixin] ========== 停止录像 ==========');
-
         // 停止计时器
         _videoRecordTimer?.cancel();
         _videoRecordTimer = null;
@@ -66,8 +63,6 @@ mixin RecordingControllerMixin on GetxController {
 
         await cameraController!.stopVideoRecording();
         isRecordingVideo.value = false;
-
-        print('[RecordingMixin] ✅ 录像已停止');
 
         // 保存视频文件到执法记录目录
         if (_currentVideoPath != null) {
@@ -104,10 +99,8 @@ mixin RecordingControllerMixin on GetxController {
 
             // 添加到会话
             sessionService.addFileToSession(file);
-
-            print('[RecordingMixin] ✅ 视频文件已保存到执法记录');
-          } catch (e) {
-            print('[RecordingMixin] ❌ 保存视频文件失败: $e');
+          } catch (e, stackTrace) {
+            AppLogger.e('保存视频文件失败', error: e, stackTrace: stackTrace);
             ToastUtil.error('保存视频失败: $e');
             return;
           } finally {
@@ -118,8 +111,6 @@ mixin RecordingControllerMixin on GetxController {
         // 语音播报
         voiceService.announce(Announcements.videoStop);
       } else {
-        print('[RecordingMixin] ========== 开始录像 ==========');
-
         // 生成文件路径
         final timestamp = DateTime.now().millisecondsSinceEpoch;
         final fileName = 'video_$timestamp.mp4';
@@ -135,14 +126,11 @@ mixin RecordingControllerMixin on GetxController {
           videoRecordDuration.value++;
         });
 
-        print('[RecordingMixin] ✅ 录像已开始');
-
         // 语音播报
         voiceService.announce(Announcements.videoStart);
       }
     } catch (e, stackTrace) {
-      print('[RecordingMixin] ❌ 录像操作失败: $e');
-      print('[RecordingMixin] 堆栈: $stackTrace');
+      AppLogger.e('录像操作失败', error: e, stackTrace: stackTrace);
       ToastUtil.error('录像操作失败');
       isRecordingVideo.value = false;
     }
@@ -152,8 +140,6 @@ mixin RecordingControllerMixin on GetxController {
   Future<void> toggleAudioRecording() async {
     try {
       if (isRecordingAudio.value) {
-        print('[RecordingMixin] ========== 停止录音 ==========');
-
         // 停止录音
         final audioPath = await audioRecorderService.stopRecording();
         isRecordingAudio.value = false;
@@ -193,14 +179,10 @@ mixin RecordingControllerMixin on GetxController {
           // 添加到会话
           sessionService.addFileToSession(file);
 
-          print('[RecordingMixin] ✅ 录音成功');
-
           // 语音播报
           voiceService.announce(Announcements.audioStop);
         }
       } else {
-        print('[RecordingMixin] ========== 开始录音 ==========');
-
         // 开始录音
         await audioRecorderService.startRecording();
         isRecordingAudio.value = true;
@@ -208,8 +190,8 @@ mixin RecordingControllerMixin on GetxController {
         // 语音播报
         voiceService.announce(Announcements.audioStart);
       }
-    } catch (e) {
-      print('[RecordingMixin] ❌ 录音操作失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('录音操作失败', error: e, stackTrace: stackTrace);
       ToastUtil.error('录音操作失败');
       isRecordingAudio.value = false;
     }
@@ -227,7 +209,6 @@ mixin RecordingControllerMixin on GetxController {
 
   /// 清理录制资源
   void disposeRecording() {
-    print('[RecordingMixin] 清理录制资源...');
 
     // 停止录音
     if (isRecordingAudio.value) {

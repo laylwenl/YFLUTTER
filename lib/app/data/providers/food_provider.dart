@@ -1,5 +1,6 @@
 import '../../core/network/api_response.dart';
 import '../../core/network/dio_client.dart';
+import '../../core/utils/app_logger.dart';
 import '../models/food_model.dart';
 
 /// 食品相关 API
@@ -100,26 +101,15 @@ class FoodProvider {
       '/trace/food/partner/can-delete',
       queryParameters: {'foodId': foodId, 'partnerId': partnerId},
       parser: (data) {
-        // DioClient 已经自动解包，data 就是 API 响应中的 data 字段值（布尔值）
-        // true = 可以删除
-        // false = 不能删除
         bool canDelete = false;
         String message = '该合作企业存在关联数据，无法删除';
 
-        print('checkPartnerCanDelete 原始数据: $data, 类型: ${data.runtimeType}');
-
-        // 直接判断 data 是否为 true（DioClient 已自动解包）
         if (data is bool) {
           canDelete = data == true;
-          print('checkPartnerCanDelete 解析结果: canDelete=$canDelete');
         } else if (data is Map<String, dynamic>) {
-          // 兼容旧的响应格式
           final dataValue = data['data'];
           canDelete = dataValue == true;
           message = data['message'] ?? message;
-          print(
-            'checkPartnerCanDelete 解析结果: canDelete=$canDelete, message=$message',
-          );
         }
 
         return {'canDelete': canDelete, 'message': message};

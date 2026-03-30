@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/utils/weather_icon_util.dart';
 import '../../controllers/auth_controller.dart';
 import '../../data/repositories/weather_repository.dart';
+import '../../core/utils/app_logger.dart';
 
 /// 带通知图标的Header组件
 /// 用于监管侧首页：左侧通知铃铛 + 中间天气 + 右侧用户头像
@@ -79,8 +80,8 @@ class _HeaderWithNotificationState extends State<HeaderWithNotification> {
           );
         });
       }
-    } catch (e) {
-      print('获取天气信息失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取天气信息失败: $e', error: e, stackTrace: stackTrace);
     }
   }
 

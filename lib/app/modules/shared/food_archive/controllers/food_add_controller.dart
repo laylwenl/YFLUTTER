@@ -17,6 +17,7 @@ import '../../../../core/utils/toast_util.dart';
 import '../../../../core/mixins/form_validation_mixin.dart';
 import '../../../../services/food_file_upload_service.dart';
 import 'food_detail_controller.dart';
+import '../../../../core/utils/app_logger.dart';
 
 class FoodAddController extends GetxController with FormValidationMixin {
   final ImagePicker _imagePicker = ImagePicker();
@@ -109,7 +110,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
     // 初始化 FoodFileUploadService
     try {
       _foodFileUploadService = Get.find<FoodFileUploadService>();
-    } catch (e) {
+    } catch (e, stackTrace) {
       _foodFileUploadService = FoodFileUploadService();
     }
 
@@ -176,8 +177,6 @@ class FoodAddController extends GetxController with FormValidationMixin {
     // 处理编辑模式
     final args = Get.arguments;
     if (args != null) {
-      print('食品新增: 接收到的参数=$args, 类型=${args.runtimeType}');
-      print('食品新增: 完整入参=${jsonEncode(args)}');
     }
 
     if (args is int) {
@@ -272,11 +271,8 @@ class FoodAddController extends GetxController with FormValidationMixin {
             .toList();
       }
 
-      print(
-        '食品新增: 加载食品详情成功，foodName=${food.foodName}, canOperate=${canOperate.value}',
-      );
-    } catch (e) {
-      print('食品新增: 加载食品详情失败，错误=$e');
+    } catch (e, stackTrace) {
+      AppLogger.e('食品新增: 加载食品详情失败，错误=$e', error: e, stackTrace: stackTrace);
       Get.snackbar('错误', '加载食品详情失败');
     }
   }
@@ -295,11 +291,8 @@ class FoodAddController extends GetxController with FormValidationMixin {
       sourceOptions.value = results[1];
       halalOptions.value = results[2];
 
-      print(
-        '字典加载成功 - 类别: ${categoryOptions.length}, 来源: ${sourceOptions.length}, 清真: ${halalOptions.length}',
-      );
-    } catch (e) {
-      print('加载字典数据失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('加载字典数据失败: $e', error: e, stackTrace: stackTrace);
       Get.snackbar('错误', '加载字典数据失败');
     }
   }
@@ -357,8 +350,8 @@ class FoodAddController extends GetxController with FormValidationMixin {
           Get.snackbar('提示', '该食品已有进货台账，不能修改食品来源');
           return;
         }
-      } catch (e) {
-        print('检查进货台账失败: $e');
+      } catch (e, stackTrace) {
+        AppLogger.e('检查进货台账失败: $e', error: e, stackTrace: stackTrace);
         // 如果接口调用失败，继续允许操作
       }
     }
@@ -410,8 +403,8 @@ class FoodAddController extends GetxController with FormValidationMixin {
         manufacturerController.text = enterprise.name!;
         form['manufacturer'] = enterprise.name!;
       }
-    } catch (e) {
-      print('获取企业信息失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取企业信息失败: $e', error: e, stackTrace: stackTrace);
     }
   }
 
@@ -466,8 +459,8 @@ class FoodAddController extends GetxController with FormValidationMixin {
       supplierTotal.value = res.total;
       supplierFinished.value =
           !res.hasMore || supplierList.length >= supplierTotal.value;
-    } catch (e) {
-      print('获取供应商列表失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取供应商列表失败: $e', error: e, stackTrace: stackTrace);
       Get.snackbar('错误', '获取供应商列表失败');
     } finally {
       supplierLoading.value = false;
@@ -504,8 +497,8 @@ class FoodAddController extends GetxController with FormValidationMixin {
           Get.snackbar('提示', '该食品已有进货台账，不能修改供应商');
           return;
         }
-      } catch (e) {
-        print('检查进货台账失败: $e');
+      } catch (e, stackTrace) {
+        AppLogger.e('检查进货台账失败: $e', error: e, stackTrace: stackTrace);
         // 如果接口调用失败，继续允许操作
       }
     }
@@ -565,8 +558,8 @@ class FoodAddController extends GetxController with FormValidationMixin {
       enterpriseTotal.value = res.total;
       enterpriseFinished.value =
           !res.hasMore || enterpriseList.length >= enterpriseTotal.value;
-    } catch (e) {
-      print('获取企业列表失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取企业列表失败: $e', error: e, stackTrace: stackTrace);
       Get.snackbar('错误', '获取企业列表失败');
     } finally {
       enterpriseLoading.value = false;
@@ -659,21 +652,17 @@ class FoodAddController extends GetxController with FormValidationMixin {
         final canDelete = result['canDelete'] as bool? ?? false;
         final message = result['message'] as String? ?? '该合作企业存在关联数据，无法删除';
 
-        print('删除合作企业检查结果: canDelete=$canDelete, message=$message');
 
         if (!canDelete) {
-          print('不能删除，显示错误信息');
           Get.snackbar('提示', message);
           return;
         }
-        print('可以删除，继续执行删除操作');
-      } catch (e) {
-        print('检查合作企业删除权限失败: $e');
+      } catch (e, stackTrace) {
+        AppLogger.e('检查合作企业删除权限失败: $e', error: e, stackTrace: stackTrace);
         // 如果接口调用失败，继续允许操作
       }
     }
 
-    print('执行删除操作，删除企业ID: $id');
     cooperativeEnterprises.removeWhere((e) => (e['id'] as num).toInt() == id);
     detailEnterpriseIds.removeWhere((x) => x == id);
   }
@@ -710,7 +699,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
           ToastUtil.error('检验报告上传失败: ${result['error']}');
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       ToastUtil.error('检验报告上传失败: $e');
     }
   }
@@ -759,7 +748,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
           ToastUtil.error('附件上传失败');
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       ToastUtil.error('附件上传失败: $e');
     }
   }
@@ -860,8 +849,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
           try {
             final detailController = Get.find<FoodDetailController>();
             detailController.needRefreshList = true;
-          } catch (e) {
-            print('无法找到详情控制器: $e');
+          } catch (e, stackTrace) {
           }
         }
 
@@ -878,8 +866,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
           try {
             final detailController = Get.find<FoodDetailController>();
             detailController.needRefreshList = true;
-          } catch (e) {
-            print('无法找到详情控制器: $e');
+          } catch (e, stackTrace) {
           }
         }
 
@@ -890,7 +877,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
       submitting.value = false;
       // 显示服务器返回的具体错误信息
       Get.snackbar('错误', e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       submitting.value = false;
       // 其他未知错误
       Get.snackbar('错误', '保存失败: $e');

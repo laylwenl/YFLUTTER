@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/utils/app_logger.dart';
 
 /// 考试页面生命周期 Mixin
 /// 封装考试过程中的异常退出处理：
@@ -92,7 +93,7 @@ mixin ExamLifecycleMixin on GetxController, WidgetsBindingObserver {
             await prefs.remove('pending_exam_id');
             await prefs.remove('pending_paper_id');
             await prefs.remove('pending_background_time');
-          } catch (e) {
+          } catch (e, stackTrace) {
             // 提交失败，保留本地存储，下次进入时再尝试
             // 错误消息已在 submitPaper 中显示
           }
@@ -244,10 +245,10 @@ mixin ExamLifecycleMixin on GetxController, WidgetsBindingObserver {
     try {
       recordAbnormalBehavior('auto_submit', '自动提交: $reason');
       await submitPaper();
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 提交失败时保存待提交状态，下次进入时重试
       await _savePendingSubmit();
-      print('❌ 自动提交失败 ($reason): $e');
+      AppLogger.e('自动提交失败 ($reason): $e', error: e, stackTrace: stackTrace);
     }
   }
 

@@ -5,6 +5,7 @@ import '../../../../../data/models/exam_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
 import '../../../../../routes/app_pages.dart';
 import '../../main/controllers/exam_main_controller.dart';
+import '../../../../../core/utils/app_logger.dart';
 
 class ExamCourseController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -82,14 +83,11 @@ class ExamCourseController extends GetxController
 
     isLoadingLastCourse.value = true;
     try {
-      print('🔍 开始获取正在学习的课程...');
       final response = await _repository.getLastLearningCourse();
-      print('✅ 获取成功: ${response?.title ?? "null"}');
-      print('📊 进度: ${response?.progress ?? 0}%');
       lastLearningCourse.value = response;
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 静默失败，没有正在学习的课程
-      print('❌ 获取失败: $e');
+      AppLogger.e('获取失败: $e', error: e, stackTrace: stackTrace);
       lastLearningCourse.value = null;
     } finally {
       isLoadingLastCourse.value = false;
@@ -103,7 +101,7 @@ class ExamCourseController extends GetxController
       pendingExamCount.value = result.count;
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 静默失败
     }
   }
@@ -118,7 +116,7 @@ class ExamCourseController extends GetxController
       trainingCourses.value = result.list;
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 静默失败
     }
   }
@@ -162,7 +160,7 @@ class ExamCourseController extends GetxController
       }
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       Get.snackbar('错误', '获取列表失败，请稍后重试');
     } finally {
       isLoading.value = false;

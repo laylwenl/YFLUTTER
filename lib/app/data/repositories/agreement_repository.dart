@@ -1,4 +1,5 @@
 import 'package:package_info_plus/package_info_plus.dart';
+import '../../core/utils/app_logger.dart';
 import '../providers/agreement_provider.dart';
 import '../models/agreement_model.dart';
 
@@ -10,20 +11,9 @@ class AgreementRepository {
   Future<String> _getAppVersion() async {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
-      final version = packageInfo.version;
-
-      // 打印版本信息
-      print('📱 [APP版本信息]');
-      print('   - appName: ${packageInfo.appName}');
-      print('   - packageName: ${packageInfo.packageName}');
-      print('   - version: $version');
-      print('   - buildNumber: ${packageInfo.buildNumber}');
-
-      return version;
-    } catch (e) {
-      // 如果获取失败，使用固定版本号
-      print('⚠️ [版本获取失败] 使用固定版本号: 1.0.0');
-      print('   错误信息: $e');
+      return packageInfo.version;
+    } catch (e, stackTrace) {
+      AppLogger.w('版本获取失败，使用固定版本号: 1.0.0');
       return '1.0.0';
     }
   }

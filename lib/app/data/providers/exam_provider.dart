@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../core/network/api_response.dart';
 import '../../core/network/dio_client.dart';
+import '../../core/utils/app_logger.dart';
 import '../models/exam_model.dart';
 import '../models/exam/exam_list_model.dart';
 import '../models/exam/exam_statistics_model.dart';
@@ -85,7 +86,7 @@ class ExamProvider {
   }) async {
     // 常见问题暂时没有接口，返回空数据
     if (type == 'faq') {
-      print('⚠️ 常见问题暂无接口，返回空数据');
+      AppLogger.w('常见问题暂无接口，返回空数据');
       return PageData<NoticeAnnouncement>(
         list: [],
         total: 0,
@@ -106,7 +107,6 @@ class ExamProvider {
         break;
     }
 
-    print('📡 调用通知列表 API: $endpoint (type=$type)');
     final response = await _dio.get(
       endpoint,
       queryParameters: {
@@ -116,7 +116,6 @@ class ExamProvider {
       },
     );
 
-    print('📦 通知列表响应: ${response.data}');
     final apiResponse = ApiResponse.fromJson(
       response.data,
       (json) => json as Map<String, dynamic>,
@@ -127,7 +126,6 @@ class ExamProvider {
       (json) => NoticeAnnouncement.fromJson(json),
     );
 
-    print('✅ 解析成功: ${pageData.list.length} 条数据');
     return pageData;
   }
 
@@ -160,34 +158,23 @@ class ExamProvider {
   /// 获取正在学习的课程
   Future<TrainingCourse?> getLastLearningCourse() async {
     try {
-      print('📡 调用 API: /exam/user/course/last');
       final response = await _dio.get('/exam/user/course/last');
-      print('📦 原始响应: ${response.data}');
 
-      // 直接检查 response.data 的结构
       if (response.data == null) {
-        print('⚠️ response.data 为 null');
         return null;
       }
 
       final responseData = response.data as Map<String, dynamic>;
-      final code = responseData['code'] as int?;
       final data = responseData['data'];
 
-      print('✅ API 响应成功: code=$code');
-
       if (data == null) {
-        print('⚠️ data 为 null，用户暂无学习记录');
         return null;
       }
 
-      print('📋 解析数据: $data');
       final course = TrainingCourse.fromJson(data as Map<String, dynamic>);
-      print('✅ 课程解析成功: ${course.title}, 进度: ${course.progress}%');
       return course;
     } catch (e, stackTrace) {
-      print('❌ 获取正在学习的课程失败: $e');
-      print('📍 堆栈: $stackTrace');
+      AppLogger.e('获取正在学习的课程失败', error: e, stackTrace: stackTrace);
       return null;
     }
   }
@@ -242,21 +229,15 @@ class ExamProvider {
       (json) => json as Map<String, dynamic>,
     );
 
-    // 调试日志
-    print('📦 课程详情 API 响应: ${apiResponse.data}');
-
     if (apiResponse.data == null) {
       throw Exception('课程详情数据为空');
     }
 
     try {
       final detail = LearningCourseDetail.fromJson(apiResponse.data!);
-      print('✅ 课程详情解析成功: ${detail.course.courseName}');
-      print('📚 章节数量: ${detail.chapters.length}');
       return detail;
     } catch (e, stackTrace) {
-      print('❌ 课程详情解析失败: $e');
-      print('📍 堆栈: $stackTrace');
+      AppLogger.e('课程详情解析失败', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -344,16 +325,7 @@ class ExamProvider {
     required List<Map<String, dynamic>> answers,
     List<Map<String, dynamic>>? abnormalBehaviors,
   }) async {
-    // 构建基础payload - 与Uni-app保持一致
     final payload = {'examId': examId, 'paperId': paperId, 'answers': answers};
-
-    // 调试日志：打印完整的请求payload
-    print('📤 提交考试答案 - 请求体:');
-    print('  examId: $examId');
-    print('  paperId: $paperId');
-    print('  answers 数量: ${answers.length}');
-    print('  abnormalBehaviors: ${abnormalBehaviors?.length ?? 0}');
-    print('  完整 payload: $payload');
 
     await _dio.post('/exam/user-paper/submit', data: payload);
   }
@@ -429,8 +401,8 @@ class ExamProvider {
         return {'success': true, 'filePath': filePath, 'alreadyExists': false};
       }
       return {'success': false, 'message': '下载失败，状态码: ${response.statusCode}'};
-    } catch (e) {
-      print('下载附件失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('下载附件失败', error: e, stackTrace: stackTrace);
       return {'success': false, 'message': '下载失败: $e'};
     }
   }

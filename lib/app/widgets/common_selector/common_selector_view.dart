@@ -90,7 +90,6 @@ class CommonSelectorView extends GetView<CommonSelectorController> {
 
                                   return InkWell(
                                     onTap: () {
-                                      print('Item 被点击: ${item['name']}');
                                       controller.toggleSelection(item);
                                     },
                                     child: Container(

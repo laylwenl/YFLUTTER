@@ -6,6 +6,7 @@ import '../../../../data/models/food_model.dart';
 import '../../../../data/repositories/food_repository.dart';
 import '../../../dictionary/index.dart';
 import 'food_archive_controller.dart';
+import '../../../../core/utils/app_logger.dart';
 
 class FoodDetailController extends GetxController {
   final FoodRepository _repository = FoodRepository();
@@ -28,26 +29,20 @@ class FoodDetailController extends GetxController {
     super.onInit();
     // 支持两种参数格式：直接传 int 或传 Map
     final args = Get.arguments;
-    print('食品详情: 接收到的参数=$args, 类型=${args.runtimeType}');
 
     if (args is Map) {
       foodId = args['foodId'] as int? ?? 0;
       readOnly = args['readOnly'] as bool? ?? !_authController.isBusiness;
-      print('食品详情: Map格式 - foodId=$foodId, readOnly=$readOnly');
     } else {
       foodId = args as int? ?? 0;
       // 只有企业侧用户可以编辑，监管侧和超级管理员都是只读
       readOnly = !_authController.isBusiness;
-      print(
-        '食品详情: Int格式 - foodId=$foodId, readOnly=$readOnly (企业侧=${_authController.isBusiness})',
-      );
     }
 
     if (foodId > 0) {
       _loadDictOptions();
       fetchFoodDetail();
     } else {
-      print('食品详情: foodId无效($foodId)，不调用接口');
     }
   }
 
@@ -62,11 +57,8 @@ class FoodDetailController extends GetxController {
       categoryOptions.value = results[0];
       sourceOptions.value = results[1];
 
-      print(
-        '字典加载成功 - 类别: ${categoryOptions.length}, 来源: ${sourceOptions.length}',
-      );
-    } catch (e) {
-      print('加载字典数据失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('加载字典数据失败: $e', error: e, stackTrace: stackTrace);
     }
   }
 
@@ -74,16 +66,13 @@ class FoodDetailController extends GetxController {
   void onClose() {
     // 如果需要刷新列表，在关闭时通知列表控制器
     if (needRefreshList) {
-      print('食品详情: onClose, 需要刷新列表');
       try {
         // 尝试获取列表控制器并刷新
         if (Get.isRegistered<FoodArchiveController>()) {
           final listController = Get.find<FoodArchiveController>();
           listController.fetchFoodList(isRefresh: true);
-          print('食品详情: 已通知列表控制器刷新');
         }
-      } catch (e) {
-        print('食品详情: 无法找到列表控制器: $e');
+      } catch (e, stackTrace) {
       }
     }
     super.onClose();
@@ -92,12 +81,10 @@ class FoodDetailController extends GetxController {
   Future<void> fetchFoodDetail() async {
     isLoading.value = true;
     try {
-      print('详情: 开始获取食品详情，foodId=$foodId');
       final detail = await _repository.getFoodDetail(foodId);
-      print('详情: 获取成功，食品名称=${detail.foodName}');
       foodDetail.value = detail;
-    } catch (e) {
-      print('详情: 获取失败，错误=$e');
+    } catch (e, stackTrace) {
+      AppLogger.e('详情: 获取失败，错误=$e', error: e, stackTrace: stackTrace);
       Get.snackbar('错误', '获取食品详情失败: $e');
     } finally {
       isLoading.value = false;
@@ -111,7 +98,7 @@ class FoodDetailController extends GetxController {
       await ToastUtil.successAndBack('删除成功');
     } on ApiException catch (e) {
       ToastUtil.error(e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       ToastUtil.error('删除失败，请稍后重试');
     }
   }

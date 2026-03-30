@@ -107,7 +107,6 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
                                     onTap: isDisabled
                                         ? null
                                         : () {
-                                            print('Item 被点击: ${item['name']}');
                                             controller.toggleSelection(item);
                                           },
                                     child: Container(

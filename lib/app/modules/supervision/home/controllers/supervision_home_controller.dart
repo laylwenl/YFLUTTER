@@ -26,12 +26,10 @@ class SupervisionHomeController extends GetxController with BottomNavMixin {
     final modules = <ModuleItem>[];
     final role = roleCode;
 
-    print('监管侧首页 - 用户角色代码: $role');
 
     // 根据角色添加企业类型
     if (role == 'MARKET_SUPERVISION' || role == 'SUPER_ADMIN') {
       // 市场监管和超级管理员：显示所有三个
-      print('显示所有三个企业类型入口');
       modules.addAll([
         ModuleItem(
           icon: 'add',
@@ -54,7 +52,6 @@ class SupervisionHomeController extends GetxController with BottomNavMixin {
       ]);
     } else if (role == 'PRODUCTION_SUPERVISION') {
       // 生产监管：只显示生产企业
-      print('只显示生产企业入口');
       modules.add(
         ModuleItem(
           icon: 'add',
@@ -65,7 +62,6 @@ class SupervisionHomeController extends GetxController with BottomNavMixin {
       );
     } else if (role == 'CIRCULATION_SUPERVISION') {
       // 流通监管：只显示流通企业
-      print('只显示流通企业入口');
       modules.add(
         ModuleItem(
           icon: 'add',
@@ -76,7 +72,6 @@ class SupervisionHomeController extends GetxController with BottomNavMixin {
       );
     } else if (role == 'CATERING_SUPERVISION') {
       // 餐饮监管：只显示餐饮企业
-      print('只显示餐饮企业入口');
       modules.add(
         ModuleItem(
           icon: 'add',

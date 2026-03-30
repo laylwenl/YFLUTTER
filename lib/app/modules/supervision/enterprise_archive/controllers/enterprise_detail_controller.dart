@@ -56,16 +56,13 @@ class EnterpriseDetailController extends GetxController
     tabController.dispose();
     // 如果需要刷新列表，在关闭时通知列表控制器
     if (needRefreshList) {
-      print('详情页控制器: onClose, 需要刷新列表');
       try {
         // 尝试获取列表控制器并刷新
         if (Get.isRegistered<EnterpriseArchiveController>()) {
           final listController = Get.find<EnterpriseArchiveController>();
           listController.fetchEnterpriseList(isRefresh: true);
-          print('详情页控制器: 已通知列表控制器刷新');
         }
-      } catch (e) {
-        print('详情页控制器: 无法找到列表控制器: $e');
+      } catch (e, stackTrace) {
       }
     }
     super.onClose();
@@ -76,7 +73,7 @@ class EnterpriseDetailController extends GetxController
     try {
       final detail = await _repository.getEnterpriseDetail(enterpriseId);
       enterpriseDetail.value = detail;
-    } catch (e) {
+    } catch (e, stackTrace) {
       Get.snackbar('错误', '获取企业详情失败: $e');
     } finally {
       isLoading.value = false;
@@ -90,7 +87,7 @@ class EnterpriseDetailController extends GetxController
       await ToastUtil.successAndBack('删除成功', withResult: true);
     } on ApiException catch (e) {
       ToastUtil.error(e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       ToastUtil.error('删除失败，请稍后重试');
     }
   }

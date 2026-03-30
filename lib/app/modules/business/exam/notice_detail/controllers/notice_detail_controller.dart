@@ -8,6 +8,7 @@ import '../../../../../core/utils/toast_util.dart';
 import '../../../../../data/models/exam_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
 import '../../../../../widgets/index.dart';
+import '../../../../../core/utils/app_logger.dart';
 
 class NoticeDetailController extends GetxController {
   final ExamRepository _repository = ExamRepository();
@@ -57,7 +58,7 @@ class NoticeDetailController extends GetxController {
       await fetchAttachments();
     } on ApiException catch (e) {
       Get.snackbar('错误', e.message);
-    } catch (e) {
+    } catch (e, stackTrace) {
       Get.snackbar('错误', '获取详情失败');
     } finally {
       isLoading.value = false;
@@ -76,8 +77,8 @@ class NoticeDetailController extends GetxController {
         relatedId: noticeId!,
       );
       attachments.value = list;
-    } catch (e) {
-      print('获取附件失败: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('获取附件失败: $e', error: e, stackTrace: stackTrace);
       attachments.value = [];
     }
   }
@@ -151,7 +152,7 @@ class NoticeDetailController extends GetxController {
       } else {
         ToastUtil.error(result['message'] ?? '下载失败');
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // 确保关闭加载对话框
       try {
         Navigator.of(dialogContext, rootNavigator: true).pop();
