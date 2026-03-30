@@ -4,10 +4,10 @@ import '../constants/app_constants.dart';
 
 /// 本地存储服务
 class StorageService {
-  static StorageService? _instance;
-  late SharedPreferences _prefs;
 
   StorageService._();
+  static StorageService? _instance;
+  late SharedPreferences _prefs;
 
   static Future<StorageService> getInstance() async {
     if (_instance == null) {

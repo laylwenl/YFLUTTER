@@ -4,7 +4,7 @@ import 'package:get/get.dart' hide Response;
 class ErrorInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    String errorMessage = _handleError(err);
+    final String errorMessage = _handleError(err);
 
     // 显示错误提示
     Get.snackbar(

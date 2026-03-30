@@ -1,22 +1,20 @@
-import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+
 import '../config/env_config.dart';
-import 'api_response.dart';
 import 'api_exception.dart';
+import 'api_response.dart';
 import 'interceptors/auth_interceptor.dart';
-import 'interceptors/logging_interceptor.dart';
 import 'interceptors/fconsole_interceptor.dart';
 
 class DioClient {
-  static DioClient? _instance;
-  late Dio _dio;
-
   DioClient._internal() {
     _dio = Dio(
       BaseOptions(
         baseUrl: EnvConfig.baseUrl,
-        connectTimeout: Duration(milliseconds: EnvConfig.connectTimeout),
-        receiveTimeout: Duration(milliseconds: EnvConfig.receiveTimeout),
+        connectTimeout: const Duration(milliseconds: EnvConfig.connectTimeout),
+        receiveTimeout: const Duration(milliseconds: EnvConfig.receiveTimeout),
         headers: {'Accept': 'application/json'},
       ),
     );
@@ -24,10 +22,21 @@ class DioClient {
     // 添加拦截器
     _dio.interceptors.addAll([
       if (kDebugMode || kProfileMode) FConsoleInterceptor(), // 只在测试包启用
-      LoggingInterceptor(),
+      if (EnvConfig.enableLog)
+        PrettyDioLogger(
+          requestHeader: true,
+          requestBody: true,
+          responseBody: true,
+          responseHeader: false,
+          error: true,
+          compact: true,
+          maxWidth: 90,
+        ),
       AuthInterceptor(),
     ]);
   }
+  static DioClient? _instance;
+  late Dio _dio;
 
   static DioClient get instance {
     _instance ??= DioClient._internal();
@@ -38,10 +47,7 @@ class DioClient {
 
   /// 处理响应，自动解析到 data 层级
   T _handleResponse<T>(Response response, T Function(dynamic)? parser) {
-    final apiResponse = ApiResponse.fromJson(
-      response.data as Map<String, dynamic>,
-      parser,
-    );
+    final apiResponse = ApiResponse.fromJson(response.data as Map<String, dynamic>, parser);
 
     if (!apiResponse.isSuccess) {
       throw ApiException(code: apiResponse.code, message: apiResponse.msg);
@@ -79,11 +85,7 @@ class DioClient {
     Options? options,
     T Function(dynamic)? parser,
   }) async {
-    final response = await _dio.get(
-      path,
-      queryParameters: queryParameters,
-      options: options,
-    );
+    final response = await _dio.get(path, queryParameters: queryParameters, options: options);
     return _handleResponse<T>(response, parser);
   }
 
@@ -145,11 +147,7 @@ class DioClient {
     ProgressCallback? onSendProgress,
     T Function(dynamic)? parser,
   }) async {
-    final response = await _dio.post(
-      path,
-      data: formData,
-      onSendProgress: onSendProgress,
-    );
+    final response = await _dio.post(path, data: formData, onSendProgress: onSendProgress);
     return _handleResponse<T>(response, parser);
   }
 
@@ -172,12 +170,7 @@ class DioClient {
       if (data != null) ...data,
     });
 
-    return upload<T>(
-      path,
-      formData,
-      onSendProgress: onSendProgress,
-      parser: parser,
-    );
+    return upload<T>(path, formData, onSendProgress: onSendProgress, parser: parser);
   }
 
   /// 下载文件
@@ -198,8 +191,8 @@ class DioClient {
       // 对于预签名 URL，使用独立的 Dio 实例，不添加任何拦截器
       final plainDio = Dio(
         BaseOptions(
-          connectTimeout: Duration(milliseconds: EnvConfig.connectTimeout),
-          receiveTimeout: Duration(milliseconds: EnvConfig.receiveTimeout),
+          connectTimeout: const Duration(milliseconds: EnvConfig.connectTimeout),
+          receiveTimeout: const Duration(milliseconds: EnvConfig.receiveTimeout),
         ),
       );
 

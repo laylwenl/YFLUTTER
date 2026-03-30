@@ -108,6 +108,7 @@ mixin PaginationMixin<T> on GetxController {
   }
 
   /// 刷新列表
+  @override
   Future<void> refresh({Map<String, dynamic>? extraParams}) async {
     await loadList(isRefresh: true, extraParams: extraParams);
   }

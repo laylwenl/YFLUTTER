@@ -18,7 +18,7 @@ class ToastUtil {
       message,
       titleText: const SizedBox.shrink(), // 隐藏标题
       snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.green.withOpacity(0.9),
+      backgroundColor: Colors.green.withValues(alpha: 0.9),
       colorText: Colors.white,
       messageText: Text(
         message,
@@ -71,7 +71,7 @@ class ToastUtil {
       message,
       titleText: const SizedBox.shrink(), // 隐藏标题
       snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.red.withOpacity(0.9),
+      backgroundColor: Colors.red.withValues(alpha: 0.9),
       colorText: Colors.white,
       messageText: Text(
         message,
@@ -96,7 +96,7 @@ class ToastUtil {
       message,
       titleText: const SizedBox.shrink(), // 隐藏标题
       snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.orange.withOpacity(0.9),
+      backgroundColor: Colors.orange.withValues(alpha: 0.9),
       colorText: Colors.white,
       messageText: Text(
         message,
@@ -121,7 +121,7 @@ class ToastUtil {
       message,
       titleText: const SizedBox.shrink(), // 隐藏标题
       snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.blue.withOpacity(0.9),
+      backgroundColor: Colors.blue.withValues(alpha: 0.9),
       colorText: Colors.white,
       messageText: Text(
         message,
@@ -198,7 +198,7 @@ class ToastUtil {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.9),
+                color: Colors.green.withValues(alpha: 0.9),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -261,7 +261,7 @@ class ToastUtil {
       title ?? '',
       message,
       snackPosition: position ?? SnackPosition.TOP,
-      backgroundColor: backgroundColor ?? Colors.black.withOpacity(0.8),
+      backgroundColor: backgroundColor ?? Colors.black.withValues(alpha: 0.8),
       colorText: textColor ?? Colors.white,
       duration: duration ?? const Duration(seconds: 2),
       margin: const EdgeInsets.all(16),
