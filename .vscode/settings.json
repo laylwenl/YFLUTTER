@@ -1,3 +1,16 @@
 {
-    "kiroAgent.configureMCP": "Disabled"
+    "kiroAgent.configureMCP": "Disabled",
+    
+    // Flutter DevTools 自动打开配置
+    "dart.openDevTools": "flutter",
+    "dart.devToolsTheme": "dark",
+    "dart.devToolsPort": 9100,
+    
+    // 调试时自动打开 DevTools
+    "dart.debugExternalPackageLibraries": true,
+    "dart.debugSdkLibraries": false,
+    
+    // Flutter 运行配置
+    "dart.flutterRunLogFile": "${workspaceFolder}/.dart_tool/flutter_run.log",
+    "dart.flutterTestLogFile": "${workspaceFolder}/.dart_tool/flutter_test.log"
 }

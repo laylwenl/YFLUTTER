@@ -10,7 +10,16 @@
 ## dev: 启动开发模式（类似 pnpm run dev）
 dev:
 	@echo "🚀 启动开发模式..."
+	@echo "📊 应用启动后，在终端按 'v' 键打开 DevTools"
+	@echo "💡 或手动访问终端显示的 DevTools URL"
 	flutter run
+
+## dev-profile: 启动性能分析模式（Profile + DevTools）
+dev-profile:
+	@echo "🚀 启动性能分析模式（Profile）..."
+	@echo "📊 应用启动后，在终端按 'v' 键打开 DevTools"
+	@echo "💡 此模式用于准确的性能分析"
+	flutter run --profile
 
 ## restart: 完全重启（clean + pub get + run）
 restart:
@@ -20,6 +29,7 @@ restart:
 	@echo "2️⃣ 获取依赖..."
 	flutter pub get
 	@echo "3️⃣ 启动应用..."
+	@echo "📊 应用启动后，在终端按 'v' 键打开 DevTools"
 	flutter run
 
 ## hot-reload: 热重载（在运行中的应用按 r 键）
@@ -153,8 +163,9 @@ help:
 	@echo "=========================================="
 	@echo ""
 	@echo "📖 开发命令:"
-	@echo "  make dev              - 启动开发模式（类似 pnpm run dev）"
-	@echo "  make restart          - 完全重启（clean + pub get + run）"
+	@echo "  make dev              - 启动开发模式（类似 pnpm run dev）+ 自动打开 DevTools"
+	@echo "  make dev-profile      - 启动性能分析模式（Profile + DevTools）"
+	@echo "  make restart          - 完全重启（clean + pub get + run）+ 自动打开 DevTools"
 	@echo "  make hot-reload       - 热重载提示"
 	@echo "  make hot-restart      - 热重启提示"
 	@echo ""

@@ -1,3 +1,14 @@
 description: This file stores settings for Dart & Flutter DevTools.
 documentation: https://docs.flutter.dev/tools/devtools/extensions#configure-extension-enablement-states
+
+# DevTools 扩展配置
 extensions:
+  # 可以在这里启用/禁用特定的 DevTools 扩展
+  # 例如: provider: true
+
+# DevTools 常用设置
+# - Inspector: 检查 widget 树和布局
+# - Performance: 性能分析和帧率监控
+# - Memory: 内存使用和泄漏检测
+# - Network: HTTP 请求监控（配合 Dio 拦截器）
+# - Logging: 日志查看（配合 Talker 和 Logger）

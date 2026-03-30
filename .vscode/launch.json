@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter (Debug - 自动打开 DevTools)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "devToolsServerAddress": "http://127.0.0.1:9100",
+      "args": [
+        "--observatory-port=9100"
+      ]
+    },
+    {
+      "name": "Flutter (Profile - 性能分析)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "profile",
+      "devToolsServerAddress": "http://127.0.0.1:9100",
+      "args": [
+        "--observatory-port=9100"
+      ]
+    },
+    {
+      "name": "Flutter (Release)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "release"
+    }
+  ]
+}
