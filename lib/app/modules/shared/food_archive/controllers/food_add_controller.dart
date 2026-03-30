@@ -272,7 +272,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
 
     } catch (e, stackTrace) {
       AppLogger.e('食品新增: 加载食品详情失败，错误=$e', error: e, stackTrace: stackTrace);
-      Get.snackbar('错误', '加载食品详情失败');
+      ToastUtil.error('加载食品详情失败');
     }
   }
 
@@ -292,7 +292,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
 
     } catch (e, stackTrace) {
       AppLogger.e('加载字典数据失败: $e', error: e, stackTrace: stackTrace);
-      Get.snackbar('错误', '加载字典数据失败');
+      ToastUtil.error('加载字典数据失败');
     }
   }
 
@@ -337,7 +337,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
   void selectSource(BuildContext context) async {
     // 如果 canOperate 为 false，不允许修改食品来源
     if (!canOperate.value) {
-      Get.snackbar('提示', '无权修改食品来源');
+      ToastUtil.info('无权修改食品来源');
       return;
     }
 
@@ -346,7 +346,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
       try {
         final exists = await _foodRepository.checkPurchaseLedgerExists(foodId!);
         if (exists) {
-          Get.snackbar('提示', '该食品已有进货台账，不能修改食品来源');
+          ToastUtil.info('该食品已有进货台账，不能修改食品来源');
           return;
         }
       } catch (e, stackTrace) {
@@ -460,7 +460,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
           !res.hasMore || supplierList.length >= supplierTotal.value;
     } catch (e, stackTrace) {
       AppLogger.e('获取供应商列表失败: $e', error: e, stackTrace: stackTrace);
-      Get.snackbar('错误', '获取供应商列表失败');
+      ToastUtil.error('获取供应商列表失败');
     } finally {
       supplierLoading.value = false;
     }
@@ -484,7 +484,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
   Future<void> openSupplierSelector() async {
     // 如果 canOperate 为 false，不允许修改供应商
     if (!canOperate.value) {
-      Get.snackbar('提示', '无权修改供应商');
+      ToastUtil.info('无权修改供应商');
       return;
     }
 
@@ -493,7 +493,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
       try {
         final exists = await _foodRepository.checkPurchaseLedgerExists(foodId!);
         if (exists) {
-          Get.snackbar('提示', '该食品已有进货台账，不能修改供应商');
+          ToastUtil.info('该食品已有进货台账，不能修改供应商');
           return;
         }
       } catch (e, stackTrace) {
@@ -504,13 +504,13 @@ class FoodAddController extends GetxController with FormValidationMixin {
 
     // 检查是否已选择食品来源
     if (form['source'] == null) {
-      Get.snackbar('提示', '请先选择食品来源');
+      ToastUtil.info('请先选择食品来源');
       return;
     }
 
     // 检查是否选择了自产
     if (form['source'].toString() == '1') {
-      Get.snackbar('提示', '自产食品无需选择供应商');
+      ToastUtil.info('自产食品无需选择供应商');
       return;
     }
 
@@ -559,7 +559,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
           !res.hasMore || enterpriseList.length >= enterpriseTotal.value;
     } catch (e, stackTrace) {
       AppLogger.e('获取企业列表失败: $e', error: e, stackTrace: stackTrace);
-      Get.snackbar('错误', '获取企业列表失败');
+      ToastUtil.error('获取企业列表失败');
     } finally {
       enterpriseLoading.value = false;
     }
@@ -653,7 +653,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
 
 
         if (!canDelete) {
-          Get.snackbar('提示', message);
+          ToastUtil.info(message);
           return;
         }
       } catch (e, stackTrace) {
@@ -763,7 +763,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
     // 验证所有字段
     final validationResult = validateAllFields();
     if (!validationResult) {
-      Get.snackbar('提示', '请填写完整的表单信息');
+      ToastUtil.info('请填写完整的表单信息');
       return;
     }
 
@@ -786,7 +786,7 @@ class FoodAddController extends GetxController with FormValidationMixin {
 
     // 如果有错误,显示提示并返回
     if (hasError) {
-      Get.snackbar('提示', '请填写完整的表单信息');
+      ToastUtil.info('请填写完整的表单信息');
       return;
     }
 
@@ -875,11 +875,11 @@ class FoodAddController extends GetxController with FormValidationMixin {
     } on ApiException catch (e) {
       submitting.value = false;
       // 显示服务器返回的具体错误信息
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
       submitting.value = false;
       // 其他未知错误
-      Get.snackbar('错误', '保存失败: $e');
+      ToastUtil.error('保存失败: $e');
     }
   }
 }

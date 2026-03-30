@@ -59,9 +59,9 @@ class PurchaseLedgerController extends GetxController {
         _pageNum++;
       }
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取进货台账列表失败，请稍后重试');
+      ToastUtil.error('获取进货台账列表失败，请稍后重试');
     } finally {
       isLoading.value = false;
       isLoadingMore.value = false;

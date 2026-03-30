@@ -5,6 +5,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../data/models/supplier_model.dart';
 import '../../../../data/repositories/enterprise_repository.dart';
 import '../../../../widgets/index.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class EnterpriseSupplierTab extends StatefulWidget {
 
@@ -36,9 +37,9 @@ class _EnterpriseSupplierTabState extends State<EnterpriseSupplierTab> {
       );
       supplierList.value = result.list;
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取供应商列表失败');
+      ToastUtil.error('获取供应商列表失败');
     } finally {
       isLoading.value = false;
     }

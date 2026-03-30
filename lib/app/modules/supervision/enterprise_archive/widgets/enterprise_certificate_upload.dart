@@ -1,19 +1,22 @@
 import 'dart:ui' as ui;
+
+import 'package:bruno/bruno.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:bruno/bruno.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
+import '../../../../data/providers/enterprise_provider.dart';
 import '../../../../widgets/index.dart';
 import '../../../dictionary/index.dart';
-import '../../../../data/providers/enterprise_provider.dart';
-import '../../../../core/utils/app_logger.dart';
 
 /// 证书信息模型
 class EnterpriseCertificateInfo {
-
   EnterpriseCertificateInfo({
-    required this.certificateType, this.entityName,
+    required this.certificateType,
+    this.entityName,
     this.registrationNo,
     this.entityType,
     this.legalEntityName,
@@ -35,9 +38,7 @@ class EnterpriseCertificateInfo {
         entityType: json['entityType'] ?? json['companyType'],
         legalEntityName: json['legalEntityName'] ?? json['legalPerson'],
         registeredAddress:
-            json['registeredAddress'] ??
-            json['businessAddress'] ??
-            json['officeAddress'],
+            json['registeredAddress'] ?? json['businessAddress'] ?? json['officeAddress'],
         businessScope: json['businessScope'],
         businessNature: json['businessNature'] ?? json['mainBusiness'],
         registrationDate: json['registrationDate'] ?? json['validFromDate'],
@@ -79,7 +80,6 @@ class EnterpriseCertificateInfo {
 
 /// 上传项配置
 class UploadItem {
-
   UploadItem({required this.type, required this.label, required this.index});
   final String type;
   final String label;
@@ -128,9 +128,11 @@ class SubjectTypes {
 
 /// 企业证件上传组件
 class EnterpriseCertificateUpload extends StatefulWidget {
-
   const EnterpriseCertificateUpload({
-    required this.certificates, required this.onChanged, required this.enterpriseType, super.key,
+    required this.certificates,
+    required this.onChanged,
+    required this.enterpriseType,
+    super.key,
     this.onOcrResult,
     this.subjectType,
   });
@@ -141,12 +143,10 @@ class EnterpriseCertificateUpload extends StatefulWidget {
   final String? subjectType;
 
   @override
-  State<EnterpriseCertificateUpload> createState() =>
-      EnterpriseCertificateUploadState();
+  State<EnterpriseCertificateUpload> createState() => EnterpriseCertificateUploadState();
 }
 
-class EnterpriseCertificateUploadState
-    extends State<EnterpriseCertificateUpload> {
+class EnterpriseCertificateUploadState extends State<EnterpriseCertificateUpload> {
   final ImagePicker _picker = ImagePicker();
   final DictionaryController _dictController = Get.find<DictionaryController>();
   final EnterpriseProvider _enterpriseProvider = EnterpriseProvider();
@@ -186,9 +186,7 @@ class EnterpriseCertificateUploadState
 
   Future<void> _loadCertificateTypes() async {
     try {
-      final options = await _dictController.getDictionaryOptionsMap(
-        DictionaryTypes.ocrType,
-      );
+      final options = await _dictController.getDictionaryOptionsMap(DictionaryTypes.ocrType);
       setState(() {
         const allCertTypes = [
           OcrTypeCodes.businessLicense,
@@ -198,9 +196,7 @@ class EnterpriseCertificateUploadState
           OcrTypeCodes.foodStallCard,
           OcrTypeCodes.halalFoodLicense,
         ];
-        certificateTypes = options
-            .where((opt) => allCertTypes.contains(opt['value']))
-            .toList();
+        certificateTypes = options.where((opt) => allCertTypes.contains(opt['value'])).toList();
       });
     } catch (e) {
       debugPrint('加载证件类型失败: $e');
@@ -286,25 +282,17 @@ class EnterpriseCertificateUploadState
   void _addCertType(List<UploadItem> items, String certType) {
     if (items.any((item) => item.type == certType)) return;
 
-    final certInfo = certificateTypes.firstWhereOrNull(
-      (cert) => cert['value'] == certType,
-    );
+    final certInfo = certificateTypes.firstWhereOrNull((cert) => cert['value'] == certType);
     if (certInfo != null) {
       items.add(
-        UploadItem(
-          type: certType,
-          label: certInfo['label'] as String,
-          index: items.length,
-        ),
+        UploadItem(type: certType, label: certInfo['label'] as String, index: items.length),
       );
     }
   }
 
   String _normalizeSubjectType(String value) {
     final trimmed = value.replaceAll(RegExp(r'^0+'), '');
-    return trimmed.isEmpty
-        ? '0'
-        : (trimmed.length == 1 ? '0$trimmed' : trimmed);
+    return trimmed.isEmpty ? '0' : (trimmed.length == 1 ? '0$trimmed' : trimmed);
   }
 
   Future<void> _handleChooseImage(String certType) async {
@@ -313,14 +301,8 @@ class EnterpriseCertificateUploadState
 
   void _showImageSourceDialog(String certType) {
     final List<BrnCommonActionSheetItem> actions = [
-      BrnCommonActionSheetItem(
-        '从相册选择',
-        actionStyle: BrnCommonActionSheetItemStyle.normal,
-      ),
-      BrnCommonActionSheetItem(
-        '拍照',
-        actionStyle: BrnCommonActionSheetItemStyle.normal,
-      ),
+      BrnCommonActionSheetItem('从相册选择', actionStyle: BrnCommonActionSheetItemStyle.normal),
+      BrnCommonActionSheetItem('拍照', actionStyle: BrnCommonActionSheetItemStyle.normal),
     ];
 
     if (!mounted || !context.mounted) return;
@@ -352,11 +334,9 @@ class EnterpriseCertificateUploadState
         imageQuality: 85,
       );
 
-
       if (image != null) {
         await _handleUpload(image.path, certType);
-      } else {
-      }
+      } else {}
     } catch (e, stackTrace) {
       AppLogger.e('选择图片失败: $e', error: e, stackTrace: stackTrace);
       // 使用 mounted 检查，避免在组件销毁后显示 Toast
@@ -370,50 +350,17 @@ class EnterpriseCertificateUploadState
     uploadingCerts[certType] = true;
     _emitUpdate();
 
-    BuildContext? dialogContext;
-
     if (!mounted || !context.mounted) {
       uploadingCerts[certType] = false;
       _emitUpdate();
       return;
     }
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) {
-        dialogContext = ctx;
-        return Material(
-          color: Colors.transparent,
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 20),
-                  Text(
-                    '上传中...',
-                    style: TextStyle(fontSize: 16, color: Color(0xFF333333)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
+    // 显示上传进度
+    ToastUtil.loading('上传中...');
 
     try {
-      final result = await _enterpriseProvider.uploadBusinessLicenseOCR(
-        filePath,
-        certType,
-      );
+      final result = await _enterpriseProvider.uploadBusinessLicenseOCR(filePath, certType);
 
       final fileInfo = result['fileInfo'] as Map<String, dynamic>?;
       final ocrResult = result['ocrResult'] as Map<String, dynamic>?;
@@ -428,17 +375,13 @@ class EnterpriseCertificateUploadState
         entityName: ocrResult?['companyName'] ?? '',
         registrationNo: ocrResult?['creditCode'] ?? '',
         certificateType: certType,
-        entityType:
-            ocrResult?['mainBusiness'] ?? ocrResult?['companyType'] ?? '',
+        entityType: ocrResult?['mainBusiness'] ?? ocrResult?['companyType'] ?? '',
         legalEntityName: ocrResult?['legalPerson'] ?? '',
-        registeredAddress:
-            ocrResult?['businessAddress'] ?? ocrResult?['officeAddress'] ?? '',
+        registeredAddress: ocrResult?['businessAddress'] ?? ocrResult?['officeAddress'] ?? '',
         businessScope: ocrResult?['businessScope'] ?? '',
         businessNature: ocrResult?['mainBusiness'] ?? '',
         registrationDate: _formatDate(ocrResult?['registrationDate']),
-        expiryDate: _formatDate(
-          ocrResult?['validToDate'] ?? ocrResult?['standardizedValidToDate'],
-        ),
+        expiryDate: _formatDate(ocrResult?['validToDate'] ?? ocrResult?['standardizedValidToDate']),
         status: 1,
         issuer: ocrResult?['issueAuthority'] ?? '',
         imageUrl: imageUrl,
@@ -449,9 +392,8 @@ class EnterpriseCertificateUploadState
 
       _emitUpdate();
 
-      if (dialogContext != null && dialogContext!.mounted) {
-        Navigator.of(dialogContext!).pop();
-      }
+      // 关闭进度提示
+      ToastUtil.dismissLoading();
 
       if (ocrResult != null && widget.onOcrResult != null) {
         final ocrData = {
@@ -465,27 +407,17 @@ class EnterpriseCertificateUploadState
           'standardizedValidToDate': _formatDate(
             ocrResult['standardizedValidToDate'] ?? ocrResult['validToDate'],
           ),
-          'businessAddress':
-              ocrResult['businessAddress'] ?? ocrResult['officeAddress'] ?? '',
-          'businessScope':
-              ocrResult['businessScope'] ?? ocrResult['mainBusiness'] ?? '',
+          'businessAddress': ocrResult['businessAddress'] ?? ocrResult['officeAddress'] ?? '',
+          'businessScope': ocrResult['businessScope'] ?? ocrResult['mainBusiness'] ?? '',
         };
         widget.onOcrResult!(ocrData);
-        if (mounted && context.mounted) {
-          BrnToast.show('证书识别成功', context);
-        }
+        ToastUtil.success('证书识别成功');
       } else {
-        if (mounted && context.mounted) {
-          BrnToast.show('上传成功', context);
-        }
+        ToastUtil.success('上传成功');
       }
     } catch (e) {
-      if (dialogContext != null && dialogContext!.mounted) {
-        Navigator.of(dialogContext!).pop();
-      }
-      if (mounted && context.mounted) {
-        BrnToast.show('上传失败', context);
-      }
+      ToastUtil.dismissLoading();
+      ToastUtil.error('上传失败');
     } finally {
       uploadingCerts[certType] = false;
       _emitUpdate();
@@ -554,9 +486,7 @@ class EnterpriseCertificateUploadState
               children: uploadItems
                   .map(
                     (item) => Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppConstants.spacingMedium,
-                      ),
+                      padding: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
                       child: _buildCertificateCard(item),
                     ),
                   )
@@ -572,9 +502,7 @@ class EnterpriseCertificateUploadState
     final certType = item.type;
 
     return Obx(() {
-      final hasImage =
-          uploadedImages.containsKey(certType) &&
-          uploadedImages[certType]!.isNotEmpty;
+      final hasImage = uploadedImages.containsKey(certType) && uploadedImages[certType]!.isNotEmpty;
       final isUploading = uploadingCerts[certType] ?? false;
 
       return SizedBox(
@@ -599,30 +527,21 @@ class EnterpriseCertificateUploadState
                 final height = width * 9 / 16;
 
                 return GestureDetector(
-                  onTap: hasImage || isUploading
-                      ? null
-                      : () => _handleChooseImage(certType),
+                  onTap: hasImage || isUploading ? null : () => _handleChooseImage(certType),
                   child: Container(
                     width: width,
                     height: height,
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: hasImage
-                            ? const Color(0xFFE8E8E8)
-                            : const Color(0xFFD9D9D9),
+                        color: hasImage ? const Color(0xFFE8E8E8) : const Color(0xFFD9D9D9),
                         width: 1,
                         style: hasImage ? BorderStyle.solid : BorderStyle.none,
                       ),
-                      borderRadius: BorderRadius.circular(
-                        AppConstants.radiusSmall,
-                      ),
+                      borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
                       color: Colors.white,
                     ),
                     child: hasImage
-                        ? _buildImagePreview(
-                            certType,
-                            uploadedImages[certType]!,
-                          )
+                        ? _buildImagePreview(certType, uploadedImages[certType]!)
                         : _buildUploadPlaceholder(item.label),
                   ),
                 );
@@ -646,13 +565,8 @@ class EnterpriseCertificateUploadState
               width: double.infinity,
               height: double.infinity,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const Center(
-                child: Icon(
-                  Icons.broken_image,
-                  size: 48,
-                  color: Color(0xFFD9D9D9),
-                ),
-              ),
+              errorBuilder: (context, error, stackTrace) =>
+                  const Center(child: Icon(Icons.broken_image, size: 48, color: Color(0xFFD9D9D9))),
             ),
           ),
           Positioned(
@@ -709,10 +623,7 @@ class EnterpriseCertificateUploadState
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
-            const Text(
-              '支持 jpg、png 格式',
-              style: TextStyle(fontSize: 12, color: Color(0xFF999999)),
-            ),
+            const Text('支持 jpg、png 格式', style: TextStyle(fontSize: 12, color: Color(0xFF999999))),
           ],
         ),
       ),
@@ -722,7 +633,6 @@ class EnterpriseCertificateUploadState
 
 /// 虚线边框绘制器
 class DashedBorderPainter extends CustomPainter {
-
   DashedBorderPainter({
     required this.color,
     required this.strokeWidth,
@@ -764,18 +674,12 @@ class DashedBorderPainter extends CustomPainter {
         final double length = draw ? dashWidth : dashSpace;
         if (distance + length > metric.length) {
           if (draw) {
-            dest.addPath(
-              metric.extractPath(distance, metric.length),
-              Offset.zero,
-            );
+            dest.addPath(metric.extractPath(distance, metric.length), Offset.zero);
           }
           break;
         }
         if (draw) {
-          dest.addPath(
-            metric.extractPath(distance, distance + length),
-            Offset.zero,
-          );
+          dest.addPath(metric.extractPath(distance, distance + length), Offset.zero);
         }
         distance += length;
         draw = !draw;

@@ -4,6 +4,7 @@ import 'package:flutter_html/flutter_html.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../widgets/index.dart';
 import '../controllers/privacy_policy_controller.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
   const PrivacyPolicyView({super.key});
@@ -101,7 +102,7 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
               },
               onLinkTap: (url, attributes, element) {
                 if (url != null) {
-                  Get.snackbar('提示', '链接跳转功能开发中');
+                  ToastUtil.info('链接跳转功能开发中');
                 }
               },
             ),

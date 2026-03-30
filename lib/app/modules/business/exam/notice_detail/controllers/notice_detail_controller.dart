@@ -57,9 +57,9 @@ class NoticeDetailController extends GetxController {
       // 获取附件列表
       await fetchAttachments();
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取详情失败');
+      ToastUtil.error('获取详情失败');
     } finally {
       isLoading.value = false;
     }

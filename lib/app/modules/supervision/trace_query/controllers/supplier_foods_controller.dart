@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../data/models/trace_models.dart';
 import '../../../../data/repositories/trace_repository.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class SupplierFoodsController extends GetxController {
   final TraceRepository _repository = TraceRepository();
@@ -33,11 +34,11 @@ class SupplierFoodsController extends GetxController {
       if (supplierId.value != null) {
         fetchFoodList();
       } else {
-        Get.snackbar('错误', '未获取到供应商ID');
+        ToastUtil.error('未获取到供应商ID');
         Get.back();
       }
     } else {
-      Get.snackbar('错误', '参数错误');
+      ToastUtil.error('参数错误');
       Get.back();
     }
   }
@@ -74,9 +75,9 @@ class SupplierFoodsController extends GetxController {
         _pageNum++;
       }
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取食品列表失败');
+      ToastUtil.error('获取食品列表失败');
     } finally {
       isLoading.value = false;
       isLoadingMore.value = false;

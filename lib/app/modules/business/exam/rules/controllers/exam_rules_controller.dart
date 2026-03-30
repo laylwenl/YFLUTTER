@@ -3,6 +3,7 @@ import '../../../../../core/services/storage_service.dart';
 import '../../../../../data/models/exam/exam_list_model.dart';
 import '../../../../../routes/app_pages.dart';
 import '../widgets/exam_confirm_bottom_sheet.dart';
+import '../../../../../core/utils/toast_util.dart';
 
 class ExamRulesController extends GetxController {
   final Rx<ExamListItem?> examData = Rx<ExamListItem?>(null);
@@ -55,7 +56,7 @@ class ExamRulesController extends GetxController {
   /// 开始考试
   void startExam() async {
     if (examData.value == null) {
-      Get.snackbar('错误', '考试信息不存在');
+      ToastUtil.error('考试信息不存在');
       return;
     }
 

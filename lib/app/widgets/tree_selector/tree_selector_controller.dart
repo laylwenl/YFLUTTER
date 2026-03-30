@@ -1,22 +1,16 @@
 import 'dart:async';
+
 import 'package:flutter_fancy_tree_view/flutter_fancy_tree_view.dart';
 import 'package:get/get.dart';
 
+import '../../core/utils/toast_util.dart';
+
 /// 树节点数据模型
 class TreeNodeData {
-
-  TreeNodeData({
-    required this.id,
-    required this.name,
-    this.children = const [],
-    this.parent,
-  });
+  TreeNodeData({required this.id, required this.name, this.children = const [], this.parent});
 
   /// 从 Map 创建树节点
-  factory TreeNodeData.fromMap(
-    Map<String, dynamic> map, {
-    TreeNodeData? parent,
-  }) {
+  factory TreeNodeData.fromMap(Map<String, dynamic> map, {TreeNodeData? parent}) {
     final children =
         (map['children'] as List<dynamic>?)
             ?.map(
@@ -37,12 +31,7 @@ class TreeNodeData {
 
     // 设置子节点的 parent
     for (var child in children) {
-      child = TreeNodeData(
-        id: child.id,
-        name: child.name,
-        children: child.children,
-        parent: node,
-      );
+      child = TreeNodeData(id: child.id, name: child.name, children: child.children, parent: node);
     }
 
     return node;
@@ -57,8 +46,7 @@ class TreeNodeData {
     return {
       'id': id,
       'name': name,
-      if (children.isNotEmpty)
-        'children': children.map((e) => e.toMap()).toList(),
+      if (children.isNotEmpty) 'children': children.map((e) => e.toMap()).toList(),
     };
   }
 }
@@ -175,7 +163,7 @@ class TreeSelectorController extends GetxController {
         }
       }
     } catch (e) {
-      Get.snackbar('错误', '加载数据失败: $e');
+      ToastUtil.error('加载数据失败: $e');
     } finally {
       loading.value = false;
     }
@@ -227,11 +215,7 @@ class TreeSelectorController extends GetxController {
   }
 
   /// 递归搜索节点
-  void _searchNodes(
-    List<TreeNodeData> nodes,
-    String keyword,
-    List<TreeNodeData> result,
-  ) {
+  void _searchNodes(List<TreeNodeData> nodes, String keyword, List<TreeNodeData> result) {
     for (var node in nodes) {
       final hasMatch = node.name.toLowerCase().contains(keyword);
       final childMatches = <TreeNodeData>[];
@@ -242,12 +226,7 @@ class TreeSelectorController extends GetxController {
 
       if (hasMatch || childMatches.isNotEmpty) {
         result.add(
-          TreeNodeData(
-            id: node.id,
-            name: node.name,
-            children: childMatches,
-            parent: node.parent,
-          ),
+          TreeNodeData(id: node.id, name: node.name, children: childMatches, parent: node.parent),
         );
       }
     }
@@ -387,10 +366,7 @@ class TreeSelectorController extends GetxController {
   }
 
   /// 递归收集选中的节点
-  void _collectSelectedNodes(
-    List<TreeNodeData> nodes,
-    List<Map<String, dynamic>> result,
-  ) {
+  void _collectSelectedNodes(List<TreeNodeData> nodes, List<Map<String, dynamic>> result) {
     for (var node in nodes) {
       if (tempSelectedIds.contains(node.id)) {
         result.add(node.toMap());

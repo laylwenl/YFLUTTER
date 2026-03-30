@@ -346,7 +346,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
         // 如果找不到AuthController，忽略
       }
     } catch (e) {
-      Get.snackbar('错误', '加载食品信息失败');
+      ToastUtil.error('加载食品信息失败');
     }
   }
 
@@ -361,7 +361,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
       voucherTypeOptions.value = results[0];
       acceptResultOptions.value = results[1];
     } catch (e) {
-      Get.snackbar('错误', '加载字典数据失败');
+      ToastUtil.error('加载字典数据失败');
     }
   }
 
@@ -458,7 +458,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
         }
       }
     } catch (e) {
-      Get.snackbar('错误', '加载进货台账详情失败');
+      ToastUtil.error('加载进货台账详情失败');
       Get.back();
     }
   }
@@ -509,7 +509,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
       foodTotal.value = res.total;
       foodFinished.value = !res.hasMore || foodList.length >= foodTotal.value;
     } catch (e) {
-      Get.snackbar('错误', '获取食品列表失败');
+      ToastUtil.error('获取食品列表失败');
     } finally {
       foodLoading.value = false;
     }
@@ -591,7 +591,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
               // 加载该食品的供应商列表
               await _fetchSupplierListByFoodId(food['id'] as int);
             } catch (e) {
-              Get.snackbar('错误', '获取食品详情失败');
+              ToastUtil.error('获取食品详情失败');
             }
           }
         },
@@ -668,7 +668,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
 
   void handleSupplierPickerOpen() {
     if (form['foodId'] == null) {
-      Get.snackbar('提示', '请先选择食品');
+      ToastUtil.info('请先选择食品');
       return;
     }
     supplierPageNum = 1;
@@ -679,7 +679,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
   /// 打开供应商选择器
   Future<void> openSupplierSelector() async {
     if (form['foodId'] == null) {
-      Get.snackbar('提示', '请先选择食品');
+      ToastUtil.info('请先选择食品');
       return;
     }
 
@@ -724,7 +724,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
         // 检查是否超过最大数量
         final remainingCount = 8 - attachments.length;
         if (remainingCount <= 0) {
-          Get.snackbar('提示', '最多上传8张图片');
+          ToastUtil.info('最多上传8张图片');
           return;
         }
 
@@ -737,13 +737,13 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
 
         if (uploadedFiles.isNotEmpty) {
           attachments.addAll(uploadedFiles);
-          Get.snackbar('成功', '上传成功');
+          ToastUtil.success('上传成功');
         } else {
-          Get.snackbar('错误', '上传失败');
+          ToastUtil.error('上传失败');
         }
       }
     } catch (e) {
-      Get.snackbar('错误', '上传失败: $e');
+      ToastUtil.error('上传失败: $e');
     }
   }
 
@@ -759,7 +759,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
     // 验证所有字段
     final validationResult = validateAllFields();
     if (!validationResult) {
-      Get.snackbar('提示', '请填写完整的表单信息');
+      ToastUtil.info('请填写完整的表单信息');
       return;
     }
 
@@ -778,7 +778,7 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
     }
 
     if (hasError) {
-      Get.snackbar('提示', '请填写完整的表单信息');
+      ToastUtil.info('请填写完整的表单信息');
       return;
     }
 
@@ -850,10 +850,10 @@ class PurchaseAddController extends GetxController with FormValidationMixin {
       }
     } on ApiException catch (e) {
       submitting.value = false;
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
       submitting.value = false;
-      Get.snackbar('错误', '保存失败: $e');
+      ToastUtil.error('保存失败: $e');
     }
   }
 

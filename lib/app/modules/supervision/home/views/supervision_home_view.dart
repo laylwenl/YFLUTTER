@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/supervision_home_controller.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../widgets/index.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class SupervisionHomeView extends GetView<SupervisionHomeController> {
   const SupervisionHomeView({super.key});
@@ -37,7 +38,7 @@ class SupervisionHomeView extends GetView<SupervisionHomeController> {
       () => HeaderWithNotification(
         notificationCount: controller.notificationCount.value,
         onNotificationTap: () {
-          Get.snackbar('提示', '通知功能开发中');
+          ToastUtil.info('通知功能开发中');
         },
       ),
     );

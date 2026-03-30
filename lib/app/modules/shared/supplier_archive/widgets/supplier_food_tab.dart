@@ -4,6 +4,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../data/models/food_model.dart';
 import '../../../../data/repositories/food_repository.dart';
 import '../../../../widgets/index.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class SupplierFoodTab extends StatefulWidget {
 
@@ -66,7 +67,7 @@ class _SupplierFoodTabState extends State<SupplierFoodTab> {
         _pageNum++;
       }
     } catch (e) {
-      Get.snackbar('错误', '获取食品列表失败');
+      ToastUtil.error('获取食品列表失败');
     } finally {
       isLoading.value = false;
       isLoadingMore.value = false;

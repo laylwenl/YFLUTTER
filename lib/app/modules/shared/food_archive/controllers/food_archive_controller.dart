@@ -35,10 +35,10 @@ class FoodArchiveController extends GetxController
 
       return (result.list, result.total);
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
       rethrow;
     } catch (e) {
-      Get.snackbar('错误', '获取食品列表失败，请稍后重试');
+      ToastUtil.error('获取食品列表失败，请稍后重试');
       rethrow;
     }
   }

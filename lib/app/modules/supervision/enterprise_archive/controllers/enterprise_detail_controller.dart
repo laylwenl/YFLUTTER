@@ -74,7 +74,7 @@ class EnterpriseDetailController extends GetxController
       final detail = await _repository.getEnterpriseDetail(enterpriseId);
       enterpriseDetail.value = detail;
     } catch (e) {
-      Get.snackbar('错误', '获取企业详情失败: $e');
+      ToastUtil.error('获取企业详情失败: $e');
     } finally {
       isLoading.value = false;
     }

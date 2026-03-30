@@ -2,6 +2,7 @@ import 'package:fconsole/fconsole.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fvp/fvp.dart' as fvp;
@@ -63,6 +64,34 @@ Future<void> _init() async {
 
   // 初始化全局依赖
   await _initDependencies();
+
+  // 配置 EasyLoading
+  _configEasyLoading();
+}
+
+/// 配置 EasyLoading 样式
+void _configEasyLoading() {
+  EasyLoading.instance
+    ..displayDuration = const Duration(milliseconds: 2000)
+    ..indicatorType = EasyLoadingIndicatorType
+        .circle // 圆形旋转动画
+    ..loadingStyle = EasyLoadingStyle.custom
+    ..indicatorSize = 45.0
+    ..radius = 10.0
+    ..progressColor = Colors.white
+    ..backgroundColor =
+        const Color(0xFF323232) // 深灰色，更柔和
+    ..indicatorColor = Colors.white
+    ..textColor = Colors.white
+    ..maskColor = Colors.black.withValues(alpha: 0.5)
+    ..userInteractions = false
+    ..dismissOnTap = false
+    ..fontSize = 15.0
+    ..contentPadding = const EdgeInsets.symmetric(vertical: 16.0, horizontal: 20.0)
+    // 自定义图标
+    ..successWidget = const Icon(Icons.check_circle, color: Colors.white, size: 50.0)
+    ..errorWidget = const Icon(Icons.cancel, color: Colors.white, size: 50.0)
+    ..infoWidget = const Icon(Icons.info, color: Colors.white, size: 50.0);
 }
 
 /// FConsole 自定义卡片代理
@@ -134,11 +163,14 @@ class MyApp extends StatelessWidget {
             supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
             locale: const Locale('zh', 'CN'),
             builder: (context, widget) {
+              // 集成 EasyLoading
+              widget = EasyLoading.init()(context, widget);
+
               return MediaQuery(
                 data: MediaQuery.of(
                   context,
                 ).copyWith(textScaler: TextScaler.linear(textScaleFactor)),
-                child: SafeArea(top: false, child: widget!),
+                child: SafeArea(top: false, child: widget),
               );
             },
           );

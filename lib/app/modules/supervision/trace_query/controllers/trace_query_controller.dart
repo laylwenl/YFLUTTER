@@ -1,8 +1,10 @@
 import 'package:get/get.dart';
+
+import '../../../../controllers/auth_controller.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/trace_models.dart';
 import '../../../../data/repositories/trace_repository.dart';
-import '../../../../controllers/auth_controller.dart';
 
 class TraceQueryController extends GetxController {
   final TraceRepository _repository = TraceRepository();
@@ -100,9 +102,9 @@ class TraceQueryController extends GetxController {
         _pageNum++;
       }
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取企业列表失败，请稍后重试');
+      ToastUtil.error('获取企业列表失败，请稍后重试');
     } finally {
       isLoading.value = false;
       isLoadingMore.value = false;

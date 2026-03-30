@@ -1,11 +1,12 @@
 import 'package:get/get.dart';
+
 import '../../../../core/mixins/pagination_mixin.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/supplier_model.dart';
 import '../../../../data/repositories/enterprise_repository.dart';
 
-class EnterpriseArchiveController extends GetxController
-    with PaginationMixin<SupplierModel> {
+class EnterpriseArchiveController extends GetxController with PaginationMixin<SupplierModel> {
   final EnterpriseRepository _repository = EnterpriseRepository();
 
   final selectedStatus = Rxn<String>(); // 选中的企业状态
@@ -22,8 +23,7 @@ class EnterpriseArchiveController extends GetxController
     final args = Get.arguments;
     if (args is Map<String, dynamic> && args['type'] != null) {
       enterpriseType.value = args['type'].toString();
-    } else {
-    }
+    } else {}
 
     // 使用 Mixin 的 loadList 方法
     loadList();
@@ -47,10 +47,10 @@ class EnterpriseArchiveController extends GetxController
 
       return (result.list, result.total);
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
       rethrow;
     } catch (e) {
-      Get.snackbar('错误', '获取企业列表失败，请稍后重试');
+      ToastUtil.error('获取企业列表失败，请稍后重试');
       rethrow;
     }
   }

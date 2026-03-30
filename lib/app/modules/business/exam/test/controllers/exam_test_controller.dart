@@ -1,8 +1,10 @@
+import 'package:bruno/bruno.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:bruno/bruno.dart';
+
 import '../../../../../core/constants/app_constants.dart';
 import '../../../../../core/network/api_exception.dart';
+import '../../../../../core/utils/toast_util.dart';
 import '../../../../../data/models/exam/exam_list_model.dart';
 import '../../../../../data/models/exam/exam_record_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
@@ -10,11 +12,9 @@ import '../../../../../routes/app_pages.dart';
 import '../../../../dictionary/controllers/dictionary_controller.dart';
 import '../../../../dictionary/models/dictionary_model.dart';
 
-class ExamTestController extends GetxController
-    with GetSingleTickerProviderStateMixin {
+class ExamTestController extends GetxController with GetSingleTickerProviderStateMixin {
   final ExamRepository _repository = ExamRepository();
-  final DictionaryController _dictionaryController =
-      Get.find<DictionaryController>();
+  final DictionaryController _dictionaryController = Get.find<DictionaryController>();
 
   // Tab控制器
   late TabController tabController;
@@ -125,10 +125,7 @@ class ExamTestController extends GetxController
     }
 
     try {
-      final result = await _repository.getExamList(
-        pageNum: _examPageNum,
-        pageSize: _pageSize,
-      );
+      final result = await _repository.getExamList(pageNum: _examPageNum, pageSize: _pageSize);
 
       if (_examPageNum == 1) {
         examList.value = result.list;
@@ -145,9 +142,9 @@ class ExamTestController extends GetxController
         _examPageNum++;
       }
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取考试列表失败，请稍后重试');
+      ToastUtil.error('获取考试列表失败，请稍后重试');
     } finally {
       isLoadingExam.value = false;
       isLoadingMoreExam.value = false;
@@ -205,9 +202,9 @@ class ExamTestController extends GetxController
         _recordPageNum++;
       }
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取考试记录失败，请稍后重试');
+      ToastUtil.error('获取考试记录失败，请稍后重试');
     } finally {
       isLoadingRecord.value = false;
       isLoadingMoreRecord.value = false;
@@ -236,7 +233,7 @@ class ExamTestController extends GetxController
     final attemptNo = userExam?.attemptNo ?? 0;
     final maxAttempts = examInfo.maxAttempts ?? 0;
     if (attemptNo >= maxAttempts) {
-      Get.snackbar('提示', '考试次数已用完');
+      ToastUtil.info('考试次数已用完');
       return;
     }
 
@@ -244,7 +241,7 @@ class ExamTestController extends GetxController
     final status = userExam?.status ?? 0;
     if (status == 1 || status == 2) {
       final statusText = status == 1 ? '考试中' : '阅卷中';
-      Get.snackbar('提示', statusText);
+      ToastUtil.info(statusText);
       return;
     }
 
@@ -272,10 +269,7 @@ class ExamTestController extends GetxController
     }
 
     // 跳转到考试规则页面
-    Get.toNamed(
-      Routes.EXAM_RULES,
-      arguments: {'examData': item, 'userCredits': userCredits.value},
-    );
+    Get.toNamed(Routes.EXAM_RULES, arguments: {'examData': item, 'userCredits': userCredits.value});
   }
 
   /// 查看考试记录详情
@@ -387,11 +381,7 @@ class ExamTestController extends GetxController
   }
 
   /// 匹配单个字典标签
-  String _matchDictionaryLabel(
-    String value,
-    List<DictionaryOption> options,
-    String fallback,
-  ) {
+  String _matchDictionaryLabel(String value, List<DictionaryOption> options, String fallback) {
     if (value.isEmpty) return fallback;
 
     final matched = options.firstWhere(
@@ -403,11 +393,7 @@ class ExamTestController extends GetxController
   }
 
   /// 匹配多个字典标签（逗号分隔）
-  String _matchDictionaryLabels(
-    String valueStr,
-    List<DictionaryOption> options,
-    String fallback,
-  ) {
+  String _matchDictionaryLabels(String valueStr, List<DictionaryOption> options, String fallback) {
     if (valueStr.isEmpty) return fallback;
 
     // 分割多个值

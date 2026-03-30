@@ -1,14 +1,16 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
+
 import '../../../../../core/constants/app_constants.dart';
 import '../../../../../core/network/api_exception.dart';
-import '../../pdf_viewer/pdf_viewer_view.dart';
+import '../../../../../core/utils/toast_util.dart';
 import '../../common/learning_progress_mixin.dart';
+import '../../pdf_viewer/pdf_viewer_view.dart';
 
-class DocumentLearnController extends GetxController
-    with LearningProgressMixin {
+class DocumentLearnController extends GetxController with LearningProgressMixin {
   final Logger _logger = Logger();
 
   // PDF 相关
@@ -21,8 +23,7 @@ class DocumentLearnController extends GetxController
   // PDF Viewer State 引用（用于章节切换时更新）
   dynamic pdfViewerState;
 
-  String? get currentUrl =>
-      hasChapters ? currentChapter?.url : course?.courseUrl;
+  String? get currentUrl => hasChapters ? currentChapter?.url : course?.courseUrl;
 
   @override
   void onInit() {
@@ -38,9 +39,7 @@ class DocumentLearnController extends GetxController
         _hasFetchedDetail = true;
 
         // 如果传递了初始章节索引，使用它；否则自动选择
-        if (initialIndex != null &&
-            initialIndex >= 0 &&
-            initialIndex < chapters.length) {
+        if (initialIndex != null && initialIndex >= 0 && initialIndex < chapters.length) {
           currentChapterIndex.value = initialIndex;
         } else {
           selectInitialChapter();
@@ -82,11 +81,7 @@ class DocumentLearnController extends GetxController
         _openPdf();
       });
     } catch (e) {
-      Get.snackbar(
-        '错误',
-        e is ApiException ? e.message : '获取课程详情失败',
-        snackPosition: SnackPosition.TOP,
-      );
+      ToastUtil.error(e is ApiException ? e.message : '获取课程详情失败');
     } finally {
       isLoading.value = false;
     }
@@ -95,7 +90,7 @@ class DocumentLearnController extends GetxController
   /// 打开 PDF 文档（记录打开时间）
   Future<void> _openPdf() async {
     if (currentUrl == null || currentUrl!.isEmpty) {
-      Get.snackbar('错误', 'PDF 地址为空', snackPosition: SnackPosition.TOP);
+      ToastUtil.error('PDF 地址为空');
       return;
     }
 
@@ -170,13 +165,7 @@ class DocumentLearnController extends GetxController
 
     // 检查章节是否已解锁
     if (!isChapterUnlocked(index)) {
-      Get.snackbar(
-        '提示',
-        '请先完成前面的章节',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: const Color(0xFFFEF3C7),
-        colorText: const Color(0xFF92400E),
-      );
+      ToastUtil.warning('请先完成前面的章节');
       return;
     }
 
@@ -188,8 +177,7 @@ class DocumentLearnController extends GetxController
     // 检查是否在 PDF 查看器中
     final currentRoute = Get.currentRoute;
     final isInPdfViewer =
-        currentRoute.contains('PdfViewerView') ||
-        currentRoute.contains('pdf_viewer');
+        currentRoute.contains('PdfViewerView') || currentRoute.contains('pdf_viewer');
     _logger.d('当前路由: $currentRoute, 是否在PDF查看器: $isInPdfViewer');
 
     if (isInPdfViewer) {
@@ -218,15 +206,10 @@ class DocumentLearnController extends GetxController
       startProgressTimer();
 
       // 7. 更新 PDF Viewer（直接调用方法，不使用响应式）
-      if (currentUrl != null &&
-          currentUrl!.isNotEmpty &&
-          pdfViewerState != null) {
+      if (currentUrl != null && currentUrl!.isNotEmpty && pdfViewerState != null) {
         _logger.d('更新 PDF URL: $currentUrl');
         final newChapter = chapters[index];
-        await pdfViewerState.switchChapter(
-          currentUrl!,
-          newChapter.chapterTitle,
-        );
+        await pdfViewerState.switchChapter(currentUrl!, newChapter.chapterTitle);
       }
 
       // 8. 解除切换标志
@@ -314,21 +297,15 @@ class DocumentLearnController extends GetxController
           height: MediaQuery.of(context).size.height * 0.6,
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(AppConstants.radiusLarge),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusLarge)),
           ),
           child: Column(
             children: [
               // 标题栏
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppConstants.spacingLarge,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLarge),
                 decoration: const BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1),
-                  ),
+                  border: Border(bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -357,8 +334,7 @@ class DocumentLearnController extends GetxController
                     final chapter = chapters[index];
                     final isActive = index == currentChapterIndex.value;
                     final isCompleted =
-                        chapter.isCompleted ||
-                        (chapter.learningProgress ?? 0) >= 100;
+                        chapter.isCompleted || (chapter.learningProgress ?? 0) >= 100;
                     final isUnlocked = isChapterUnlocked(index);
 
                     return GestureDetector(
@@ -373,30 +349,18 @@ class DocumentLearnController extends GetxController
                           // 先关闭 BottomSheet,再显示提示
                           Navigator.pop(context);
                           Future.delayed(const Duration(milliseconds: 300), () {
-                            Get.snackbar(
-                              '提示',
-                              '请先完成前面的章节',
-                              snackPosition: SnackPosition.TOP,
-                              backgroundColor: const Color(0xFFFEF3C7),
-                              colorText: const Color(0xFF92400E),
-                            );
+                            ToastUtil.warning('请先完成前面的章节');
                           });
                         }
                       },
                       child: Opacity(
                         opacity: isUnlocked ? 1.0 : 0.5,
                         child: Container(
-                          margin: const EdgeInsets.only(
-                            bottom: AppConstants.spacingMedium,
-                          ),
+                          margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
                           padding: const EdgeInsets.all(AppConstants.spacingMedium),
                           decoration: BoxDecoration(
-                            color: isActive
-                                ? const Color(0xFFEEF4FF)
-                                : const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(
-                              AppConstants.radiusMedium,
-                            ),
+                            color: isActive ? const Color(0xFFEEF4FF) : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                             border: Border.all(
                               color: isActive
                                   ? const Color(0xFF3C7DFF)
@@ -441,9 +405,7 @@ class DocumentLearnController extends GetxController
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(
-                                      height: AppConstants.spacingXSmall,
-                                    ),
+                                    const SizedBox(height: AppConstants.spacingXSmall),
                                     Row(
                                       children: [
                                         Text(
@@ -455,19 +417,15 @@ class DocumentLearnController extends GetxController
                                         ),
                                         if (chapter.learningProgress != null &&
                                             chapter.learningProgress! > 0) ...[
-                                          const SizedBox(
-                                            width: AppConstants.spacingMedium,
-                                          ),
+                                          const SizedBox(width: AppConstants.spacingMedium),
                                           Container(
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal:
-                                                  AppConstants.spacingSmall,
+                                              horizontal: AppConstants.spacingSmall,
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
                                               color: const Color(0xFFDCEAFE),
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
+                                              borderRadius: BorderRadius.circular(4),
                                             ),
                                             child: Text(
                                               '${chapter.learningProgress!.toInt()}%',
@@ -486,17 +444,9 @@ class DocumentLearnController extends GetxController
                               ),
                               const SizedBox(width: AppConstants.spacingMedium),
                               if (!isUnlocked)
-                                const Icon(
-                                  Icons.lock,
-                                  color: Color(0xFF9CA3AF),
-                                  size: 24,
-                                )
+                                const Icon(Icons.lock, color: Color(0xFF9CA3AF), size: 24)
                               else if (isCompleted)
-                                const Icon(
-                                  Icons.check_circle,
-                                  color: Color(0xFF22C55E),
-                                  size: 24,
-                                )
+                                const Icon(Icons.check_circle, color: Color(0xFF22C55E), size: 24)
                               else if (isActive)
                                 const Icon(
                                   Icons.play_circle_filled,

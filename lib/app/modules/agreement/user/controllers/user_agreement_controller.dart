@@ -3,6 +3,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../data/models/agreement_model.dart';
 import '../../../../data/repositories/agreement_repository.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class UserAgreementController extends GetxController {
   final AgreementRepository _repository = AgreementRepository();
@@ -28,11 +29,11 @@ class UserAgreementController extends GetxController {
     } on ApiException catch (e) {
       hasError.value = true;
       AppLogger.e('API异常: ${e.message}');
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e, stackTrace) {
       hasError.value = true;
       AppLogger.e('获取失败: $e', error: e, stackTrace: stackTrace);
-      Get.snackbar('错误', '获取用户协议失败');
+      ToastUtil.error('获取用户协议失败');
     } finally {
       isLoading.value = false;
     }

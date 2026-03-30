@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
+
 import '../../../../../core/network/api_exception.dart';
+import '../../../../../core/utils/toast_util.dart';
 import '../../../../../data/models/exam_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
 import '../../../../../routes/app_pages.dart';
@@ -36,9 +38,7 @@ class CourseDetailController extends GetxController {
   int get currentChapterIndex {
     if (!hasChapters || currentChapter == null) return 0;
 
-    final index = chapters.indexWhere(
-      (ch) => ch.chapterId == currentChapter!.chapterId,
-    );
+    final index = chapters.indexWhere((ch) => ch.chapterId == currentChapter!.chapterId);
 
     return index >= 0 ? index : 0;
   }
@@ -63,11 +63,7 @@ class CourseDetailController extends GetxController {
       final detail = await _repository.getCourseDetail(courseId.value);
       courseDetail.value = detail;
     } catch (e) {
-      Get.snackbar(
-        '错误',
-        e is ApiException ? e.message : '获取课程详情失败',
-        snackPosition: SnackPosition.TOP,
-      );
+      ToastUtil.error(e is ApiException ? e.message : '获取课程详情失败');
     } finally {
       isLoading.value = false;
     }

@@ -1,7 +1,9 @@
-import 'package:get/get.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:get/get.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import '../../../../core/utils/toast_util.dart';
 
 class SupervisionLocationCenterController extends GetxController {
   // 位置信息
@@ -40,22 +42,20 @@ class SupervisionLocationCenterController extends GetxController {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          Get.snackbar('错误', '定位权限被拒绝');
+          ToastUtil.error('定位权限被拒绝');
           loading.value = false;
           return;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        Get.snackbar('错误', '定位权限被永久拒绝，请在设置中开启');
+        ToastUtil.error('定位权限被永久拒绝，请在设置中开启');
         loading.value = false;
         return;
       }
 
       // 获取当前位置
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
+      final position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
 
       longitude.value = position.longitude;
       latitude.value = position.latitude;
@@ -66,9 +66,9 @@ class SupervisionLocationCenterController extends GetxController {
       // 更新地图标记
       _updateMapMarker();
 
-      Get.snackbar('成功', '定位成功');
+      ToastUtil.success('定位成功');
     } catch (e) {
-      Get.snackbar('错误', '定位失败: $e');
+      ToastUtil.error('定位失败: $e');
       // 使用默认位置
       longitude.value = 106.166084;
       latitude.value = 38.502054;
@@ -86,7 +86,8 @@ class SupervisionLocationCenterController extends GetxController {
       final List<Placemark> placemarks = await placemarkFromCoordinates(lat, lon);
       if (placemarks.isNotEmpty) {
         final place = placemarks.first;
-        address.value = '${place.administrativeArea ?? ''}${place.locality ?? ''}${place.subLocality ?? ''}${place.street ?? ''}';
+        address.value =
+            '${place.administrativeArea ?? ''}${place.locality ?? ''}${place.subLocality ?? ''}${place.street ?? ''}';
       }
     } catch (e) {
       address.value = '地址解析失败';
@@ -103,11 +104,11 @@ class SupervisionLocationCenterController extends GetxController {
     if (webViewController == null) {
       return;
     }
-    
+
     final lonStr = longitude.value.toString();
     final latStr = latitude.value.toString();
     final jsCode = 'window.updateMarkerLocation($lonStr, $latStr);';
-    
+
     webViewController?.runJavaScript(jsCode).catchError((e) {
       // 忽略错误
     });

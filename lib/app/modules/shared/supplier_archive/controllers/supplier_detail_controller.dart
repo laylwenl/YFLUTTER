@@ -47,7 +47,7 @@ class SupplierDetailController extends GetxController {
       final detail = await _repository.getSupplierDetail(supplierId);
       supplierDetail.value = detail;
     } catch (e) {
-      Get.snackbar('错误', '获取供应商详情失败: $e');
+      ToastUtil.error('获取供应商详情失败: $e');
     } finally {
       isLoading.value = false;
     }

@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'dart:io';
+
+import 'package:bruno/bruno.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:bruno/bruno.dart';
-import 'package:dio/dio.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:open_file/open_file.dart';
-import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+
+import '../../../../core/utils/toast_util.dart';
 import '../../../../data/models/law_record_model.dart';
 import '../../../../data/providers/law_record_provider.dart';
 import '../../../../widgets/index.dart';
@@ -46,8 +49,7 @@ class SupervisionFileManagementController extends GetxController {
   Timer? _debounceTimer;
 
   // 是否全选
-  bool get isAllSelected =>
-      fileList.isNotEmpty && selectedIds.length == fileList.length;
+  bool get isAllSelected => fileList.isNotEmpty && selectedIds.length == fileList.length;
 
   @override
   void onInit() {
@@ -72,37 +74,13 @@ class SupervisionFileManagementController extends GetxController {
         ],
       ),
       // 文件名筛选（输入框）
-      BrnSelectionEntity(
-        key: 'fileName',
-        value: '',
-        title: '文件名',
-        type: 'range',
-        children: [],
-      ),
+      BrnSelectionEntity(key: 'fileName', value: '', title: '文件名', type: 'range', children: []),
       // 执法人员筛选（输入框）
-      BrnSelectionEntity(
-        key: 'officerName',
-        value: '',
-        title: '执法人员',
-        type: 'range',
-        children: [],
-      ),
+      BrnSelectionEntity(key: 'officerName', value: '', title: '执法人员', type: 'range', children: []),
       // 警号筛选（输入框）
-      BrnSelectionEntity(
-        key: 'badgeNumber',
-        value: '',
-        title: '警号',
-        type: 'range',
-        children: [],
-      ),
+      BrnSelectionEntity(key: 'badgeNumber', value: '', title: '警号', type: 'range', children: []),
       // 设备ID筛选（输入框）
-      BrnSelectionEntity(
-        key: 'deviceId',
-        value: '',
-        title: '设备ID',
-        type: 'range',
-        children: [],
-      ),
+      BrnSelectionEntity(key: 'deviceId', value: '', title: '设备ID', type: 'range', children: []),
     ];
   }
 
@@ -131,7 +109,7 @@ class SupervisionFileManagementController extends GetxController {
       total.value = response.total;
       finished.value = fileList.length >= total.value;
     } catch (e) {
-      Get.snackbar('错误', '获取文件列表失败: $e');
+      ToastUtil.error('获取文件列表失败: $e');
     } finally {
       loading.value = false;
     }
@@ -223,83 +201,55 @@ class SupervisionFileManagementController extends GetxController {
           if (item.fileCategory == 'image') {
             // 图片使用公共预览组件
             Get.to(() => ImagePreview(imageUrl: urls.previewUrl));
-          } else if (item.fileCategory == 'video' ||
-              item.fileCategory == 'audio') {
+          } else if (item.fileCategory == 'video' || item.fileCategory == 'audio') {
             // 视频和音频：下载后用系统播放器打开
-            await _downloadAndOpenFile(
-              urls.previewUrl,
-              item.fileName,
-              item.fileCategory,
-            );
+            await _downloadAndOpenFile(urls.previewUrl, item.fileName, item.fileCategory);
           }
         },
         loadingWidget: const Center(child: CircularProgressIndicator()),
       );
     } catch (e) {
-      Get.snackbar('错误', '获取预览链接失败: $e');
+      ToastUtil.error('获取预览链接失败: $e');
     }
   }
 
   /// 下载文件并用系统播放器打开
-  Future<void> _downloadAndOpenFile(
-    String url,
-    String fileName,
-    String fileType,
-  ) async {
+  Future<void> _downloadAndOpenFile(String url, String fileName, String fileType) async {
     try {
       // 显示下载进度
-      Get.dialog(
-        Material(
-          color: Colors.transparent,
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 20),
-                  Text(
-                    '正在下载...',
-                    style: TextStyle(fontSize: 16, color: Color(0xFF333333)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        barrierDismissible: false,
-      );
+      ToastUtil.loading('准备下载...');
 
       // 获取临时目录
       final tempDir = await getTemporaryDirectory();
       final filePath = '${tempDir.path}/$fileName';
 
-      // 下载文件
+      // 下载文件（带进度）
       final dio = Dio();
-      await dio.download(url, filePath);
+      await dio.download(
+        url,
+        filePath,
+        onReceiveProgress: (received, total) {
+          if (total != -1) {
+            final progress = received / total;
+            ToastUtil.progress(progress, status: '下载中');
+          }
+        },
+      );
 
-      Get.back(); // 关闭下载进度对话框
+      ToastUtil.dismissLoading(); // 关闭进度提示
 
       // 使用 open_file 打开文件
       final result = await OpenFile.open(filePath);
 
       if (result.type != ResultType.done) {
-        Get.snackbar(
-          '提示',
+        ToastUtil.warning(
           '无法打开文件\n${result.message}\n\n请确保设备上安装了相应的播放器应用',
           duration: const Duration(seconds: 3),
         );
       }
     } catch (e) {
-      if (Get.isDialogOpen ?? false) {
-        Get.back(); // 确保关闭进度对话框
-      }
-      Get.snackbar('错误', '下载失败: $e');
+      ToastUtil.dismissLoading();
+      ToastUtil.error('下载失败: $e');
     }
   }
 
@@ -307,43 +257,15 @@ class SupervisionFileManagementController extends GetxController {
   Future<void> handleDownload(LawRecordItem item) async {
     // 防止重复点击
     if (_isDownloading) {
-      Get.snackbar('提示', '正在下载中，请稍候...');
+      ToastUtil.info('正在下载中，请稍候...');
       return;
     }
 
     _isDownloading = true;
-    bool dialogOpened = false;
 
     try {
-      // 使用 showDialog 而不是 Get.dialog，这样更容易控制
-      showDialog(
-        context: Get.context!,
-        barrierDismissible: false,
-        builder: (context) => Material(
-          color: Colors.transparent,
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 20),
-                  Text(
-                    '正在下载...',
-                    style: TextStyle(fontSize: 16, color: Color(0xFF333333)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      dialogOpened = true;
+      // 显示下载进度
+      ToastUtil.loading('准备下载...');
 
       final urls = await _provider.getLawRecordUrls(item.id);
       String message = '';
@@ -352,11 +274,7 @@ class SupervisionFileManagementController extends GetxController {
       try {
         if (item.fileCategory == 'image' || item.fileCategory == 'video') {
           // 图片和视频：保存到相册
-          await _saveToGallery(
-            urls.downloadUrl,
-            item.fileName,
-            item.fileCategory,
-          );
+          await _saveToGallery(urls.downloadUrl, item.fileName, item.fileCategory);
           message = '${item.fileCategory == 'image' ? '图片' : '视频'}已保存到相册';
           success = true;
         } else {
@@ -370,35 +288,25 @@ class SupervisionFileManagementController extends GetxController {
         success = false;
       }
 
-      // 关闭对话框
-      if (dialogOpened) {
-        Navigator.of(Get.context!).pop();
-        dialogOpened = false;
-      }
+      // 关闭进度提示
+      ToastUtil.dismissLoading();
 
-      // 等待对话框完全关闭后再显示 snackbar
-      await Future.delayed(const Duration(milliseconds: 300));
+      // 等待一下再显示结果
+      await Future.delayed(const Duration(milliseconds: 100));
 
       // 显示结果
       if (success) {
-        Get.snackbar('下载成功', message, duration: const Duration(seconds: 3));
+        ToastUtil.success(message, duration: const Duration(seconds: 3));
       } else {
-        Get.snackbar('下载失败', message, duration: const Duration(seconds: 3));
+        ToastUtil.error(message, duration: const Duration(seconds: 3));
       }
     } catch (e) {
-      // 关闭对话框
-      if (dialogOpened) {
-        try {
-          Navigator.of(Get.context!).pop();
-        } catch (e) {
-          // 忽略
-        }
-      }
+      ToastUtil.dismissLoading();
 
-      // 等待对话框完全关闭后再显示 snackbar
-      await Future.delayed(const Duration(milliseconds: 300));
+      // 等待一下再显示错误
+      await Future.delayed(const Duration(milliseconds: 100));
 
-      Get.snackbar('下载失败', '$e', duration: const Duration(seconds: 3));
+      ToastUtil.error('下载失败: $e', duration: const Duration(seconds: 3));
     } finally {
       // 重置下载状态
       _isDownloading = false;
@@ -406,11 +314,7 @@ class SupervisionFileManagementController extends GetxController {
   }
 
   /// 保存图片或视频到相册
-  Future<void> _saveToGallery(
-    String url,
-    String fileName,
-    String fileType,
-  ) async {
+  Future<void> _saveToGallery(String url, String fileName, String fileType) async {
     Directory? directory;
 
     if (Platform.isAndroid) {
@@ -423,9 +327,7 @@ class SupervisionFileManagementController extends GetxController {
     } else if (Platform.isIOS) {
       // iOS: 使用应用文档目录
       directory = await getApplicationDocumentsDirectory();
-      directory = Directory(
-        '${directory.path}/执法${fileType == 'image' ? '图片' : '视频'}',
-      );
+      directory = Directory('${directory.path}/执法${fileType == 'image' ? '图片' : '视频'}');
     }
 
     if (directory == null) {
@@ -439,9 +341,18 @@ class SupervisionFileManagementController extends GetxController {
 
     final filePath = '${directory.path}/$fileName';
 
-    // 下载文件
+    // 下载文件（带进度）
     final dio = Dio();
-    await dio.download(url, filePath);
+    await dio.download(
+      url,
+      filePath,
+      onReceiveProgress: (received, total) {
+        if (total != -1) {
+          final progress = received / total;
+          ToastUtil.progress(progress, status: '下载中');
+        }
+      },
+    );
 
     // 通知系统扫描新文件
     if (Platform.isAndroid) {
@@ -482,9 +393,18 @@ class SupervisionFileManagementController extends GetxController {
 
     final filePath = '${directory.path}/$fileName';
 
-    // 下载文件
+    // 下载音频文件（带进度）
     final dio = Dio();
-    await dio.download(url, filePath);
+    await dio.download(
+      url,
+      filePath,
+      onReceiveProgress: (received, total) {
+        if (total != -1) {
+          final progress = received / total;
+          ToastUtil.progress(progress, status: '下载中');
+        }
+      },
+    );
   }
 
   /// 删除单个文件
@@ -501,7 +421,7 @@ class SupervisionFileManagementController extends GetxController {
           Get.showOverlay(
             asyncFunction: () async {
               await _provider.deleteLawRecord(item.id);
-              Get.snackbar('成功', '删除成功');
+              ToastUtil.success('删除成功');
 
               // 重新加载列表
               currentPage.value = 1;
@@ -511,7 +431,7 @@ class SupervisionFileManagementController extends GetxController {
             loadingWidget: const Center(child: CircularProgressIndicator()),
           );
         } catch (e) {
-          Get.snackbar('错误', '删除失败: $e');
+          ToastUtil.error('删除失败: $e');
         }
       },
       onCancel: () {
@@ -523,7 +443,7 @@ class SupervisionFileManagementController extends GetxController {
   /// 批量删除
   Future<void> handleBatchDelete() async {
     if (selectedIds.isEmpty) {
-      Get.snackbar('提示', '请选择要删除的文件');
+      ToastUtil.warning('请选择要删除的文件');
       return;
     }
 
@@ -539,7 +459,7 @@ class SupervisionFileManagementController extends GetxController {
           Get.showOverlay(
             asyncFunction: () async {
               await _provider.batchDeleteLawRecord(selectedIds.toList());
-              Get.snackbar('成功', '批量删除成功');
+              ToastUtil.success('批量删除成功');
 
               exitBatchMode();
 
@@ -551,7 +471,7 @@ class SupervisionFileManagementController extends GetxController {
             loadingWidget: const Center(child: CircularProgressIndicator()),
           );
         } catch (e) {
-          Get.snackbar('错误', '批量删除失败: $e');
+          ToastUtil.error('批量删除失败: $e');
         }
       },
       onCancel: () {

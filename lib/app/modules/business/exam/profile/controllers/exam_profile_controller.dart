@@ -6,6 +6,7 @@ import '../../../../../data/models/exam/exam_statistics_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
 import '../../main/controllers/exam_main_controller.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/toast_util.dart';
 
 class ExamProfileController extends GetxController {
   final ExamRepository _repository = ExamRepository();
@@ -95,7 +96,7 @@ class ExamProfileController extends GetxController {
   /// 跳转到考试详情
   void goToExamDetail(ExamListItem item) {
     // TODO: 实现跳转到考试详情页面
-    Get.snackbar('提示', '考试详情页面待实现');
+    ToastUtil.info('考试详情页面待实现');
   }
 
   /// 格式化时长（秒转小时）

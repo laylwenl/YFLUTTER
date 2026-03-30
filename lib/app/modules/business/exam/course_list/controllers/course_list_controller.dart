@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../../../core/network/api_exception.dart';
 import '../../../../../data/models/exam_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
 import '../../../../../routes/app_pages.dart';
+import '../../../../../core/utils/toast_util.dart';
 
 class CourseListController extends GetxController {
   final ExamRepository _repository = ExamRepository();
@@ -47,20 +49,14 @@ class CourseListController extends GetxController {
     try {
       final result = await _repository.getCategoryTree();
       // 过滤掉"全部课程"
-      categories.value = result
-          .where((item) => item.categoryName != '全部课程')
-          .toList();
+      categories.value = result.where((item) => item.categoryName != '全部课程').toList();
 
       if (categories.isNotEmpty) {
         // 自动加载第一个分类的课程
         fetchCourseList();
       }
     } catch (e) {
-      Get.snackbar(
-        '错误',
-        e is ApiException ? e.message : '加载分类失败',
-        snackPosition: SnackPosition.TOP,
-      );
+      ToastUtil.error(e is ApiException ? e.message : '加载分类失败');
     } finally {
       isLoadingCategories.value = false;
     }
@@ -102,11 +98,7 @@ class CourseListController extends GetxController {
       hasMore.value = pageData.hasMore;
       _pageNum++;
     } catch (e) {
-      Get.snackbar(
-        '错误',
-        e is ApiException ? e.message : '加载课程列表失败',
-        snackPosition: SnackPosition.TOP,
-      );
+      ToastUtil.error(e is ApiException ? e.message : '加载课程列表失败');
     } finally {
       isLoading.value = false;
       isLoadingMore.value = false;

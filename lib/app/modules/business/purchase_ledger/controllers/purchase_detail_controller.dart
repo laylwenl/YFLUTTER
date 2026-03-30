@@ -4,6 +4,7 @@ import '../../../../data/models/purchase_model.dart';
 import '../../../../data/repositories/purchase_repository.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../dictionary/index.dart';
+import '../../../../core/utils/toast_util.dart';
 
 /// 进货台账详情控制器
 class PurchaseDetailController extends GetxController {
@@ -47,9 +48,9 @@ class PurchaseDetailController extends GetxController {
         voucherTypeLabel.value = '';
       }
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取进货台账详情失败');
+      ToastUtil.error('获取进货台账详情失败');
     } finally {
       isLoading.value = false;
     }
@@ -58,13 +59,13 @@ class PurchaseDetailController extends GetxController {
   Future<void> deletePurchase() async {
     try {
       await _repository.deletePurchase(purchaseId);
-      Get.snackbar('成功', '删除成功');
+      ToastUtil.success('删除成功');
       // 删除成功后跳转到列表页面
       Get.offNamed('/business/purchase-ledger');
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '删除失败');
+      ToastUtil.error('删除失败');
     }
   }
 

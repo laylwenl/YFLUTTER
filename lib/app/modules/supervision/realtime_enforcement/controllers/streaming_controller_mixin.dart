@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:get/get.dart';
+
+import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
 import '../../../../services/rtmp_streaming_service.dart';
 import '../../../../services/websocket_service.dart';
-import '../../../../core/utils/toast_util.dart';
-import '../../../../core/utils/app_logger.dart';
 
 /// 推流管理 Mixin
 /// 负责：RTMP推流启动/停止、推流状态监控、推流统计上报
@@ -35,11 +37,10 @@ mixin StreamingControllerMixin on GetxController {
     _isHandlingStartPush = true;
 
     try {
-
       final data = message['data'] as Map<String, dynamic>?;
       if (data == null) {
         AppLogger.e('推流指令数据为空');
-        Get.snackbar('错误', '推流指令格式错误');
+        ToastUtil.error('推流指令格式错误');
         webSocketService.sendPushStatus('error', errMsg: '推流指令数据为空');
         return;
       }
@@ -48,7 +49,7 @@ mixin StreamingControllerMixin on GetxController {
       final urls = data['urls'] as Map<String, dynamic>?;
       if (urls == null) {
         AppLogger.e('推流地址为空');
-        Get.snackbar('错误', '没有可用的推流地址');
+        ToastUtil.error('没有可用的推流地址');
         webSocketService.sendPushStatus('error', errMsg: '推流地址为空');
         return;
       }
@@ -70,11 +71,10 @@ mixin StreamingControllerMixin on GetxController {
 
       if (selectedUrl == null || selectedUrl.isEmpty) {
         AppLogger.e('没有可用的推流地址');
-        Get.snackbar('错误', '没有可用的推流地址');
+        ToastUtil.error('没有可用的推流地址');
         webSocketService.sendPushStatus('error', errMsg: '没有可用的推流地址');
         return;
       }
-
 
       pushUrl.value = selectedUrl;
       isDispatched.value = true;
@@ -85,7 +85,7 @@ mixin StreamingControllerMixin on GetxController {
         // 不要重新初始化！直接使用已有的相机控制器
         if (rtmpStreamingService.controller == null) {
           AppLogger.e('RTMP服务未初始化，无法推流');
-          Get.snackbar('错误', '相机未初始化，请重新进入页面');
+          ToastUtil.error('相机未初始化，请重新进入页面');
           webSocketService.sendPushStatus('error', errMsg: '相机未初始化');
           return;
         }
@@ -97,7 +97,6 @@ mixin StreamingControllerMixin on GetxController {
           bitrate: 1200 * 1024, // 1200 kbps
           androidUseOpenGL: false,
         );
-
 
         if (success) {
           isPushing.value = true;
@@ -117,10 +116,7 @@ mixin StreamingControllerMixin on GetxController {
           pushUrl.value = '';
 
           ToastUtil.error('调度启动失败');
-          webSocketService.sendPushStatus(
-            'error',
-            errMsg: rtmpStreamingService.lastError.value,
-          );
+          webSocketService.sendPushStatus('error', errMsg: rtmpStreamingService.lastError.value);
         }
       } else {
         // WebRTC推流（备选方案）
@@ -179,7 +175,6 @@ mixin StreamingControllerMixin on GetxController {
 
   /// 恢复推流（用于生命周期恢复）
   Future<bool> resumeStreaming(String savedPushUrl) async {
-
     // 再等待一下确保相机完全稳定
     await Future.delayed(const Duration(milliseconds: 500));
 
@@ -192,9 +187,7 @@ mixin StreamingControllerMixin on GetxController {
     // 尝试恢复推流（最多尝试 3 次）
     bool pushSuccess = false;
     for (int attempt = 1; attempt <= 3; attempt++) {
-      pushSuccess = await rtmpStreamingService.startStreaming(
-        rtmpUrl: savedPushUrl,
-      );
+      pushSuccess = await rtmpStreamingService.startStreaming(rtmpUrl: savedPushUrl);
 
       if (pushSuccess) {
         break;
@@ -235,8 +228,7 @@ mixin StreamingControllerMixin on GetxController {
     _pushStatusTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
       if (isPushing.value && isConnected.value) {
         // 只在整分钟时打印日志
-        if (rtmpStreamingService.pushDuration.value % 60 == 0) {
-        }
+        if (rtmpStreamingService.pushDuration.value % 60 == 0) {}
         webSocketService.sendPushStatus('pushing', errMsg: '推流正常');
 
         // 同时上报推流统计信息

@@ -1,38 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 
 /// Toast 工具类
+/// 基于 flutter_easyloading 封装，提供统一的提示接口
+///
+/// 配色方案（符合中国用户审美）：
+/// - 成功：绿色 (#52C41A)
+/// - 错误：红色 (#FF4D4F)
+/// - 警告：橙色 (#FAAD14)
+/// - 信息：蓝色 (#1890FF)
 class ToastUtil {
-  /// 关闭当前显示的 Snackbar（如果有）
-  static void _closeCurrentSnackbar() {
-    if (Get.isSnackbarOpen) {
-      Get.closeCurrentSnackbar();
-    }
-  }
-
-  /// 显示成功提示
+  /// 显示成功提示（绿色 + 对勾图标）
   static void success(String message, {Duration? duration}) {
-    _closeCurrentSnackbar();
-    Get.snackbar(
-      '',
-      message,
-      titleText: const SizedBox.shrink(), // 隐藏标题
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.green.withValues(alpha: 0.9),
-      colorText: Colors.white,
-      messageText: Text(
-        message,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      duration: duration ?? const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 8,
-      icon: const Icon(Icons.check_circle, color: Colors.white),
-    );
+    final displayDuration = duration ?? const Duration(seconds: 2);
+
+    EasyLoading.instance
+      ..backgroundColor =
+          const Color(0xFF52C41A) // 绿色
+      ..textColor = Colors.white
+      ..indicatorColor = Colors.white;
+
+    EasyLoading.showSuccess(message, duration: displayDuration, dismissOnTap: true);
+
+    // 在提示消失后再重置样式
+    _resetStyleAfter(displayDuration);
   }
 
   /// 显示成功提示并返回上一页
@@ -63,190 +55,97 @@ class ToastUtil {
     success(message);
   }
 
-  /// 显示错误提示
+  /// 显示错误提示（红色 + 叉号图标）
   static void error(String message, {Duration? duration}) {
-    _closeCurrentSnackbar();
-    Get.snackbar(
-      '',
-      message,
-      titleText: const SizedBox.shrink(), // 隐藏标题
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.red.withValues(alpha: 0.9),
-      colorText: Colors.white,
-      messageText: Text(
-        message,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      duration: duration ?? const Duration(seconds: 3),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 8,
-      icon: const Icon(Icons.error, color: Colors.white),
-    );
+    final displayDuration = duration ?? const Duration(seconds: 3);
+
+    EasyLoading.instance
+      ..backgroundColor =
+          const Color(0xFFFF4D4F) // 红色
+      ..textColor = Colors.white
+      ..indicatorColor = Colors.white;
+
+    EasyLoading.showError(message, duration: displayDuration, dismissOnTap: true);
+
+    // 在提示消失后再重置样式
+    _resetStyleAfter(displayDuration);
   }
 
-  /// 显示警告提示
+  /// 显示警告提示（橙色 + 感叹号图标）
   static void warning(String message, {Duration? duration}) {
-    _closeCurrentSnackbar();
-    Get.snackbar(
-      '',
-      message,
-      titleText: const SizedBox.shrink(), // 隐藏标题
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.orange.withValues(alpha: 0.9),
-      colorText: Colors.white,
-      messageText: Text(
-        message,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      duration: duration ?? const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 8,
-      icon: const Icon(Icons.warning, color: Colors.white),
-    );
+    final displayDuration = duration ?? const Duration(seconds: 2);
+
+    EasyLoading.instance
+      ..backgroundColor =
+          const Color(0xFFFAAD14) // 橙色
+      ..textColor = Colors.white
+      ..indicatorColor = Colors.white;
+
+    // 使用 showInfo 并自定义颜色来显示警告
+    EasyLoading.showInfo(message, duration: displayDuration, dismissOnTap: true);
+
+    // 在提示消失后再重置样式
+    _resetStyleAfter(displayDuration);
   }
 
-  /// 显示普通提示
+  /// 显示普通提示（蓝色 + 信息图标）
   static void info(String message, {Duration? duration}) {
-    _closeCurrentSnackbar();
-    Get.snackbar(
-      '',
-      message,
-      titleText: const SizedBox.shrink(), // 隐藏标题
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.blue.withValues(alpha: 0.9),
-      colorText: Colors.white,
-      messageText: Text(
-        message,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      duration: duration ?? const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 8,
-      icon: const Icon(Icons.info, color: Colors.white),
-    );
+    final displayDuration = duration ?? const Duration(seconds: 2);
+
+    EasyLoading.instance
+      ..backgroundColor =
+          const Color(0xFF1890FF) // 蓝色
+      ..textColor = Colors.white
+      ..indicatorColor = Colors.white;
+
+    EasyLoading.showInfo(message, duration: displayDuration, dismissOnTap: true);
+
+    // 在提示消失后再重置样式
+    _resetStyleAfter(displayDuration);
   }
 
-  /// 显示加载提示
+  /// 显示加载提示（深灰色 + 旋转动画）
   static void loading(String message) {
-    // 先关闭之前的对话框
-    if (Get.isDialogOpen ?? false) {
-      Get.back();
-    }
+    EasyLoading.instance
+      ..backgroundColor =
+          const Color(0xFF323232) // 深灰色
+      ..textColor = Colors.white
+      ..indicatorColor = Colors.white;
 
-    Get.dialog(
-      PopScope(
-        canPop: false,
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const CircularProgressIndicator(),
-                const SizedBox(height: 16),
-                Text(
-                  message,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      barrierDismissible: false,
-    );
+    EasyLoading.show(status: message, maskType: EasyLoadingMaskType.black);
   }
 
-  /// 使用 Overlay 显示成功提示（不会阻塞返回）
-  static void showSuccessOverlay(String message) {
-    // 使用 overlayContext，它在页面销毁后仍然可用
-    final context = Get.overlayContext;
-    if (context == null) return;
+  /// 显示带进度的加载提示（圆形进度条 + 百分比）
+  /// [value] 进度值，范围 0.0 - 1.0
+  /// [status] 可选的状态文本，如 "上传中..." 或 "下载中..."
+  static void progress(double value, {String? status}) {
+    EasyLoading.instance
+      ..backgroundColor = const Color(0xFF323232)
+      ..textColor = Colors.white
+      ..progressColor = Colors.white
+      ..progressWidth =
+          3.0 // 进度条宽度
+      ..indicatorType = EasyLoadingIndicatorType.ring; // 使用圆环进度条
 
-    final overlay = Overlay.of(context);
-    late OverlayEntry entry;
+    // 格式化百分比显示
+    final percentage = (value * 100).toStringAsFixed(0);
+    final displayStatus = status != null ? '$status $percentage%' : '$percentage%';
 
-    entry = OverlayEntry(
-      builder: (ctx) => Positioned(
-        top: MediaQuery.of(context).padding.top + 50,
-        left: 16,
-        right: 16,
-        child: Material(
-          color: Colors.transparent,
-          child: AnimatedOpacity(
-            opacity: 1.0,
-            duration: const Duration(milliseconds: 300),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.green.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.check_circle, color: Colors.white, size: 20),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      message,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    overlay.insert(entry);
-
-    // 2秒后自动移除
-    Future.delayed(const Duration(seconds: 2), () {
-      entry.remove();
-    });
+    EasyLoading.showProgress(value, status: displayStatus, maskType: EasyLoadingMaskType.black);
   }
 
   /// 关闭加载提示
   static void dismissLoading() {
-    if (Get.isDialogOpen ?? false) {
-      Get.back();
-      // 确保对话框完全关闭
-      Future.delayed(const Duration(milliseconds: 100), () {
-        if (Get.isDialogOpen ?? false) {
-          Get.back();
-        }
-      });
-    }
+    EasyLoading.dismiss();
+    // 立即重置样式
+    EasyLoading.instance
+      ..backgroundColor = const Color(0xFF323232)
+      ..textColor = Colors.white
+      ..indicatorColor = Colors.white
+      ..progressColor = Colors.white;
   }
 
-  /// 显示自定义 Snackbar
+  /// 显示自定义 Toast
   static void show(
     String message, {
     String? title,
@@ -256,17 +155,35 @@ class ToastUtil {
     SnackPosition? position,
     Widget? icon,
   }) {
-    _closeCurrentSnackbar();
-    Get.snackbar(
-      title ?? '',
+    final displayDuration = duration ?? const Duration(seconds: 2);
+
+    if (backgroundColor != null) {
+      EasyLoading.instance.backgroundColor = backgroundColor;
+    }
+    if (textColor != null) {
+      EasyLoading.instance.textColor = textColor;
+    }
+
+    EasyLoading.showToast(
       message,
-      snackPosition: position ?? SnackPosition.TOP,
-      backgroundColor: backgroundColor ?? Colors.black.withValues(alpha: 0.8),
-      colorText: textColor ?? Colors.white,
-      duration: duration ?? const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 8,
-      icon: icon,
+      duration: displayDuration,
+      dismissOnTap: true,
+      toastPosition: EasyLoadingToastPosition.center,
+      maskType: EasyLoadingMaskType.none,
     );
+
+    // 在提示消失后再重置样式
+    _resetStyleAfter(displayDuration);
+  }
+
+  /// 在指定时间后重置样式
+  static void _resetStyleAfter(Duration duration) {
+    Future.delayed(duration + const Duration(milliseconds: 100), () {
+      EasyLoading.instance
+        ..backgroundColor = const Color(0xFF323232)
+        ..textColor = Colors.white
+        ..indicatorColor = Colors.white
+        ..progressColor = Colors.white;
+    });
   }
 }

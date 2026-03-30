@@ -1,11 +1,14 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 import 'package:video_player/video_player.dart';
+
 import '../../../../../core/constants/app_constants.dart';
 import '../../../../../core/network/api_exception.dart';
+import '../../../../../core/utils/toast_util.dart';
 import '../../common/learning_progress_mixin.dart';
 
 class VideoLearnController extends GetxController with LearningProgressMixin {
@@ -24,8 +27,7 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
   double? _lastTimeUpdate;
   bool _hasFetchedDetail = false;
 
-  String? get currentUrl =>
-      hasChapters ? currentChapter?.url : course?.courseUrl;
+  String? get currentUrl => hasChapters ? currentChapter?.url : course?.courseUrl;
 
   @override
   void onInit() {
@@ -40,9 +42,7 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
         courseDetail.value = detail;
         _hasFetchedDetail = true;
 
-        if (initialIndex != null &&
-            initialIndex >= 0 &&
-            initialIndex < chapters.length) {
+        if (initialIndex != null && initialIndex >= 0 && initialIndex < chapters.length) {
           currentChapterIndex.value = initialIndex;
         } else {
           selectInitialChapter();
@@ -109,11 +109,7 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
       initializeBaseSeconds();
       await _initializeVideo();
     } catch (e) {
-      Get.snackbar(
-        '错误',
-        e is ApiException ? e.message : '获取课程详情失败',
-        snackPosition: SnackPosition.TOP,
-      );
+      ToastUtil.error(e is ApiException ? e.message : '获取课程详情失败');
     } finally {
       isLoading.value = false;
     }
@@ -142,9 +138,7 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
       }
 
       // 创建新的视频控制器
-      videoController = VideoPlayerController.networkUrl(
-        Uri.parse(currentUrl!),
-      );
+      videoController = VideoPlayerController.networkUrl(Uri.parse(currentUrl!));
 
       // 初始化视频
       await videoController!.initialize();
@@ -172,31 +166,18 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
       // 处理平台特定的视频错误
       _logger.e('视频解码器错误', error: e);
 
-      if (e.code == 'VideoError' ||
-          e.message?.contains('Decoder init failed') == true) {
+      if (e.code == 'VideoError' || e.message?.contains('Decoder init failed') == true) {
         videoError.value =
             '⚠️ 视频格式不兼容\n\n当前设备不支持 HEVC (H.265) 视频格式\n\n📌 解决方案：\n• 请联系管理员将视频转换为 H.264 格式\n• 或使用其他设备观看';
 
-        Get.snackbar(
-          '视频格式不兼容',
+        ToastUtil.warning(
           '当前设备不支持 HEVC (H.265) 视频格式\n\n请联系管理员使用 ffmpeg 将视频转换为 H.264：\nffmpeg -i input.mp4 -c:v libx264 -crf 23 -c:a copy output.mp4',
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: const Color(0xFFFEF3C7),
-          colorText: const Color(0xFF92400E),
           duration: const Duration(seconds: 10),
-          margin: const EdgeInsets.all(16),
         );
       } else {
         videoError.value = '视频加载失败: ${e.message ?? e.code}';
 
-        Get.snackbar(
-          '视频播放错误',
-          e.message ?? '未知错误',
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: const Color(0xFFFEE2E2),
-          colorText: const Color(0xFF991B1B),
-          duration: const Duration(seconds: 5),
-        );
+        ToastUtil.error(e.message ?? '未知错误', duration: const Duration(seconds: 5));
       }
 
       isVideoInitialized.value = false;
@@ -205,14 +186,7 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
       isVideoInitialized.value = false;
       _logger.e('视频初始化失败', error: e);
 
-      Get.snackbar(
-        '视频播放错误',
-        '视频加载失败，请检查网络连接或稍后重试',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: const Color(0xFFFEE2E2),
-        colorText: const Color(0xFF991B1B),
-        duration: const Duration(seconds: 3),
-      );
+      ToastUtil.error('视频加载失败，请检查网络连接或稍后重试', duration: const Duration(seconds: 3));
     }
   }
 
@@ -241,8 +215,7 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
     }
 
     // 根据进度百分比计算起始播放位置
-    final startSeconds = (totalDuration.inSeconds * progressPercent / 100)
-        .floor();
+    final startSeconds = (totalDuration.inSeconds * progressPercent / 100).floor();
     final startPosition = Duration(seconds: startSeconds);
 
     _logger.d('根据学习进度 $progressPercent% 定位到 ${_formatDuration(startPosition)}');
@@ -324,13 +297,7 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
     if (index == currentChapterIndex.value) return;
 
     if (!isChapterUnlocked(index)) {
-      Get.snackbar(
-        '提示',
-        '请先完成前面的章节',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: const Color(0xFFFEF3C7),
-        colorText: const Color(0xFF92400E),
-      );
+      ToastUtil.warning('请先完成前面的章节');
       return;
     }
 
@@ -404,20 +371,14 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
           height: MediaQuery.of(context).size.height * 0.6,
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(AppConstants.radiusLarge),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusLarge)),
           ),
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppConstants.spacingLarge,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLarge),
                 decoration: const BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1),
-                  ),
+                  border: Border(bottom: BorderSide(color: Color(0xFFE5E5E5), width: 1)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -445,8 +406,7 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
                     final chapter = chapters[index];
                     final isActive = index == currentChapterIndex.value;
                     final isCompleted =
-                        chapter.isCompleted ||
-                        (chapter.learningProgress ?? 0) >= 100;
+                        chapter.isCompleted || (chapter.learningProgress ?? 0) >= 100;
                     final isUnlocked = isChapterUnlocked(index);
 
                     return GestureDetector(
@@ -462,21 +422,13 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
                       child: Opacity(
                         opacity: isUnlocked ? 1.0 : 0.5,
                         child: Container(
-                          margin: const EdgeInsets.only(
-                            bottom: AppConstants.spacingMedium,
-                          ),
+                          margin: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
                           padding: const EdgeInsets.all(AppConstants.spacingMedium),
                           decoration: BoxDecoration(
-                            color: isActive
-                                ? const Color(0xFFEEF4FF)
-                                : const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(
-                              AppConstants.radiusMedium,
-                            ),
+                            color: isActive ? const Color(0xFFEEF4FF) : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                             border: Border.all(
-                              color: isActive
-                                  ? const Color(0xFF3C7DFF)
-                                  : Colors.transparent,
+                              color: isActive ? const Color(0xFF3C7DFF) : Colors.transparent,
                               width: 2,
                             ),
                           ),
@@ -496,9 +448,7 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
                                             : const Color(0xFF111827),
                                       ),
                                     ),
-                                    const SizedBox(
-                                      height: AppConstants.spacingXSmall,
-                                    ),
+                                    const SizedBox(height: AppConstants.spacingXSmall),
                                     Row(
                                       children: [
                                         Text(
@@ -510,19 +460,15 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
                                         ),
                                         if (chapter.learningProgress != null &&
                                             chapter.learningProgress! > 0) ...[
-                                          const SizedBox(
-                                            width: AppConstants.spacingMedium,
-                                          ),
+                                          const SizedBox(width: AppConstants.spacingMedium),
                                           Container(
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal:
-                                                  AppConstants.spacingSmall,
+                                              horizontal: AppConstants.spacingSmall,
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
                                               color: const Color(0xFFDCEAFE),
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
+                                              borderRadius: BorderRadius.circular(4),
                                             ),
                                             child: Text(
                                               '${chapter.learningProgress!.toInt()}%',
@@ -541,17 +487,9 @@ class VideoLearnController extends GetxController with LearningProgressMixin {
                               ),
                               const SizedBox(width: AppConstants.spacingMedium),
                               if (!isUnlocked)
-                                const Icon(
-                                  Icons.lock,
-                                  color: Color(0xFF9CA3AF),
-                                  size: 24,
-                                )
+                                const Icon(Icons.lock, color: Color(0xFF9CA3AF), size: 24)
                               else if (isCompleted)
-                                const Icon(
-                                  Icons.check_circle,
-                                  color: Color(0xFF22C55E),
-                                  size: 24,
-                                )
+                                const Icon(Icons.check_circle, color: Color(0xFF22C55E), size: 24)
                               else if (isActive)
                                 const Icon(
                                   Icons.play_circle_filled,

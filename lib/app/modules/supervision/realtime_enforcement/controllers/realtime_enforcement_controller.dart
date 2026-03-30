@@ -1,25 +1,26 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+
+import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
+import '../../../../services/audio_mode_service.dart';
+import '../../../../services/audio_player_service.dart';
+import '../../../../services/audio_recorder_service.dart';
+import '../../../../services/enforcement_session_service.dart';
+import '../../../../services/file_storage_service.dart';
+import '../../../../services/file_upload_service.dart';
 import '../../../../services/location_service.dart';
 import '../../../../services/permission_service.dart';
-import '../../../../services/audio_recorder_service.dart';
-import '../../../../services/file_storage_service.dart';
-import '../../../../services/websocket_service.dart';
-import '../../../../services/enforcement_session_service.dart';
-import '../../../../services/file_upload_service.dart';
 import '../../../../services/rtmp_streaming_service.dart';
-import '../../../../services/audio_player_service.dart';
-import '../../../../services/audio_mode_service.dart';
 import '../../../../services/voice_announcement_service.dart';
-import '../../../../core/utils/toast_util.dart';
+import '../../../../services/websocket_service.dart';
 import 'camera_controller_mixin.dart';
-import 'streaming_controller_mixin.dart';
 import 'intercom_controller_mixin.dart';
-import 'recording_controller_mixin.dart';
-import 'websocket_controller_mixin.dart';
 import 'lifecycle_controller_mixin.dart';
-import '../../../../core/utils/app_logger.dart';
+import 'recording_controller_mixin.dart';
+import 'streaming_controller_mixin.dart';
+import 'websocket_controller_mixin.dart';
 
 /// 实时执法主控制器
 /// 使用 Mixin 模式组合各个功能模块
@@ -124,8 +125,7 @@ class RealtimeEnforcementController extends GetxController
       setRequestingPermissions(true);
 
       // 请求所有权限，如果有任何一项被拒绝，则退出页面
-      final allGranted = await permissionService
-          .requestRealtimeEnforcementPermissions();
+      final allGranted = await permissionService.requestRealtimeEnforcementPermissions();
 
       if (!allGranted) {
         // 清除权限请求标志
@@ -172,7 +172,7 @@ class RealtimeEnforcementController extends GetxController
       _registerWebSocketHandlers();
     } catch (e, stackTrace) {
       AppLogger.e('初始化过程出错', error: e, stackTrace: stackTrace);
-      Get.snackbar('初始化错误', '初始化失败: $e', duration: const Duration(seconds: 2));
+      ToastUtil.error('初始化失败: $e');
       await Future.delayed(const Duration(seconds: 2));
       Get.back();
     }

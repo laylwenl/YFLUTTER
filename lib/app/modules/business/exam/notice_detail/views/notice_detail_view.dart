@@ -6,6 +6,7 @@ import '../../../../../core/constants/app_constants.dart';
 import '../../../../../data/models/exam_model.dart';
 import '../../../../../widgets/index.dart';
 import '../controllers/notice_detail_controller.dart';
+import '../../../../../core/utils/toast_util.dart';
 
 class NoticeDetailView extends GetView<NoticeDetailController> {
   const NoticeDetailView({super.key});
@@ -163,7 +164,7 @@ class NoticeDetailView extends GetView<NoticeDetailController> {
                         },
                         onLinkTap: (url, attributes, element) {
                           if (url != null) {
-                            Get.snackbar('提示', '链接跳转功能开发中');
+                            ToastUtil.info('链接跳转功能开发中');
                           }
                         },
                       ),

@@ -239,7 +239,7 @@ class RealtimeEnforcementController extends GetxController
       } else {
         AppLogger.e('相机重新初始化失败');
         isRecovering.value = false; // 恢复失败，清除恢复状态
-        Get.snackbar('提示', '相机初始化失败，请重启应用');
+        ToastUtil.info('相机初始化失败，请重启应用');
         return;
       }
 
@@ -314,7 +314,7 @@ class RealtimeEnforcementController extends GetxController
       }
     } catch (e, stackTrace) {
       AppLogger.e('应用恢复处理异常', error: e, stackTrace: stackTrace);
-      Get.snackbar('错误', '恢复失败: $e');
+      ToastUtil.error('恢复失败: $e');
     } finally {
       // 清除恢复标志和恢复状态
       _isResuming = false;
@@ -389,7 +389,7 @@ class RealtimeEnforcementController extends GetxController
         isCameraInitialized.value = true;
       } else {
         AppLogger.w('RTMP推流服务初始化失败');
-        Get.snackbar('错误', '相机初始化失败，请重试');
+        ToastUtil.error('相机初始化失败，请重试');
         await Future.delayed(const Duration(seconds: 1));
         Get.back();
         return;
@@ -544,7 +544,7 @@ class RealtimeEnforcementController extends GetxController
       final data = message['data'] as Map<String, dynamic>?;
       if (data == null) {
         AppLogger.e('推流指令数据为空');
-        Get.snackbar('错误', '推流指令格式错误');
+        ToastUtil.error('推流指令格式错误');
         webSocketService.sendPushStatus('error', errMsg: '推流指令数据为空');
         return;
       }
@@ -553,7 +553,7 @@ class RealtimeEnforcementController extends GetxController
       final urls = data['urls'] as Map<String, dynamic>?;
       if (urls == null) {
         AppLogger.e('推流地址为空');
-        Get.snackbar('错误', '没有可用的推流地址');
+        ToastUtil.error('没有可用的推流地址');
         webSocketService.sendPushStatus('error', errMsg: '推流地址为空');
         return;
       }
@@ -575,7 +575,7 @@ class RealtimeEnforcementController extends GetxController
 
       if (selectedUrl == null || selectedUrl.isEmpty) {
         AppLogger.e('没有可用的推流地址');
-        Get.snackbar('错误', '没有可用的推流地址');
+        ToastUtil.error('没有可用的推流地址');
         webSocketService.sendPushStatus('error', errMsg: '没有可用的推流地址');
         return;
       }
@@ -590,7 +590,7 @@ class RealtimeEnforcementController extends GetxController
         // 不要重新初始化！直接使用已有的相机控制器
         if (rtmpStreamingService.controller == null) {
           AppLogger.e('RTMP服务未初始化，无法推流');
-          Get.snackbar('错误', '相机未初始化，请重新进入页面');
+          ToastUtil.error('相机未初始化，请重新进入页面');
           webSocketService.sendPushStatus('error', errMsg: '相机未初始化');
           return;
         }
@@ -735,7 +735,7 @@ class RealtimeEnforcementController extends GetxController
       final data = message['data'] as Map<String, dynamic>?;
       if (data == null) {
         AppLogger.e('对讲指令数据为空');
-        Get.snackbar('错误', '对讲指令格式错误');
+        ToastUtil.error('对讲指令格式错误');
         webSocketService.sendTalkStatus('error', errMsg: '对讲指令数据为空');
         return;
       }
@@ -745,7 +745,7 @@ class RealtimeEnforcementController extends GetxController
       final urls = data['urls'] as Map<String, dynamic>?;
       if (urls == null) {
         AppLogger.e('对讲地址为空');
-        Get.snackbar('错误', '没有可用的对讲地址');
+        ToastUtil.error('没有可用的对讲地址');
         webSocketService.sendTalkStatus('error', errMsg: '对讲地址为空');
         return;
       }
@@ -843,7 +843,7 @@ class RealtimeEnforcementController extends GetxController
 
       if (selectedPullUrl == null || selectedPullUrl.isEmpty) {
         AppLogger.e('没有可用的拉流地址');
-        Get.snackbar('错误', '没有可用的对讲地址\n收到的字段: ${urls.keys.join(", ")}');
+        ToastUtil.error('没有可用的对讲地址\n收到的字段: ${urls.keys.join(", ")}');
         webSocketService.sendTalkStatus('error', errMsg: '没有可用的拉流地址');
         return;
       }
@@ -997,19 +997,19 @@ class RealtimeEnforcementController extends GetxController
     try {
       if (cameraController == null) {
         AppLogger.e('相机控制器为空');
-        Get.snackbar('提示', '相机未初始化');
+        ToastUtil.info('相机未初始化');
         return;
       }
 
       if (!isCameraInitialized.value) {
         AppLogger.e('相机未初始化');
-        Get.snackbar('提示', '相机未初始化');
+        ToastUtil.info('相机未初始化');
         return;
       }
 
       if (!(cameraController!.value.isInitialized ?? false)) {
         AppLogger.e('相机未就绪');
-        Get.snackbar('提示', '相机未就绪');
+        ToastUtil.info('相机未就绪');
         return;
       }
 
@@ -1024,7 +1024,7 @@ class RealtimeEnforcementController extends GetxController
 
       if (savedPath == null) {
         AppLogger.e('拍照失败');
-        Get.snackbar('错误', '拍照失败');
+        ToastUtil.error('拍照失败');
         return;
       }
 
@@ -1071,19 +1071,19 @@ class RealtimeEnforcementController extends GetxController
     try {
       if (cameraController == null) {
         AppLogger.e('相机控制器为空');
-        Get.snackbar('提示', '相机未初始化');
+        ToastUtil.info('相机未初始化');
         return;
       }
 
       if (!isCameraInitialized.value) {
         AppLogger.e('相机未初始化');
-        Get.snackbar('提示', '相机未初始化');
+        ToastUtil.info('相机未初始化');
         return;
       }
 
       if (!(cameraController!.value.isInitialized ?? false)) {
         AppLogger.e('相机未就绪');
-        Get.snackbar('提示', '相机未就绪');
+        ToastUtil.info('相机未就绪');
         return;
       }
 

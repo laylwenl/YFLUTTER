@@ -5,6 +5,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../data/models/food_model.dart';
 import '../../../../data/repositories/food_repository.dart';
 import '../../../../widgets/index.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class EnterpriseFoodTab extends StatefulWidget {
 
@@ -67,9 +68,9 @@ class _EnterpriseFoodTabState extends State<EnterpriseFoodTab> {
         _pageNum++;
       }
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取食品列表失败');
+      ToastUtil.error('获取食品列表失败');
     } finally {
       isLoading.value = false;
       isLoadingMore.value = false;

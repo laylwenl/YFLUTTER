@@ -1,13 +1,14 @@
 import 'package:get/get.dart';
 import 'package:rtmp_streaming/camera.dart';
-import '../../../../data/models/enforcement_file.dart';
-import '../../../../services/location_service.dart';
-import '../../../../services/file_storage_service.dart';
-import '../../../../services/rtmp_streaming_service.dart';
-import '../../../../services/enforcement_session_service.dart';
-import '../../../../services/voice_announcement_service.dart';
-import '../../../../core/utils/toast_util.dart';
+
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
+import '../../../../data/models/enforcement_file.dart';
+import '../../../../services/enforcement_session_service.dart';
+import '../../../../services/file_storage_service.dart';
+import '../../../../services/location_service.dart';
+import '../../../../services/rtmp_streaming_service.dart';
+import '../../../../services/voice_announcement_service.dart';
 
 /// 相机管理 Mixin
 /// 负责：相机初始化、切换摄像头、拍照功能
@@ -39,7 +40,7 @@ mixin CameraControllerMixin on GetxController {
         return true;
       } else {
         AppLogger.w('RTMP推流服务初始化失败');
-        Get.snackbar('错误', '相机初始化失败，请重试');
+        ToastUtil.error('相机初始化失败，请重试');
         return false;
       }
     } catch (e, stackTrace) {
@@ -51,7 +52,6 @@ mixin CameraControllerMixin on GetxController {
   /// 重新初始化相机（用于生命周期恢复）
   Future<bool> reinitializeCamera() async {
     try {
-
       // 先释放旧的控制器
       if (cameraController != null) {
         try {
@@ -85,7 +85,7 @@ mixin CameraControllerMixin on GetxController {
         return true;
       } else {
         AppLogger.e('相机重新初始化失败');
-        Get.snackbar('提示', '相机初始化失败，请重启应用');
+        ToastUtil.error('相机初始化失败，请重启应用');
         return false;
       }
     } catch (e, stackTrace) {
@@ -117,22 +117,21 @@ mixin CameraControllerMixin on GetxController {
     try {
       if (cameraController == null) {
         AppLogger.e('相机控制器为空');
-        Get.snackbar('提示', '相机未初始化');
+        ToastUtil.warning('相机未初始化');
         return;
       }
 
       if (!isCameraInitialized.value) {
         AppLogger.e('相机未初始化');
-        Get.snackbar('提示', '相机未初始化');
+        ToastUtil.warning('相机未初始化');
         return;
       }
 
       if (!(cameraController!.value.isInitialized ?? false)) {
         AppLogger.e('相机未就绪');
-        Get.snackbar('提示', '相机未就绪');
+        ToastUtil.warning('相机未就绪');
         return;
       }
-
 
       // 生成文件路径
       final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -144,17 +143,12 @@ mixin CameraControllerMixin on GetxController {
 
       if (savedPath == null) {
         AppLogger.e('拍照失败');
-        Get.snackbar('错误', '拍照失败');
+        ToastUtil.error('拍照失败');
         return;
       }
 
-
       // 保存文件
-      final finalPath = await fileStorageService.saveFile(
-        savedPath,
-        fileName,
-        FileType.photo,
-      );
+      final finalPath = await fileStorageService.saveFile(savedPath, fileName, FileType.photo);
 
       // 获取文件大小
       final fileSize = await fileStorageService.getFileSize(finalPath);

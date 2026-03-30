@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../../../core/network/api_exception.dart';
+import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/toast_util.dart';
 import '../../../../../data/models/exam_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
 import '../../../../../routes/app_pages.dart';
 import '../../main/controllers/exam_main_controller.dart';
-import '../../../../../core/utils/app_logger.dart';
 
-class ExamCourseController extends GetxController
-    with GetSingleTickerProviderStateMixin {
+class ExamCourseController extends GetxController with GetSingleTickerProviderStateMixin {
   final ExamRepository _repository = ExamRepository();
 
   // Tab控制器
@@ -100,7 +101,7 @@ class ExamCourseController extends GetxController
       final result = await _repository.getPendingExamCount();
       pendingExamCount.value = result.count;
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
       // 静默失败
     }
@@ -109,13 +110,10 @@ class ExamCourseController extends GetxController
   /// 获取培训课程列表
   Future<void> fetchTrainingCourses() async {
     try {
-      final result = await _repository.getTrainingCourses(
-        pageNum: 1,
-        pageSize: 5,
-      );
+      final result = await _repository.getTrainingCourses(pageNum: 1, pageSize: 5);
       trainingCourses.value = result.list;
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
       // 静默失败
     }
@@ -159,9 +157,9 @@ class ExamCourseController extends GetxController
         _pageNum++;
       }
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取列表失败，请稍后重试');
+      ToastUtil.error('获取列表失败，请稍后重试');
     } finally {
       isLoading.value = false;
       isLoadingMore.value = false;
@@ -212,25 +210,20 @@ class ExamCourseController extends GetxController
   /// 开始学习课程
   void startCourse(TrainingCourse course) {
     // 跳转到课程详情页
-    Get.toNamed(Routes.COURSE_DETAIL, arguments: {'courseId': course.id})?.then(
-      (_) {
-        // 返回后刷新列表
-        fetchLastLearningCourse();
-        fetchTrainingCourses();
-      },
-    );
+    Get.toNamed(Routes.COURSE_DETAIL, arguments: {'courseId': course.id})?.then((_) {
+      // 返回后刷新列表
+      fetchLastLearningCourse();
+      fetchTrainingCourses();
+    });
   }
 
   /// 查看通知详情
   void viewNoticeDetail(NoticeAnnouncement notice) {
-    Get.toNamed(
-      Routes.NOTICE_DETAIL,
-      arguments: {'id': notice.id, 'type': _currentNoticeType},
-    );
+    Get.toNamed(Routes.NOTICE_DETAIL, arguments: {'id': notice.id, 'type': _currentNoticeType});
   }
 
   /// 查看更多通知
   void viewMoreNotices() {
-    Get.snackbar('提示', '通知列表功能开发中');
+    ToastUtil.info('通知列表功能开发中');
   }
 }

@@ -85,7 +85,7 @@ class FoodDetailController extends GetxController {
       foodDetail.value = detail;
     } catch (e, stackTrace) {
       AppLogger.e('详情: 获取失败，错误=$e', error: e, stackTrace: stackTrace);
-      Get.snackbar('错误', '获取食品详情失败: $e');
+      ToastUtil.error('获取食品详情失败: $e');
     } finally {
       isLoading.value = false;
     }

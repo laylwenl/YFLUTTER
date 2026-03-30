@@ -4,6 +4,7 @@ import 'package:bruno/bruno.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../widgets/index.dart';
 import '../controllers/food_add_controller.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class FoodAddView extends GetView<FoodAddController> {
   const FoodAddView({super.key});
@@ -622,7 +623,7 @@ class FoodAddView extends GetView<FoodAddController> {
             : GestureDetector(
                 onTap: () {
                   if (!controller.canOperate.value) {
-                    Get.snackbar('提示', '非自建食品不能上传$label');
+                    ToastUtil.info('非自建食品不能上传$label');
                     return;
                   }
                   onTap();

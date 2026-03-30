@@ -4,6 +4,7 @@ import '../../../../../data/models/exam/exam_result_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
 import '../../widgets/question_review_card.dart';
 import '../../../../../core/utils/app_logger.dart';
+import '../../../../../core/utils/toast_util.dart';
 
 class ExamDetailController extends GetxController {
   final ExamRepository _repository = ExamRepository();
@@ -40,10 +41,10 @@ class ExamDetailController extends GetxController {
       resultDetail.value = ExamResultDetail.fromJson(data);
     } on ApiException catch (e) {
       AppLogger.e('API异常: ${e.message}');
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e, stackTrace) {
       AppLogger.e('获取考试详情失败: $e', error: e, stackTrace: stackTrace);
-      Get.snackbar('错误', '获取考试详情失败: $e');
+      ToastUtil.error('获取考试详情失败: $e');
     } finally {
       isLoading.value = false;
     }

@@ -4,6 +4,7 @@ import 'package:flutter_html/flutter_html.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../widgets/index.dart';
 import '../controllers/user_agreement_controller.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class UserAgreementView extends GetView<UserAgreementController> {
   const UserAgreementView({super.key});
@@ -101,7 +102,7 @@ class UserAgreementView extends GetView<UserAgreementController> {
               },
               onLinkTap: (url, attributes, element) {
                 if (url != null) {
-                  Get.snackbar('提示', '链接跳转功能开发中');
+                  ToastUtil.info('链接跳转功能开发中');
                 }
               },
             ),

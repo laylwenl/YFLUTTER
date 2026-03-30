@@ -1,7 +1,10 @@
 import 'dart:async';
+
 import 'package:bruno/bruno.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+import '../../../../../core/utils/toast_util.dart';
 import '../../../../../data/models/exam/exam_list_model.dart';
 import '../../../../../data/models/exam/exam_paper_model.dart';
 import '../../../../../data/repositories/exam_repository.dart';
@@ -9,8 +12,7 @@ import '../../../../../routes/app_pages.dart';
 import '../../common/exam_lifecycle_mixin.dart';
 import '../../test/controllers/exam_test_controller.dart';
 
-class ExamPaperController extends GetxController
-    with WidgetsBindingObserver, ExamLifecycleMixin {
+class ExamPaperController extends GetxController with WidgetsBindingObserver, ExamLifecycleMixin {
   final ExamRepository _repository = ExamRepository();
 
   final Rx<ExamListItem?> examData = Rx<ExamListItem?>(null);
@@ -52,24 +54,16 @@ class ExamPaperController extends GetxController
 
   @override
   void showMessage(String title, String message, {bool isError = false}) {
-    final color = isError ? const Color(0xFFEF4444) : const Color(0xFF22C55E);
-    final icon = isError ? Icons.error : Icons.check_circle;
-    Get.snackbar(
-      title,
-      message,
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: color,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 3),
-      icon: Icon(icon, color: Colors.white),
-    );
+    if (isError) {
+      ToastUtil.error(message, duration: const Duration(seconds: 3));
+    } else {
+      ToastUtil.success(message, duration: const Duration(seconds: 3));
+    }
   }
 
   @override
-  int get unansweredCount => (totalQuestions.value - answeredCount.value).clamp(
-    0,
-    totalQuestions.value,
-  );
+  int get unansweredCount =>
+      (totalQuestions.value - answeredCount.value).clamp(0, totalQuestions.value);
 
   Timer? _timer;
   Timer? _answerSaveTimer;
@@ -121,7 +115,7 @@ class ExamPaperController extends GetxController
     // 从 Arguments 读取考试数据
     final args = Get.arguments as Map<String, dynamic>?;
     if (args == null || args['examData'] == null) {
-      Get.snackbar('错误', '未找到考试信息');
+      ToastUtil.error('未找到考试信息');
       await Future.delayed(const Duration(milliseconds: 800));
       Get.back();
       return;
@@ -142,7 +136,7 @@ class ExamPaperController extends GetxController
       paperIdInt.value = data.id;
       questions.value = _normalizeFetchedQuestions(data.questions);
     } catch (e) {
-      Get.snackbar('错误', '获取试题失败');
+      ToastUtil.error('获取试题失败');
       questions.value = [];
     } finally {
       loadingPaper.value = false;
@@ -271,7 +265,7 @@ class ExamPaperController extends GetxController
 
   void _handleTimeoutSubmit() {
     if (_hasAutoSubmitted) return;
-    Get.snackbar('提示', '考试时间已到，自动提交');
+    ToastUtil.info('考试时间已到，自动提交');
     Future.delayed(const Duration(milliseconds: 500), () {
       performAutoSubmit('考试时间已到');
     });
@@ -323,11 +317,11 @@ class ExamPaperController extends GetxController
   @override
   Future<void> submitPaper() async {
     if (examIdInt.value == 0 || paperIdInt.value == 0) {
-      Get.snackbar('错误', '试卷信息缺失');
+      ToastUtil.error('试卷信息缺失');
       throw Exception('试卷信息缺失');
     }
     if (questions.isEmpty) {
-      Get.snackbar('错误', '题目未加载完成，请稍后重试');
+      ToastUtil.error('题目未加载完成，请稍后重试');
       throw Exception('题目未加载完成');
     }
     if (submitting.value || _hasAutoSubmitted) {
@@ -345,7 +339,7 @@ class ExamPaperController extends GetxController
         abnormalBehaviors: _abnormalBehaviors,
       );
       _stopTimer();
-      Get.snackbar('成功', '已提交');
+      ToastUtil.success('已提交');
       await Future.delayed(const Duration(milliseconds: 800));
 
       // 返回到考试首页，并刷新考试列表
@@ -360,7 +354,7 @@ class ExamPaperController extends GetxController
       }
     } catch (e) {
       _hasAutoSubmitted = false;
-      Get.snackbar('错误', '提交失败，请重试');
+      ToastUtil.error('提交失败，请重试');
       rethrow; // 重新抛出异常，让调用者知道提交失败
     } finally {
       submitting.value = false;

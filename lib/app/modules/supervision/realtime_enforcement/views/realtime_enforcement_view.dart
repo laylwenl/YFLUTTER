@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:rtmp_streaming/camera.dart';
+
 import '../controllers/realtime_enforcement_controller.dart';
-import '../widgets/watermark_widget.dart';
 import '../widgets/control_panel_widget.dart';
+import '../widgets/watermark_widget.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
   const RealtimeEnforcementView({super.key});
@@ -23,14 +25,7 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
         onPopInvokedWithResult: (bool didPop, dynamic result) {
           if (!didPop && controller.isDispatched.value) {
             // 如果正在调度，显示提示
-            Get.snackbar(
-              '无法返回',
-              '调度中心正在调度，无法退出页面',
-              backgroundColor: Colors.red.withValues(alpha: 0.8),
-              colorText: Colors.white,
-              duration: const Duration(seconds: 2),
-              snackPosition: SnackPosition.TOP,
-            );
+            ToastUtil.warning('调度中心正在调度，无法退出页面', duration: const Duration(seconds: 2));
           }
         },
         child: Scaffold(
@@ -41,10 +36,7 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
               return Container(
                 color: Colors.black,
                 child: const Center(
-                  child: Text(
-                    '正在返回...',
-                    style: TextStyle(color: Colors.white, fontSize: 16),
-                  ),
+                  child: Text('正在返回...', style: TextStyle(color: Colors.white, fontSize: 16)),
                 ),
               );
             }
@@ -61,10 +53,7 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 3,
-                            ),
+                            CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
                             SizedBox(height: 24),
                             Text(
                               '正在初始化相机...',
@@ -77,19 +66,10 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
                             SizedBox(height: 12),
                             Text(
                               '首次启动可能需要10-15秒',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 14,
-                              ),
+                              style: TextStyle(color: Colors.white70, fontSize: 14),
                             ),
                             SizedBox(height: 8),
-                            Text(
-                              '请耐心等待...',
-                              style: TextStyle(
-                                color: Colors.white54,
-                                fontSize: 13,
-                              ),
-                            ),
+                            Text('请耐心等待...', style: TextStyle(color: Colors.white54, fontSize: 13)),
                           ],
                         ),
                       ),
@@ -101,15 +81,9 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
                           onTap: () {
                             // 检查是否正在调度
                             if (controller.isDispatched.value) {
-                              Get.snackbar(
-                                '无法返回',
+                              ToastUtil.warning(
                                 '调度中心正在调度，无法退出页面',
-                                backgroundColor: Colors.red.withValues(
-                                  alpha: 0.8,
-                                ),
-                                colorText: Colors.white,
                                 duration: const Duration(seconds: 2),
-                                snackPosition: SnackPosition.TOP,
                               );
                             } else {
                               Get.back();
@@ -121,11 +95,7 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
                               color: Colors.black.withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(
-                              Icons.arrow_back,
-                              color: Colors.white,
-                              size: 24,
-                            ),
+                            child: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
                           ),
                         ),
                       ),
@@ -167,23 +137,12 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
                     onTap: () {
                       // 检查是否正在调度
                       if (controller.isDispatched.value) {
-                        Get.snackbar(
-                          '无法返回',
-                          '调度中心正在调度，无法退出页面',
-                          backgroundColor: Colors.red.withValues(alpha: 0.8),
-                          colorText: Colors.white,
-                          duration: const Duration(seconds: 2),
-                          snackPosition: SnackPosition.TOP,
-                        );
+                        ToastUtil.warning('调度中心正在调度，无法退出页面', duration: const Duration(seconds: 2));
                       } else {
                         Get.back();
                       }
                     },
-                    child: const Icon(
-                      Icons.arrow_back,
-                      color: Colors.white,
-                      size: 28,
-                    ),
+                    child: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
                   ),
                 ),
               ],
@@ -199,10 +158,7 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
     // 推流状态指示点 - 无背景，直接显示
     return Obx(() {
       final isPushing = controller.isPushing.value;
-      return _buildStatusDot(
-        color: isPushing ? Colors.red : Colors.white,
-        isBlinking: isPushing,
-      );
+      return _buildStatusDot(color: isPushing ? Colors.red : Colors.white, isBlinking: isPushing);
     });
   }
 
@@ -232,24 +188,14 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 3,
-                ),
+                CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
                 SizedBox(height: 24),
                 Text(
                   '正在恢复相机...',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w500),
                 ),
                 SizedBox(height: 12),
-                Text(
-                  '请稍候',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
-                ),
+                Text('请稍候', style: TextStyle(color: Colors.white70, fontSize: 14)),
               ],
             ),
           ),
@@ -259,8 +205,7 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
       // 使用 rtmp_streaming 的 CameraController
       final cameraController = controller.cameraController;
 
-      if (cameraController != null &&
-          (cameraController.value.isInitialized ?? false)) {
+      if (cameraController != null && (cameraController.value.isInitialized ?? false)) {
         // 使用标准的 CameraPreview（rtmp_streaming 兼容）
         return CameraPreview(cameraController);
       }
@@ -274,15 +219,9 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
             children: [
               Icon(Icons.refresh, size: 80, color: Colors.white38),
               SizedBox(height: 20),
-              Text(
-                '相机初始化中',
-                style: TextStyle(color: Colors.white70, fontSize: 18),
-              ),
+              Text('相机初始化中', style: TextStyle(color: Colors.white70, fontSize: 18)),
               SizedBox(height: 10),
-              Text(
-                '请稍候...',
-                style: TextStyle(color: Colors.white54, fontSize: 14),
-              ),
+              Text('请稍候...', style: TextStyle(color: Colors.white54, fontSize: 14)),
             ],
           ),
         ),
@@ -293,7 +232,6 @@ class RealtimeEnforcementView extends GetView<RealtimeEnforcementController> {
 
 // 闪烁动画组件
 class _BlinkingDot extends StatefulWidget {
-
   const _BlinkingDot({required this.color});
   final Color color;
 
@@ -301,18 +239,15 @@ class _BlinkingDot extends StatefulWidget {
   State<_BlinkingDot> createState() => _BlinkingDotState();
 }
 
-class _BlinkingDotState extends State<_BlinkingDot>
-    with SingleTickerProviderStateMixin {
+class _BlinkingDotState extends State<_BlinkingDot> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
-    )..repeat(reverse: true);
+    _controller = AnimationController(duration: const Duration(milliseconds: 800), vsync: this)
+      ..repeat(reverse: true);
 
     _animation = Tween<double>(
       begin: 0.3,

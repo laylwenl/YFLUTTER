@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../data/models/trace_models.dart';
 import '../../../../data/repositories/trace_repository.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class TraceDetailController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -47,7 +48,7 @@ class TraceDetailController extends GetxController
       fetchSupplierList();
       fetchFoodList();
     } else {
-      Get.snackbar('错误', '未获取到企业ID');
+      ToastUtil.error('未获取到企业ID');
       Get.back();
     }
   }
@@ -67,9 +68,9 @@ class TraceDetailController extends GetxController
       final detail = await _repository.getEnterpriseDetail(enterpriseId.value!);
       enterpriseDetail.value = detail;
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取企业详情失败');
+      ToastUtil.error('获取企业详情失败');
     } finally {
       isLoading.value = false;
     }
@@ -88,9 +89,9 @@ class TraceDetailController extends GetxController
       );
       supplierList.value = list;
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取供应商列表失败');
+      ToastUtil.error('获取供应商列表失败');
     } finally {
       isLoadingSuppliers.value = false;
     }
@@ -123,9 +124,9 @@ class TraceDetailController extends GetxController
         _foodPageNum++;
       }
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取食品列表失败');
+      ToastUtil.error('获取食品列表失败');
     } finally {
       isLoadingFoods.value = false;
     }

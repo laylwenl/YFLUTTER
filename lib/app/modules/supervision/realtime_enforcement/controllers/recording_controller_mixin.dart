@@ -1,14 +1,16 @@
 import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:rtmp_streaming/camera.dart';
-import '../../../../data/models/enforcement_file.dart';
-import '../../../../services/location_service.dart';
-import '../../../../services/audio_recorder_service.dart';
-import '../../../../services/file_storage_service.dart';
-import '../../../../services/enforcement_session_service.dart';
-import '../../../../services/voice_announcement_service.dart';
-import '../../../../core/utils/toast_util.dart';
+
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
+import '../../../../data/models/enforcement_file.dart';
+import '../../../../services/audio_recorder_service.dart';
+import '../../../../services/enforcement_session_service.dart';
+import '../../../../services/file_storage_service.dart';
+import '../../../../services/location_service.dart';
+import '../../../../services/voice_announcement_service.dart';
 
 /// 录制管理 Mixin
 /// 负责：录像功能、录音功能、录制时长计时、文件保存和管理
@@ -38,19 +40,19 @@ mixin RecordingControllerMixin on GetxController {
     try {
       if (cameraController == null) {
         AppLogger.e('相机控制器为空');
-        Get.snackbar('提示', '相机未初始化');
+        ToastUtil.warning('相机未初始化');
         return;
       }
 
       if (!isCameraInitialized.value) {
         AppLogger.e('相机未初始化');
-        Get.snackbar('提示', '相机未初始化');
+        ToastUtil.warning('相机未初始化');
         return;
       }
 
       if (!(cameraController!.value.isInitialized ?? false)) {
         AppLogger.e('相机未就绪');
-        Get.snackbar('提示', '相机未就绪');
+        ToastUtil.warning('相机未就绪');
         return;
       }
 
@@ -150,11 +152,7 @@ mixin RecordingControllerMixin on GetxController {
           final fileName = 'audio_$timestamp.m4a';
 
           // 保存文件
-          final savedPath = await fileStorageService.saveFile(
-            audioPath,
-            fileName,
-            FileType.audio,
-          );
+          final savedPath = await fileStorageService.saveFile(audioPath, fileName, FileType.audio);
 
           // 获取文件大小
           final fileSize = await fileStorageService.getFileSize(savedPath);
@@ -209,7 +207,6 @@ mixin RecordingControllerMixin on GetxController {
 
   /// 清理录制资源
   void disposeRecording() {
-
     // 停止录音
     if (isRecordingAudio.value) {
       audioRecorderService.stopRecording();

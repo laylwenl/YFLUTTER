@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../../../../widgets/index.dart';
 import '../../../../routes/app_pages.dart';
 import '../../../../controllers/app_controller.dart';
+import '../../../../core/utils/toast_util.dart';
 
 /// 功能模块项
 class ModuleItem {
@@ -80,7 +81,7 @@ class BusinessHomeController extends GetxController with BottomNavMixin {
         Get.toNamed(item.path!);
       }
     } else {
-      Get.snackbar('提示', '功能开发中');
+      ToastUtil.info('功能开发中');
     }
   }
 }

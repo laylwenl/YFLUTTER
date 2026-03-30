@@ -1,10 +1,13 @@
 import 'dart:async';
+
 import 'package:get/get.dart';
+
+import '../../../../controllers/auth_controller.dart';
+import '../../../../core/services/storage_service.dart';
+import '../../../../core/utils/app_logger.dart';
 import '../../../../services/location_service.dart';
 import '../../../../services/websocket_service.dart';
-import '../../../../core/services/storage_service.dart';
-import '../../../../controllers/auth_controller.dart';
-import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
 
 /// WebSocket通信 Mixin
 /// 负责：WebSocket连接管理、消息接收和分发、GPS定时上报、状态上报
@@ -49,7 +52,6 @@ mixin WebSocketControllerMixin on GetxController {
 
       // WebSocket地址
       const wsUrl = 'ws://192.168.2.14:8080/schedule/mobile';
-
 
       webSocketService.connect(wsUrl, token);
 
@@ -131,11 +133,7 @@ mixin WebSocketControllerMixin on GetxController {
       _startGPSReport();
     } catch (e, stackTrace) {
       AppLogger.e('GPS定位失败', error: e, stackTrace: stackTrace);
-      Get.snackbar(
-        '提示',
-        'GPS定位失败，位置信息将不可用',
-        duration: const Duration(seconds: 3),
-      );
+      ToastUtil.warning('GPS定位失败，位置信息将不可用', duration: const Duration(seconds: 3));
     }
   }
 
@@ -158,7 +156,6 @@ mixin WebSocketControllerMixin on GetxController {
 
   /// 清理WebSocket资源
   void disposeWebSocket() {
-
     // 停止GPS
     locationService.stopWatch();
     _gpsTimer?.cancel();

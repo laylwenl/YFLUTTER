@@ -1,9 +1,10 @@
 import 'package:get/get.dart';
-import '../../../../services/audio_player_service.dart';
-import '../../../../services/audio_mode_service.dart';
-import '../../../../services/websocket_service.dart';
-import '../../../../core/utils/toast_util.dart';
+
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
+import '../../../../services/audio_mode_service.dart';
+import '../../../../services/audio_player_service.dart';
+import '../../../../services/websocket_service.dart';
 
 /// 对讲管理 Mixin
 /// 负责：对讲启动/停止、音频流播放、对讲地址解析、回声消除模式管理
@@ -31,30 +32,26 @@ mixin IntercomControllerMixin on GetxController {
     _isHandlingStartTalk = true;
 
     try {
-
       final data = message['data'] as Map<String, dynamic>?;
       if (data == null) {
         AppLogger.e('对讲指令数据为空');
-        Get.snackbar('错误', '对讲指令格式错误');
+        ToastUtil.error('对讲指令格式错误');
         webSocketService.sendTalkStatus('error', errMsg: '对讲指令数据为空');
         return;
       }
-
 
       // 获取对讲地址
       final urls = data['urls'] as Map<String, dynamic>?;
       if (urls == null) {
         AppLogger.e('对讲地址为空');
-        Get.snackbar('错误', '没有可用的对讲地址');
+        ToastUtil.error('没有可用的对讲地址');
         webSocketService.sendTalkStatus('error', errMsg: '对讲地址为空');
         return;
       }
 
-
       // 打印每个字段的详细信息
       urls.forEach((key, value) {
-        if (value is Map) {
-        }
+        if (value is Map) {}
       });
 
       // 选择拉流URL（接收PC音频）
@@ -62,7 +59,7 @@ mixin IntercomControllerMixin on GetxController {
 
       if (selectedPullUrl == null) {
         AppLogger.e('没有可用的拉流地址');
-        Get.snackbar('错误', '没有可用的对讲地址\n收到的字段: ${urls.keys.join(", ")}');
+        ToastUtil.error('没有可用的对讲地址\n收到的字段: ${urls.keys.join(", ")}');
         webSocketService.sendTalkStatus('error', errMsg: '没有可用的拉流地址');
         return;
       }
@@ -92,8 +89,7 @@ mixin IntercomControllerMixin on GetxController {
           webSocketService.sendTalkStatus('error', errMsg: '音频播放器初始化失败');
           return;
         }
-      } else {
-      }
+      } else {}
 
       // 启用对讲模式（启用系统级AEC回声消除）
       await audioModeService.enableIntercomMode();
@@ -177,13 +173,10 @@ mixin IntercomControllerMixin on GetxController {
   /// 恢复对讲（用于生命周期恢复）
   Future<bool> resumeIntercom() async {
     if (isTalking.value && audioPlayerService.currentUrl != null) {
-
       // 先启用对讲模式（AEC）
       await audioModeService.enableIntercomMode();
 
-      final success = await audioPlayerService.startPlaying(
-        audioPlayerService.currentUrl!,
-      );
+      final success = await audioPlayerService.startPlaying(audioPlayerService.currentUrl!);
       if (success) {
         return true;
       } else {
@@ -282,15 +275,13 @@ mixin IntercomControllerMixin on GetxController {
       AppLogger.w('拉流选择 HLS (pull_hls)（延迟较高）: $selectedPullUrl');
     }
 
-    if (selectedPullUrl != null) {
-    }
+    if (selectedPullUrl != null) {}
 
     return selectedPullUrl;
   }
 
   /// 清理对讲资源
   void disposeIntercom() {
-
     // 停止对讲
     if (isTalking.value && audioPlayerService.isPlaying.value) {
       audioPlayerService.stopPlaying();

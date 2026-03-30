@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import '../../../../widgets/index.dart';
 import '../../../../controllers/auth_controller.dart';
+import '../../../../core/utils/toast_util.dart';
 
 /// 功能模块项
 class ModuleItem {
@@ -154,7 +155,7 @@ class SupervisionHomeController extends GetxController with BottomNavMixin {
         Get.toNamed(path);
       }
     } else {
-      Get.snackbar('提示', '功能开发中');
+      ToastUtil.info('功能开发中');
     }
   }
 }

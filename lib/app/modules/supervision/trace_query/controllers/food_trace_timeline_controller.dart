@@ -5,6 +5,7 @@ import '../../../../data/repositories/trace_repository.dart';
 import '../../../dictionary/index.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
 
 class FoodTraceTimelineController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -41,7 +42,7 @@ class FoodTraceTimelineController extends GetxController
       _loadDictOptions();
       fetchFoodTraceTimeline();
     } else {
-      Get.snackbar('错误', '未获取到食品ID');
+      ToastUtil.error('未获取到食品ID');
       Get.back();
     }
   }
@@ -76,9 +77,9 @@ class FoodTraceTimelineController extends GetxController
       final data = await _repository.getFoodTraceTimeline(foodId.value!);
       timeline.value = data;
     } on ApiException catch (e) {
-      Get.snackbar('错误', e.message);
+      ToastUtil.error(e.message);
     } catch (e) {
-      Get.snackbar('错误', '获取追溯时间轴失败');
+      ToastUtil.error('获取追溯时间轴失败');
     } finally {
       isLoading.value = false;
     }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../core/utils/toast_util.dart';
 
 /// 生命周期管理 Mixin
 /// 负责：应用前后台切换处理、相机恢复逻辑、推流恢复逻辑、防抖处理
@@ -133,7 +134,7 @@ mixin LifecycleControllerMixin on GetxController {
       await resumeIntercom();
     } catch (e, stackTrace) {
       AppLogger.e('应用恢复处理异常', error: e, stackTrace: stackTrace);
-      Get.snackbar('错误', '恢复失败: $e');
+      ToastUtil.error('恢复失败: $e');
     } finally {
       // 清除恢复标志和恢复状态
       _isResuming = false;
