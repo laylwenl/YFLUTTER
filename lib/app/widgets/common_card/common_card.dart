@@ -8,25 +8,34 @@ import '../../core/constants/app_constants.dart';
 /// - 中间部分：白色背景 + padding，内部是浅蓝色背景 + 圆角的内容区域
 /// - 底部部分：白色背景，可选（有则显示，没有则不显示）
 class CommonCard extends StatelessWidget {
-
   const CommonCard({
-    required this.title, super.key,
+    required this.title,
+    super.key,
     this.icon,
+    this.iconData,
     this.iconColor = const Color(0xFF333333),
+    this.iconBgColor,
     this.iconSize = 26,
     this.onTap,
     this.headerRight,
     this.content,
     this.footer,
   });
+
   /// 标题
   final String title;
 
-  /// 图标路径，默认为供应商图标
+  /// 图标路径（图片资源）
   final String? icon;
+
+  /// 图标数据（IconData）
+  final IconData? iconData;
 
   /// 图标颜色
   final Color iconColor;
+
+  /// 图标背景颜色
+  final Color? iconBgColor;
 
   /// 图标大小
   final double iconSize;
@@ -88,26 +97,15 @@ class CommonCard extends StatelessWidget {
                     Container(
                       width: 28,
                       height: 28,
-                      margin: const EdgeInsets.only(
-                        right: AppConstants.spacingMedium,
-                      ),
+                      margin: const EdgeInsets.only(right: AppConstants.spacingMedium),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE1EEFF),
+                        color: iconBgColor ?? const Color(0xFFE1EEFF),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       alignment: Alignment.center,
                       child: icon != null
-                          ? Image.asset(
-                              icon!,
-                              fit: BoxFit.cover,
-                              width: 26,
-                              height: 26,
-                            )
-                          : Icon(
-                              Icons.shopping_bag,
-                              color: iconColor,
-                              size: iconSize,
-                            ),
+                          ? Image.asset(icon!, fit: BoxFit.cover, width: 26, height: 26)
+                          : Icon(iconData ?? Icons.shopping_bag, color: iconColor, size: iconSize),
                     ),
                     // Title
                     Expanded(
@@ -123,10 +121,7 @@ class CommonCard extends StatelessWidget {
                       ),
                     ),
                     // Header right slot
-                    if (headerRight != null) ...[
-                      const SizedBox(width: 8),
-                      headerRight!,
-                    ],
+                    if (headerRight != null) ...[const SizedBox(width: 8), headerRight!],
                   ],
                 ),
               ),
@@ -136,9 +131,7 @@ class CommonCard extends StatelessWidget {
                   padding: const EdgeInsets.all(AppConstants.spacingMedium),
                   color: Colors.white,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      AppConstants.spacingMedium,
-                    ),
+                    borderRadius: BorderRadius.circular(AppConstants.spacingMedium),
                     child: Container(
                       decoration: const BoxDecoration(color: Color(0xFFF1F6FF)),
                       padding: const EdgeInsets.all(AppConstants.spacingXSmall),

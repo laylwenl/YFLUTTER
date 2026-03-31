@@ -1,14 +1,14 @@
+import 'package:bruno/bruno.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:bruno/bruno.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../data/models/law_record_model.dart';
 import '../../../../widgets/index.dart';
 import '../controllers/supervision_file_management_controller.dart';
 
-class SupervisionFileManagementView
-    extends GetView<SupervisionFileManagementController> {
+class SupervisionFileManagementView extends GetView<SupervisionFileManagementController> {
   const SupervisionFileManagementView({super.key});
 
   @override
@@ -86,9 +86,7 @@ class SupervisionFileManagementView
             children: [
               Icon(
                 Icons.filter_list,
-                color: hasFilter
-                    ? const Color(0xFF3C9CFF)
-                    : const Color(0xFF666666),
+                color: hasFilter ? const Color(0xFF3C9CFF) : const Color(0xFF666666),
                 size: 20,
               ),
               const SizedBox(width: 4),
@@ -96,9 +94,7 @@ class SupervisionFileManagementView
                 '筛选',
                 style: TextStyle(
                   fontSize: 14,
-                  color: hasFilter
-                      ? const Color(0xFF3C9CFF)
-                      : const Color(0xFF666666),
+                  color: hasFilter ? const Color(0xFF3C9CFF) : const Color(0xFF666666),
                 ),
               ),
               if (hasFilter)
@@ -106,10 +102,7 @@ class SupervisionFileManagementView
                   margin: const EdgeInsets.only(left: 4),
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFF4D4F),
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: const BoxDecoration(color: Color(0xFFFF4D4F), shape: BoxShape.circle),
                 ),
             ],
           ),
@@ -120,15 +113,9 @@ class SupervisionFileManagementView
 
   /// 显示更多筛选弹窗
   void _showMoreFilters() {
-    final officerNameController = TextEditingController(
-      text: controller.officerName.value,
-    );
-    final badgeNumberController = TextEditingController(
-      text: controller.badgeNumber.value,
-    );
-    final deviceIdController = TextEditingController(
-      text: controller.deviceId.value,
-    );
+    final officerNameController = TextEditingController(text: controller.officerName.value);
+    final badgeNumberController = TextEditingController(text: controller.badgeNumber.value);
+    final deviceIdController = TextEditingController(text: controller.deviceId.value);
 
     Get.bottomSheet(
       Container(
@@ -146,9 +133,7 @@ class SupervisionFileManagementView
             Container(
               padding: EdgeInsets.all(16.w),
               decoration: const BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: Color(0xFFF0F0F0), width: 1),
-                ),
+                border: Border(bottom: BorderSide(color: Color(0xFFF0F0F0), width: 1)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -172,10 +157,7 @@ class SupervisionFileManagementView
                     },
                     child: Text(
                       '重置',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: const Color(0xFF1890FF),
-                      ),
+                      style: TextStyle(fontSize: 14.sp, color: const Color(0xFF1890FF)),
                     ),
                   ),
                 ],
@@ -192,17 +174,9 @@ class SupervisionFileManagementView
                     hint: '请输入执法人员姓名',
                   ),
                   SizedBox(height: 16.h),
-                  _buildFilterInput(
-                    label: '警号',
-                    controller: badgeNumberController,
-                    hint: '请输入警号',
-                  ),
+                  _buildFilterInput(label: '警号', controller: badgeNumberController, hint: '请输入警号'),
                   SizedBox(height: 16.h),
-                  _buildFilterInput(
-                    label: '设备ID',
-                    controller: deviceIdController,
-                    hint: '请输入设备ID',
-                  ),
+                  _buildFilterInput(label: '设备ID', controller: deviceIdController, hint: '请输入设备ID'),
                 ],
               ),
             ),
@@ -212,20 +186,15 @@ class SupervisionFileManagementView
               child: Row(
                 children: [
                   Expanded(
-                    child: BrnBigOutlineButton(
-                      title: '取消',
-                      onTap: () => Get.back(),
-                    ),
+                    child: BrnBigOutlineButton(title: '取消', onTap: () => Get.back()),
                   ),
                   SizedBox(width: 12.w),
                   Expanded(
                     child: BrnBigMainButton(
                       title: '确定',
                       onTap: () {
-                        controller.officerName.value =
-                            officerNameController.text;
-                        controller.badgeNumber.value =
-                            badgeNumberController.text;
+                        controller.officerName.value = officerNameController.text;
+                        controller.badgeNumber.value = badgeNumberController.text;
                         controller.deviceId.value = deviceIdController.text;
                         controller.handleSearch();
                         Get.back();
@@ -271,15 +240,9 @@ class SupervisionFileManagementView
             controller: controller,
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: TextStyle(
-                fontSize: 14.sp,
-                color: const Color(0xFF999999),
-              ),
+              hintStyle: TextStyle(fontSize: 14.sp, color: const Color(0xFF999999)),
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 12.w,
-                vertical: 10.h,
-              ),
+              contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
             ),
             style: TextStyle(fontSize: 14.sp),
           ),
@@ -315,9 +278,7 @@ class SupervisionFileManagementView
                     color: isActive ? const Color(0xFF1890FF) : Colors.white,
                     borderRadius: BorderRadius.circular(8.r),
                     border: Border.all(
-                      color: isActive
-                          ? const Color(0xFF1890FF)
-                          : const Color(0xFFE0E0E0),
+                      color: isActive ? const Color(0xFF1890FF) : const Color(0xFFE0E0E0),
                     ),
                   ),
                   alignment: Alignment.center,
@@ -326,9 +287,7 @@ class SupervisionFileManagementView
                     style: TextStyle(
                       fontSize: 14.sp,
                       color: isActive ? Colors.white : const Color(0xFF666666),
-                      fontWeight: isActive
-                          ? FontWeight.w600
-                          : FontWeight.normal,
+                      fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
                     ),
                   ),
                 ),
@@ -353,8 +312,7 @@ class SupervisionFileManagementView
 
       return NotificationListener<ScrollNotification>(
         onNotification: (notification) {
-          if (notification is ScrollEndNotification &&
-              notification.metrics.extentAfter < 200) {
+          if (notification is ScrollEndNotification && notification.metrics.extentAfter < 200) {
             controller.loadMore();
           }
           return false;
@@ -377,11 +335,16 @@ class SupervisionFileManagementView
       final isBatchMode = controller.isBatchMode.value;
       final isSelected = controller.selectedIds.contains(item.id);
 
+      // 根据文件类型获取图标和颜色
+      final fileIconData = _getFileTypeIcon(item.fileCategory);
+
       return CommonCard(
         title: item.fileName,
         icon: null,
-        iconColor: _getFileTypeColor(item.fileCategory),
-        iconSize: 24,
+        iconData: fileIconData['icon'] as IconData,
+        iconColor: fileIconData['iconColor'] as Color,
+        iconBgColor: fileIconData['bgColor'] as Color,
+        iconSize: 20,
         headerRight: isBatchMode ? _buildCheckbox(item.id, isSelected) : null,
         content: Column(
           children: [
@@ -438,16 +401,12 @@ class SupervisionFileManagementView
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF1890FF)
-                : const Color(0xFFD9D9D9),
+            color: isSelected ? const Color(0xFF1890FF) : const Color(0xFFD9D9D9),
             width: 2,
           ),
           color: isSelected ? const Color(0xFF1890FF) : Colors.white,
         ),
-        child: isSelected
-            ? const Icon(Icons.check, size: 14, color: Colors.white)
-            : null,
+        child: isSelected ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
       ),
     );
   }
@@ -464,10 +423,7 @@ class SupervisionFileManagementView
         children: [
           SizedBox(
             width: 80,
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF999999)),
-            ),
+            child: Text(label, style: const TextStyle(fontSize: 14, color: Color(0xFF999999))),
           ),
           Expanded(
             child: Text(
@@ -482,12 +438,7 @@ class SupervisionFileManagementView
   }
 
   /// 操作按钮
-  Widget _buildActionButton(
-    IconData icon,
-    Color color,
-    String label,
-    VoidCallback onTap,
-  ) {
+  Widget _buildActionButton(IconData icon, Color color, String label, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -503,11 +454,7 @@ class SupervisionFileManagementView
             SizedBox(width: 4.w),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: color,
-                fontWeight: FontWeight.w500,
-              ),
+              style: TextStyle(fontSize: 13.sp, color: color, fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -515,17 +462,33 @@ class SupervisionFileManagementView
     );
   }
 
-  /// 获取文件类型颜色
-  Color _getFileTypeColor(String type) {
+  /// 获取文件类型图标和颜色（与执法记录保持一致）
+  Map<String, dynamic> _getFileTypeIcon(String type) {
     switch (type) {
       case 'video':
-        return const Color(0xFFFF4D4F);
+        return {
+          'icon': Icons.videocam,
+          'iconColor': const Color(0xFFFF4D4F),
+          'bgColor': const Color(0xFFFFE5E5),
+        };
       case 'image':
-        return const Color(0xFFFFA500);
+        return {
+          'icon': Icons.image,
+          'iconColor': const Color(0xFFFFA500),
+          'bgColor': const Color(0xFFFFF7E6),
+        };
       case 'audio':
-        return const Color(0xFF52C41A);
+        return {
+          'icon': Icons.audiotrack,
+          'iconColor': const Color(0xFF52C41A),
+          'bgColor': const Color(0xFFE6F7FF),
+        };
       default:
-        return const Color(0xFF999999);
+        return {
+          'icon': Icons.insert_drive_file,
+          'iconColor': const Color(0xFF999999),
+          'bgColor': const Color(0xFFF5F5F5),
+        };
     }
   }
 
@@ -562,15 +525,9 @@ class SupervisionFileManagementView
         height: 56.h,
         decoration: const BoxDecoration(
           color: Colors.white,
-          border: Border(
-            top: BorderSide(color: Color(0xFFF0F0F0), width: 1),
-          ),
+          border: Border(top: BorderSide(color: Color(0xFFF0F0F0), width: 1)),
         ),
-        child: Row(
-          children: isBatchMode
-              ? _buildBatchModeButtons()
-              : _buildNormalModeButtons(),
-        ),
+        child: Row(children: isBatchMode ? _buildBatchModeButtons() : _buildNormalModeButtons()),
       );
     });
   }
@@ -594,9 +551,7 @@ class SupervisionFileManagementView
       Expanded(
         child: Obx(
           () => _buildBottomButton(
-            icon: controller.isAllSelected
-                ? Icons.check_box
-                : Icons.check_box_outline_blank,
+            icon: controller.isAllSelected ? Icons.check_box : Icons.check_box_outline_blank,
             label: controller.isAllSelected ? '取消全选' : '全选',
             onTap: controller.toggleSelectAll,
           ),
@@ -613,11 +568,7 @@ class SupervisionFileManagementView
         ),
       ),
       Expanded(
-        child: _buildBottomButton(
-          icon: Icons.close,
-          label: '取消',
-          onTap: controller.exitBatchMode,
-        ),
+        child: _buildBottomButton(icon: Icons.close, label: '取消', onTap: controller.exitBatchMode),
       ),
     ];
   }
@@ -638,18 +589,14 @@ class SupervisionFileManagementView
             Icon(
               icon,
               size: 20.sp,
-              color: enabled
-                  ? const Color(0xFF666666)
-                  : const Color(0xFFCCCCCC),
+              color: enabled ? const Color(0xFF666666) : const Color(0xFFCCCCCC),
             ),
             SizedBox(height: 4.h),
             Text(
               label,
               style: TextStyle(
                 fontSize: 12.sp,
-                color: enabled
-                    ? const Color(0xFF666666)
-                    : const Color(0xFFCCCCCC),
+                color: enabled ? const Color(0xFF666666) : const Color(0xFFCCCCCC),
               ),
             ),
           ],
