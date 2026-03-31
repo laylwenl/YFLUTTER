@@ -1,4 +1,4 @@
-.PHONY: dev staging prod build:dev build:staging build:prod clean gen help install
+.PHONY: dev staging prod build-dev build-staging build-prod build-ios clean gen help install restart format analyze test
 
 # 默认目标
 .DEFAULT_GOAL := help
@@ -39,7 +39,7 @@ prod:
 ## 打包命令
 
 # 打包开发版本 (APK Debug)
-build:dev:
+build-dev:
 	@echo "$(BLUE)📦 打包开发版本...$(NC)"
 	@dart scripts/merge_env.dart dev
 	@dart run build_runner build --define=envied_generator:envied=path=.env.temp --delete-conflicting-outputs
@@ -47,7 +47,7 @@ build:dev:
 	@echo "$(GREEN)✅ 开发版本打包完成$(NC)"
 
 # 打包测试版本 (APK Profile)
-build:staging:
+build-staging:
 	@echo "$(BLUE)📦 打包测试版本...$(NC)"
 	@dart scripts/merge_env.dart staging
 	@dart run build_runner build --define=envied_generator:envied=path=.env.temp --delete-conflicting-outputs
@@ -55,7 +55,7 @@ build:staging:
 	@echo "$(GREEN)✅ 测试版本打包完成$(NC)"
 
 # 打包生产版本 (APK Release)
-build:prod:
+build-prod:
 	@echo "$(BLUE)📦 打包生产版本...$(NC)"
 	@dart scripts/merge_env.dart prod
 	@dart run build_runner build --define=envied_generator:envied=path=.env.temp --delete-conflicting-outputs
@@ -63,7 +63,7 @@ build:prod:
 	@echo "$(GREEN)✅ 生产版本打包完成$(NC)"
 
 # 打包 iOS (需要 macOS)
-build:ios:
+build-ios:
 	@echo "$(BLUE)📦 打包 iOS 版本...$(NC)"
 	@dart scripts/merge_env.dart prod
 	@dart run build_runner build --define=envied_generator:envied=path=.env.temp --delete-conflicting-outputs
@@ -125,10 +125,10 @@ help:
 	@echo "  $(BLUE)make restart$(NC)          - 清理并重启开发环境"
 	@echo ""
 	@echo "$(YELLOW)打包命令:$(NC)"
-	@echo "  $(BLUE)make build:dev$(NC)        - 打包开发版本 (Debug)"
-	@echo "  $(BLUE)make build:staging$(NC)    - 打包测试版本 (Profile)"
-	@echo "  $(BLUE)make build:prod$(NC)       - 打包生产版本 (Release)"
-	@echo "  $(BLUE)make build:ios$(NC)        - 打包 iOS 版本"
+	@echo "  $(BLUE)make build-dev$(NC)        - 打包开发版本 (Debug)"
+	@echo "  $(BLUE)make build-staging$(NC)    - 打包测试版本 (Profile)"
+	@echo "  $(BLUE)make build-prod$(NC)       - 打包生产版本 (Release)"
+	@echo "  $(BLUE)make build-ios$(NC)        - 打包 iOS 版本"
 	@echo ""
 	@echo "$(YELLOW)工具命令:$(NC)"
 	@echo "  $(BLUE)make install$(NC)          - 安装依赖"

@@ -35,10 +35,10 @@ make prod      # 启动生产环境
 
 | 命令 | 说明 | 输出 |
 |------|------|------|
-| `make build:dev` | 打包开发版本 | APK Debug |
-| `make build:staging` | 打包测试版本 | APK Profile |
-| `make build:prod` | 打包生产版本 | APK Release |
-| `make build:ios` | 打包 iOS 版本 | iOS Release |
+| `make build-dev` | 打包开发版本 | APK Debug |
+| `make build-staging` | 打包测试版本 | APK Profile |
+| `make build-prod` | 打包生产版本 | APK Release |
+| `make build-ios` | 打包 iOS 版本 | iOS Release |
 
 ### 工具命令
 
@@ -80,7 +80,7 @@ make staging
 
 ```bash
 # 打包生产版本
-make build:prod
+make build-prod
 
 # 输出文件位置：
 # build/app/outputs/flutter-apk/app-release.apk
@@ -136,7 +136,7 @@ make dev
 ### 打包流程
 
 ```
-make build:prod
+make build-prod
   ↓
 1. 合并配置文件
    dart scripts/merge_env.dart prod
@@ -159,11 +159,11 @@ make build:prod
 ### 2. 测试时
 
 - 使用 `make staging` 启动测试环境
-- 打包测试版本使用 `make build:staging`
+- 打包测试版本使用 `make build-staging`
 
 ### 3. 发布时
 
-- 使用 `make build:prod` 打包生产版本
+- 使用 `make build-prod` 打包生产版本
 - 检查输出文件：`build/app/outputs/flutter-apk/app-release.apk`
 
 ### 4. 提交代码前
