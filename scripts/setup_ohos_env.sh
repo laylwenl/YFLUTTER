@@ -1,7 +1,7 @@
 #!/bin/bash
 ###
  # @Author: 刘文龙
- # @Description: 切换到鸿蒙开发环境（Java 17 + Flutter 3.7.12-ohos）
+ # @Description: 切换到鸿蒙开发环境（Java 17 + Flutter 3.27.5-ohos）
  # @Date: 2026-03-31 17:10:00
 ### 
 
@@ -27,11 +27,11 @@ export PATH="$JAVA_HOME/bin:$PATH"
 echo "Java 版本: $(java -version 2>&1 | head -1)"
 echo ""
 
-echo "2️⃣ 切换到 Flutter 鸿蒙版 3.7.12-ohos-1.1.7..."
+echo "2️⃣ 切换到 Flutter 3.27.5-ohos-1.0.4..."
 echo "----------------------------------------"
 
-# 使用鸿蒙版 Flutter
-FLUTTER_OHOS_PATH="$HOME/tools/flutter_ohos"
+# 使用 OpenHarmony 版 Flutter 3.27.5
+FLUTTER_OHOS_PATH="$HOME/ohos-3.27.4"
 
 if [ ! -d "$FLUTTER_OHOS_PATH" ]; then
     echo "❌ 未找到鸿蒙版 Flutter: $FLUTTER_OHOS_PATH"
@@ -50,6 +50,10 @@ export PUB_HOSTED_URL=https://pub.flutter-io.cn
 # 设置 HarmonyOS SDK 路径
 export HOS_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony"
 export DEVECO_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk"
+
+# 添加 ohpm 和 hvigorw 到 PATH
+export PATH="/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin:$PATH"
+export PATH="/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin:$PATH"
 
 echo "✅ Flutter 路径: $FLUTTER_OHOS_PATH"
 echo "Flutter 版本: $(flutter --version 2>&1 | head -1)"
