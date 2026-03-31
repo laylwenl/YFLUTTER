@@ -1,4 +1,4 @@
-.PHONY: dev staging prod build-dev build-staging build-prod build-ios clean gen help install restart format analyze test
+.PHONY: dev staging prod build-dev build-staging build-prod build-ios clean gen help install restart format analyze test env-ohos env-original
 
 # 默认目标
 .DEFAULT_GOAL := help
@@ -72,6 +72,36 @@ build-ios:
 
 ## 工具命令
 
+# 切换到鸿蒙环境
+env-ohos:
+	@echo "$(BLUE)🔄 切换到鸿蒙开发环境...$(NC)"
+	@echo ""
+	@echo "$(YELLOW)请在终端执行以下命令:$(NC)"
+	@echo "  $(GREEN)source scripts/setup_ohos_env.sh$(NC)"
+	@echo ""
+	@echo "$(YELLOW)或者直接复制粘贴:$(NC)"
+	@echo "  export JAVA_HOME=\"/usr/local/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home\""
+	@echo "  export PATH=\"\$$HOME/tools/flutter_ohos/bin:\$$PATH\""
+	@echo "  export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn"
+	@echo "  export FLUTTER_OHOS_STORAGE_BASE_URL=https://flutter-ohos.obs.cn-south-1.myhuaweicloud.com"
+	@echo "  export PUB_HOSTED_URL=https://pub.flutter-io.cn"
+	@echo ""
+
+# 切换到原始环境
+env-original:
+	@echo "$(BLUE)🔄 切换到原始开发环境...$(NC)"
+	@echo ""
+	@echo "$(YELLOW)请在终端执行以下命令:$(NC)"
+	@echo "  $(GREEN)source scripts/restore_original_env.sh$(NC)"
+	@echo ""
+	@echo "$(YELLOW)或者直接复制粘贴:$(NC)"
+	@echo "  export JAVA_HOME=\"/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home\""
+	@echo "  export PATH=\"\$$HOME/flutter/bin:\$$PATH\""
+	@echo "  unset FLUTTER_STORAGE_BASE_URL"
+	@echo "  unset FLUTTER_OHOS_STORAGE_BASE_URL"
+	@echo "  unset PUB_HOSTED_URL"
+	@echo ""
+
 # 安装依赖
 install:
 	@echo "$(BLUE)📦 安装依赖...$(NC)"
@@ -138,4 +168,10 @@ help:
 	@echo "  $(BLUE)make analyze$(NC)          - 分析代码"
 	@echo "  $(BLUE)make test$(NC)             - 运行测试"
 	@echo "  $(BLUE)make help$(NC)             - 显示此帮助信息"
+	@echo ""
+	@echo "$(YELLOW)环境切换:$(NC)"
+	@echo "  $(BLUE)make env-ohos$(NC)         - 切换到鸿蒙环境 (Java 17 + Flutter 3.7.12-ohos)"
+	@echo "  $(BLUE)make env-original$(NC)     - 切换到原始环境 (Java 21 + Flutter 3.43)"
+	@echo ""
+	@echo "$(RED)⚠️  注意: 环境切换后需要在同一终端继续操作$(NC)"
 	@echo ""
