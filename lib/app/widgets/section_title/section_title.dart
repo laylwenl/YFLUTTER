@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 /// 卡片标题组件
-class SectionTitle extends StatelessWidget { // 右侧插槽
-
+class SectionTitle extends StatelessWidget {
   const SectionTitle({
-    required this.title, super.key,
+    required this.title,
+    super.key,
     this.fontSize,
     this.textColor,
     this.underlineWidth,
@@ -15,6 +15,7 @@ class SectionTitle extends StatelessWidget { // 右侧插槽
     this.gradientEndColor,
     this.trailing,
   });
+
   final String title;
   final double? fontSize;
   final Color? textColor;
@@ -65,7 +66,7 @@ class SectionTitle extends StatelessWidget { // 右侧插槽
             ],
           ),
           // 右侧插槽
-          ?trailing,
+          if (trailing != null) trailing!,
         ],
       ),
     );

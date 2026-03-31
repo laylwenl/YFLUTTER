@@ -19,9 +19,9 @@ class FoodProvider {
       queryParameters: {
         'pageNum': pageNum,
         'pageSize': pageSize,
-        'foodName': ?foodName,
-        'enterpriseId': ?enterpriseId,
-        'supplierId': ?supplierId,
+        if (foodName != null) 'foodName': foodName,
+        if (enterpriseId != null) 'enterpriseId': enterpriseId,
+        if (supplierId != null) 'supplierId': supplierId,
       },
       parser: (data) => PageData.fromJsonSafe<FoodModel>(
         data,
@@ -40,9 +40,7 @@ class FoodProvider {
         if (data is Map<String, dynamic>) {
           return FoodModel.fromJson(data);
         }
-        throw Exception(
-          'Invalid food detail response: expected Map but got ${data.runtimeType}',
-        );
+        throw Exception('Invalid food detail response: expected Map but got ${data.runtimeType}');
       },
     );
   }
@@ -92,10 +90,7 @@ class FoodProvider {
   /// API 返回格式: { code: 200, message: "...", data: true/false }
   /// DioClient 会自动解包，parser 接收到的是 data 字段的值（布尔值）
   /// 其中 true 表示可以删除，false 表示不能删除
-  Future<Map<String, dynamic>> checkPartnerCanDelete(
-    int foodId,
-    int partnerId,
-  ) async {
+  Future<Map<String, dynamic>> checkPartnerCanDelete(int foodId, int partnerId) async {
     return await _client.get<Map<String, dynamic>>(
       '/trace/food/partner/can-delete',
       queryParameters: {'foodId': foodId, 'partnerId': partnerId},

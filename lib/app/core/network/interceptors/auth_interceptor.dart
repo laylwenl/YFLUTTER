@@ -32,7 +32,7 @@ class AuthInterceptor extends Interceptor {
       final token = prefs.getString(AppConstants.keyAccessToken);
 
       if (token != null && token.isNotEmpty) {
-        const authHeader = '${Env.tokenPrefix} $token';
+        final authHeader = '${Env.tokenPrefix} $token';
         options.headers[Env.authHeaderKey] = authHeader;
       }
     }

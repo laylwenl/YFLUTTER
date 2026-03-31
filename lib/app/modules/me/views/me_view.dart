@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:food_app/app/core/constants/app_constants.dart';
 import 'package:get/get.dart';
-import '../controllers/me_controller.dart';
+
 import '../../../widgets/index.dart';
-import '../widgets/version_modal.dart';
+import '../controllers/me_controller.dart';
 import '../widgets/qr_modal.dart';
+import '../widgets/version_modal.dart';
 
 /// 我的页面 - 与 food-sentry-app 设计一致
 class MeView extends GetView<MeController> {
@@ -29,9 +31,7 @@ class MeView extends GetView<MeController> {
           ),
           // 软件版本弹窗
           Obx(
-            () =>
-                controller.showUpdateModal.value &&
-                    controller.updateInfo.value != null
+            () => controller.showUpdateModal.value && controller.updateInfo.value != null
                 ? VersionModal(
                     versionInfo: controller.updateInfo.value!,
                     onClose: () => controller.showUpdateModal.value = false,
@@ -40,9 +40,7 @@ class MeView extends GetView<MeController> {
           ),
           // APP 二维码弹窗
           Obx(
-            () =>
-                controller.showQrModal.value &&
-                    controller.qrUrl.value.isNotEmpty
+            () => controller.showQrModal.value && controller.qrUrl.value.isNotEmpty
                 ? QrModal(
                     qrUrl: controller.qrUrl.value,
                     onClose: () => controller.showQrModal.value = false,
@@ -118,8 +116,7 @@ class MeView extends GetView<MeController> {
                           ? Image.network(
                               user.avatar,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  _buildDefaultAvatar(),
+                              errorBuilder: (_, _, _) => _buildDefaultAvatar(),
                             )
                           : _buildDefaultAvatar(),
                     ),
@@ -142,10 +139,7 @@ class MeView extends GetView<MeController> {
                   final user = controller.authController.currentUser.value;
                   return Text(
                     user?.nickname ?? '',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: const Color(0xFF999999),
-                    ),
+                    style: TextStyle(fontSize: 12.sp, color: const Color(0xFF999999)),
                   );
                 }),
               ],
@@ -173,16 +167,40 @@ class MeView extends GetView<MeController> {
           icon: Icons.visibility_outlined,
           title: '关怀模式',
           showArrow: false,
-          trailing: Obx(
-            () => Transform.scale(
-              scale: 0.8,
-              child: Switch(
-                value: controller.careMode,
-                onChanged: controller.setCareMode,
-                activeThumbColor: const Color(0xFF3b82f6),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 自定义按钮（仅在关怀模式开启时显示）
+              Obx(() {
+                if (!controller.careMode) return const SizedBox.shrink();
+                return GestureDetector(
+                  onTap: controller.showFontSizeDialog,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: AppConstants.spacingXSmall),
+                    child: Text(
+                      '自定义字体大小?',
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        color: const Color(0xFF3b82f6),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              // 关怀模式开关
+              Obx(
+                () => Transform.scale(
+                  scale: 0.7,
+                  child: Switch(
+                    value: controller.careMode,
+                    onChanged: controller.setCareMode,
+                    activeThumbColor: const Color(0xFF3b82f6),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ),
         SizedBox(height: 6.h),
@@ -194,11 +212,7 @@ class MeView extends GetView<MeController> {
         ),
         SizedBox(height: 6.h),
         // 软件版本
-        _buildMenuItem(
-          icon: Icons.info_outline,
-          title: '软件版本',
-          onTap: controller.checkVersion,
-        ),
+        _buildMenuItem(icon: Icons.info_outline, title: '软件版本', onTap: controller.checkVersion),
         SizedBox(height: 6.h),
         // 企业二维码
         _buildMenuItem(
@@ -208,18 +222,10 @@ class MeView extends GetView<MeController> {
         ),
         SizedBox(height: 6.h),
         // APP 二维码
-        _buildMenuItem(
-          icon: Icons.favorite_outline,
-          title: 'APP 二维码',
-          onTap: controller.showAppQr,
-        ),
+        _buildMenuItem(icon: Icons.favorite_outline, title: 'APP 二维码', onTap: controller.showAppQr),
         SizedBox(height: 6.h),
         // 退出登录
-        _buildMenuItem(
-          icon: Icons.logout,
-          title: '退出登录',
-          onTap: controller.logout,
-        ),
+        _buildMenuItem(icon: Icons.logout, title: '退出登录', onTap: controller.logout),
       ],
     );
   }
@@ -253,10 +259,7 @@ class MeView extends GetView<MeController> {
             Container(
               width: 28.w,
               height: 28.w,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFFF0F2F5),
-              ),
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFF0F2F5)),
               child: Icon(icon, size: 16.sp, color: const Color(0xFFAFB6C5)),
             ),
             SizedBox(width: 10.w),
@@ -264,24 +267,19 @@ class MeView extends GetView<MeController> {
             Expanded(
               child: Text(
                 title,
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  color: const Color(0xFF666666),
-                ),
+                style: TextStyle(fontSize: 15.sp, color: const Color(0xFF666666)),
               ),
             ),
             // 右侧内容
             if (trailing != null)
               trailing
             else if (showArrow)
-              Icon(
-                Icons.arrow_forward_ios,
-                size: 14.sp,
-                color: const Color(0xFFD3DAE8),
-              ),
+              Icon(Icons.arrow_forward_ios, size: 14.sp, color: const Color(0xFFD3DAE8)),
           ],
         ),
       ),
     );
   }
+
+  /// 字体大小滑块
 }

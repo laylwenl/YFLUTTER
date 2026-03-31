@@ -1,10 +1,11 @@
+import 'package:dio/dio.dart' as dio;
+import 'package:http_parser/http_parser.dart';
+import 'package:image_picker/image_picker.dart';
+
 import '../../core/network/api_response.dart';
 import '../../core/network/dio_client.dart';
 import '../../core/utils/app_logger.dart';
 import '../models/purchase_model.dart';
-import 'package:dio/dio.dart' as dio;
-import 'package:image_picker/image_picker.dart';
-import 'package:http_parser/http_parser.dart';
 
 /// 进货台账相关 API
 class PurchaseProvider {
@@ -21,7 +22,7 @@ class PurchaseProvider {
       queryParameters: {
         'pageNum': pageNum,
         'pageSize': pageSize,
-        'supplierName': ?supplierName,
+        if (supplierName != null) 'supplierName': supplierName,
       },
       parser: (data) => PageData.fromJsonSafe<PurchaseModel>(
         data,
@@ -122,9 +123,7 @@ class PurchaseProvider {
   }
 
   /// 批量上传图片
-  Future<List<Map<String, dynamic>>> batchUploadImages(
-    List<XFile> images,
-  ) async {
+  Future<List<Map<String, dynamic>>> batchUploadImages(List<XFile> images) async {
     try {
       final List<dio.MultipartFile> files = [];
 
@@ -140,10 +139,7 @@ class PurchaseProvider {
 
       final formData = dio.FormData.fromMap({'files': files});
 
-      final response = await _client.dio.post(
-        '/file/upload/batch',
-        data: formData,
-      );
+      final response = await _client.dio.post('/file/upload/batch', data: formData);
 
       final responseData = response.data as Map<String, dynamic>;
       final code = responseData['code'];

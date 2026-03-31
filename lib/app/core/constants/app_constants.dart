@@ -1,3 +1,11 @@
+/*
+ * @Author: 刘文龙
+ * @Description: 注释
+ * @Date: 2026-03-30 17:02:04
+ * @LastEditors: 刘文龙
+ * @LastEditTime: 2026-03-31 10:35:02
+ * @FilePath: /food-app-flutter/lib/app/core/constants/app_constants.dart
+ */
 /// 应用常量
 class AppConstants {
   // 应用信息
@@ -35,8 +43,7 @@ class AppConstants {
   static const String routeExamPaper = '/exam/paper';
   static const String routeProfile = '/profile';
   static const String routeChangePassword = '/change-password';
-  static const String routeEnterpriseArchive =
-      '/supervision/enterprise-archive';
+  static const String routeEnterpriseArchive = '/supervision/enterprise-archive';
   static const String routeEnterpriseDetail = '/supervision/enterprise-detail';
 
   // 分页配置

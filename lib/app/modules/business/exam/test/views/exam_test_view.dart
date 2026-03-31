@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../../../core/constants/app_constants.dart';
-import '../../../../../widgets/index.dart';
 import '../../../../../data/models/exam/exam_list_model.dart';
 import '../../../../../data/models/exam/exam_record_model.dart';
+import '../../../../../widgets/index.dart';
 import '../controllers/exam_test_controller.dart';
 
 class ExamTestView extends GetView<ExamTestController> {
@@ -21,17 +22,13 @@ class ExamTestView extends GetView<ExamTestController> {
               color: Colors.white,
               child: Column(
                 children: [
-                  const Divider(height: 1, color: Color(0xFFE5E7EB)),
                   TabBar(
                     controller: controller.tabController,
                     labelColor: const Color(0xFF3C9CFF),
                     unselectedLabelColor: const Color(0xFF666666),
                     indicatorColor: const Color(0xFF3C9CFF),
                     indicatorWeight: 2,
-                    labelStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    labelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     unselectedLabelStyle: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.normal,
@@ -140,25 +137,16 @@ class ExamTestView extends GetView<ExamTestController> {
       content: Column(
         children: [
           _buildExamInfoRow('考试描述', controller.getExamDesc(exam)),
-          if (examInfo.publishTime != null)
-            _buildExamInfoRow('发布时间', examInfo.publishTime!),
+          if (examInfo.publishTime != null) _buildExamInfoRow('发布时间', examInfo.publishTime!),
           if (examInfo.deadlineTime != null)
-            _buildExamInfoRow(
-              '过期时间',
-              examInfo.deadlineTime!,
-              isHighlight: isExpired,
-            ),
+            _buildExamInfoRow('过期时间', examInfo.deadlineTime!, isHighlight: isExpired),
         ],
       ),
     );
   }
 
   /// 考试信息行
-  Widget _buildExamInfoRow(
-    String label,
-    String value, {
-    bool isHighlight = false,
-  }) {
+  Widget _buildExamInfoRow(String label, String value, {bool isHighlight = false}) {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppConstants.spacingSmall,
@@ -168,19 +156,14 @@ class ExamTestView extends GetView<ExamTestController> {
         children: [
           SizedBox(
             width: 65,
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
-            ),
+            child: Text(label, style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
           ),
           Expanded(
             child: Text(
               value,
               style: TextStyle(
                 fontSize: 14,
-                color: isHighlight
-                    ? const Color(0xFFEF4444)
-                    : const Color(0xFF111827),
+                color: isHighlight ? const Color(0xFFEF4444) : const Color(0xFF111827),
                 fontWeight: isHighlight ? FontWeight.w500 : FontWeight.normal,
               ),
               textAlign: TextAlign.left,
@@ -217,17 +200,10 @@ class ExamTestView extends GetView<ExamTestController> {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(6),
-      ),
+      decoration: BoxDecoration(color: backgroundColor, borderRadius: BorderRadius.circular(6)),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 12,
-          color: textColor,
-          fontWeight: FontWeight.w500,
-        ),
+        style: TextStyle(fontSize: 12, color: textColor, fontWeight: FontWeight.w500),
       ),
     );
   }
@@ -243,9 +219,7 @@ class ExamTestView extends GetView<ExamTestController> {
         decoration: BoxDecoration(
           color: record.score == null
               ? const Color(0xFFFEF3C7) // 阅卷中：黄色背景
-              : (record.isPassed
-                    ? const Color(0xFFE6F7F1)
-                    : const Color(0xFFFEE2E2)),
+              : (record.isPassed ? const Color(0xFFE6F7F1) : const Color(0xFFFEE2E2)),
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text(
@@ -254,9 +228,7 @@ class ExamTestView extends GetView<ExamTestController> {
             fontSize: 11,
             color: record.score == null
                 ? const Color(0xFFD97706) // 阅卷中：橙色文字
-                : (record.isPassed
-                      ? const Color(0xFF22C55E)
-                      : const Color(0xFFF43F5E)),
+                : (record.isPassed ? const Color(0xFF22C55E) : const Color(0xFFF43F5E)),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -296,36 +268,22 @@ class ExamTestView extends GetView<ExamTestController> {
                 if (record.passScore > 0) ...[
                   Text(
                     '/${record.passScore.toInt()}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF9CA3AF),
-                    ),
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
                   ),
                 ],
               ],
             ),
             GestureDetector(
-              onTap: record.score == null
-                  ? null
-                  : () => controller.viewRecordDetail(record),
+              onTap: record.score == null ? null : () => controller.viewRecordDetail(record),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: record.score == null
-                      ? const Color(0xFFD1D5DB)
-                      : const Color(0xFF3C9CFF),
+                  color: record.score == null ? const Color(0xFFD1D5DB) : const Color(0xFF3C9CFF),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Text(
                   '查看详情',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.w500),
                 ),
               ),
             ),
@@ -346,10 +304,7 @@ class ExamTestView extends GetView<ExamTestController> {
         children: [
           SizedBox(
             width: 65,
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
-            ),
+            child: Text(label, style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
           ),
           Expanded(
             child: Text(

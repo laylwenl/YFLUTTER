@@ -1,15 +1,16 @@
-import 'package:flutter/cupertino.dart';
+import 'package:bruno/bruno.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:bruno/bruno.dart';
+
 import '../../../controllers/app_controller.dart';
 import '../../../controllers/auth_controller.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../core/utils/toast_util.dart';
 import '../../../data/providers/user_provider.dart';
-import '../../../widgets/index.dart';
 import '../../../routes/app_pages.dart';
-import '../../../core/utils/app_logger.dart';
+import '../../../widgets/index.dart';
+import '../../../widgets/common_picker/common_single_picker.dart';
 
 /// 我的页面控制器
 class MeController extends GetxController with BottomNavMixin {
@@ -36,6 +37,39 @@ class MeController extends GetxController with BottomNavMixin {
   /// 设置关怀模式
   Future<void> setCareMode(bool value) async {
     await appController.setCareMode(value);
+  }
+
+  /// 获取字体大小级别
+  int get fontSizeLevel => appController.fontSizeLevel.value;
+
+  /// 获取字体大小描述
+  String get fontSizeDescription => appController.fontSizeDescription;
+
+  /// 设置字体大小级别
+  Future<void> setFontSizeLevel(int level) async {
+    await appController.setFontSizeLevel(level);
+  }
+
+  /// 显示字体大小设置选择器
+  void showFontSizeDialog() {
+    final options = [
+      {'label': '小', 'value': 0},
+      {'label': '中', 'value': 1},
+      {'label': '大', 'value': 2},
+      {'label': '特大', 'value': 3},
+    ];
+
+    CommonSinglePicker.show(
+      context: Get.context!,
+      title: '选择字体大小',
+      options: options,
+      selectedValue: fontSizeLevel,
+      onConfirm: (value) async {
+        await setFontSizeLevel(value as int);
+        final label = options.firstWhere((opt) => opt['value'] == value)['label'];
+        ToastUtil.success('字体大小已设置为：$label');
+      },
+    );
   }
 
   /// 修改密码
@@ -77,7 +111,6 @@ class MeController extends GetxController with BottomNavMixin {
         appCode: 'smart_food_safety_wisdom',
         platform: '1',
       );
-
 
       // serverItem 是 Map<String, dynamic>
       final downloadUrl = serverItem['downloadUrl'];
@@ -132,3 +165,4 @@ class MeController extends GetxController with BottomNavMixin {
     );
   }
 }
+

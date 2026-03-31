@@ -17,7 +17,7 @@ class SupplierProvider {
       queryParameters: {
         'pageNum': pageNum,
         'pageSize': pageSize,
-        'name': ?supplierName, // 修改参数名为 name
+        if (supplierName != null) 'name': supplierName,
       },
       parser: (data) => PageData.fromJsonSafe<SupplierModel>(
         data,
@@ -74,10 +74,7 @@ class SupplierProvider {
   /// OCR识别营业执照/证书
   /// [filePath] 文件路径
   /// [ocrType] 证书类型：business-license（营业执照）等
-  Future<Map<String, dynamic>> uploadBusinessLicenseOCR(
-    String filePath,
-    String ocrType,
-  ) async {
+  Future<Map<String, dynamic>> uploadBusinessLicenseOCR(String filePath, String ocrType) async {
     return await _client.uploadFile(
       '/file/upload/ocr',
       filePath: filePath,

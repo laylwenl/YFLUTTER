@@ -1,7 +1,7 @@
 import '../../core/network/api_response.dart';
 import '../../core/network/dio_client.dart';
-import '../models/supplier_model.dart';
 import '../../core/utils/app_logger.dart';
+import '../models/supplier_model.dart';
 
 /// 企业档案相关 API
 class EnterpriseProvider {
@@ -20,9 +20,9 @@ class EnterpriseProvider {
       queryParameters: {
         'pageNum': pageNum,
         'pageSize': pageSize,
-        'name': ?name,
-        'enterpriseStatus': ?enterpriseStatus,
-        'enterpriseType': ?enterpriseType,
+        if (name != null) 'name': name,
+        if (enterpriseStatus != null) 'enterpriseStatus': enterpriseStatus,
+        if (enterpriseType != null) 'enterpriseType': enterpriseType,
       },
       parser: (data) => PageData.fromJsonSafe<SupplierModel>(
         data,
@@ -82,11 +82,7 @@ class EnterpriseProvider {
   }) async {
     return await _client.get<PageData<SupplierModel>>(
       '/trace/enterprise-supplier/suppliers',
-      queryParameters: {
-        'enterpriseId': enterpriseId,
-        'pageNum': pageNum,
-        'pageSize': pageSize,
-      },
+      queryParameters: {'enterpriseId': enterpriseId, 'pageNum': pageNum, 'pageSize': pageSize},
       parser: (data) => PageData.fromJsonSafe<SupplierModel>(
         data,
         SupplierModel.fromJson,
@@ -113,11 +109,7 @@ class EnterpriseProvider {
       },
       parser: (data) {
         if (data is List) {
-          return data
-              .map(
-                (item) => SupplierModel.fromJson(item as Map<String, dynamic>),
-              )
-              .toList();
+          return data.map((item) => SupplierModel.fromJson(item as Map<String, dynamic>)).toList();
         }
         return [];
       },
@@ -125,10 +117,7 @@ class EnterpriseProvider {
   }
 
   /// OCR识别营业执照/证书
-  Future<Map<String, dynamic>> uploadBusinessLicenseOCR(
-    String filePath,
-    String ocrType,
-  ) async {
+  Future<Map<String, dynamic>> uploadBusinessLicenseOCR(String filePath, String ocrType) async {
     return await _client.uploadFile(
       '/file/upload/ocr',
       filePath: filePath,
@@ -148,8 +137,7 @@ class EnterpriseProvider {
             final ids = data
                 .map((item) {
                   if (item is Map<String, dynamic>) {
-                    final enterpriseId =
-                        item['enterpriseId'] as int? ?? item['id'] as int? ?? 0;
+                    final enterpriseId = item['enterpriseId'] as int? ?? item['id'] as int? ?? 0;
                     return enterpriseId;
                   }
                   return 0;
@@ -262,10 +250,7 @@ class EnterpriseProvider {
   }
 
   /// 批量认领企业
-  Future<void> batchClaimEnterprises({
-    required int orgId,
-    required List<int> enterpriseIds,
-  }) async {
+  Future<void> batchClaimEnterprises({required int orgId, required List<int> enterpriseIds}) async {
     await _client.post<void>(
       '/system/org-enterprise/batch',
       data: {'orgId': orgId, 'enterpriseIds': enterpriseIds},
