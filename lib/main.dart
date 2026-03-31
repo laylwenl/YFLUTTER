@@ -25,20 +25,18 @@ import 'app/routes/app_pages.dart';
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
+  // 确保在同一个 Zone 中初始化
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 异步初始化
   await _init();
 
-  // 只在Debug/Profile模式启用FConsole
-  if (kDebugMode || kProfileMode) {
-    runAppWithFConsole(const MyApp(), delegate: MyFConsoleDelegate());
-  } else {
-    runApp(const MyApp());
-  }
+  // 统一使用 runApp（不使用 runAppWithFConsole 避免 Zone 问题）
+  runApp(const MyApp());
 }
 
 /// 初始化应用
 Future<void> _init() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
   // 初始化 fvp - 启用硬件加速，失败时自动降级到软件解码
   fvp.registerWith(
     options: {
@@ -127,13 +125,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 只在Debug/Profile模式显示 FConsole 悬浮窗
-    if (kDebugMode || kProfileMode) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        showConsole();
-      });
-    }
-
     final app = ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
@@ -178,10 +169,16 @@ class MyApp extends StatelessWidget {
       },
     );
 
-    // 只在Debug/Profile模式包裹 ConsoleWidget
+    // 只在Debug/Profile模式包裹 ConsoleWidget 和显示悬浮窗
     if (kDebugMode || kProfileMode) {
+      // 延迟显示悬浮窗
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        showConsole();
+      });
+
       return ConsoleWidget(options: ConsoleOptions(), child: app);
     }
+
     return app;
   }
 }
