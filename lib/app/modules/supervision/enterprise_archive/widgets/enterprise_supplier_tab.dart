@@ -49,7 +49,7 @@ class _EnterpriseSupplierTabState extends State<EnterpriseSupplierTab> {
   Widget build(BuildContext context) {
     return Obx(() {
       if (isLoading.value) {
-        return const Center(child: CircularProgressIndicator());
+        return const CommonLoading(message: '加载中...');
       }
 
       if (supplierList.isEmpty) {

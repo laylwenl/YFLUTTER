@@ -62,7 +62,7 @@ class FoodDetailView extends GetView<FoodDetailController> {
         ),
         body: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
+            return const CommonLoading(message: '加载中...');
           }
 
           final food = controller.foodDetail.value;

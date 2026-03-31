@@ -59,7 +59,7 @@ class ExamPaperView extends GetView<ExamPaperController> {
         ),
         body: Obx(() {
           if (controller.loadingPaper.value) {
-            return const Center(child: CircularProgressIndicator());
+            return const CommonLoading(message: '加载中...');
           }
 
           if (controller.questions.isEmpty) {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 import 'package:get/get.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+import '../../../../widgets/common_loading/common_loading.dart';
 import '../controllers/supervision_location_center_controller.dart';
 
 /// WebView + MineData 地图 Widget
@@ -12,9 +14,7 @@ class FlutterMapWidget extends GetView<SupervisionLocationCenterController> {
     return Obx(() {
       // 如果还在加载位置，显示加载指示器
       if (controller.loading.value) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
+        return const CommonLoading(message: '加载中...');
       }
 
       final lat = controller.latitude.value;
@@ -26,7 +26,7 @@ class FlutterMapWidget extends GetView<SupervisionLocationCenterController> {
       // 只创建一次 WebViewController，存储在 controller 中
       if (controller.webViewController == null) {
         final webViewController = WebViewController();
-        
+
         webViewController
           ..setJavaScriptMode(JavaScriptMode.unrestricted)
           ..setNavigationDelegate(
@@ -49,7 +49,7 @@ class FlutterMapWidget extends GetView<SupervisionLocationCenterController> {
   String _buildMapHtml(double lat, double lon) {
     final latStr = lat.toString();
     final lonStr = lon.toString();
-    
+
     return '''
 <!DOCTYPE html>
 <html lang="en">
@@ -150,4 +150,3 @@ class FlutterMapWidget extends GetView<SupervisionLocationCenterController> {
     ''';
   }
 }
-

@@ -206,7 +206,7 @@ class SupervisionFileManagementController extends GetxController {
             await _downloadAndOpenFile(urls.previewUrl, item.fileName, item.fileCategory);
           }
         },
-        loadingWidget: const Center(child: CircularProgressIndicator()),
+        loadingWidget: const CommonLoading(message: '加载中...'),
       );
     } catch (e) {
       ToastUtil.error('获取预览链接失败: $e');
@@ -428,7 +428,7 @@ class SupervisionFileManagementController extends GetxController {
               finished.value = false;
               await fetchFileList(false);
             },
-            loadingWidget: const Center(child: CircularProgressIndicator()),
+            loadingWidget: const CommonLoading(message: '加载中...'),
           );
         } catch (e) {
           ToastUtil.error('删除失败: $e');
@@ -468,7 +468,7 @@ class SupervisionFileManagementController extends GetxController {
               finished.value = false;
               await fetchFileList(false);
             },
-            loadingWidget: const Center(child: CircularProgressIndicator()),
+            loadingWidget: const CommonLoading(message: '加载中...'),
           );
         } catch (e) {
           ToastUtil.error('批量删除失败: $e');

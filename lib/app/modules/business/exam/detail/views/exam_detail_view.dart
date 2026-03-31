@@ -15,7 +15,7 @@ class ExamDetailView extends GetView<ExamDetailController> {
       appBar: const CommonAppBar(title: '考试详情'),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return const CommonLoading(message: '加载中...');
         }
 
         final result = controller.resultDetail.value;

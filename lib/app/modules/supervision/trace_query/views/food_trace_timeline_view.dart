@@ -16,7 +16,7 @@ class FoodTraceTimelineView extends GetView<FoodTraceTimelineController> {
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
+            return const CommonLoading(message: '加载中...');
           }
 
           final timeline = controller.timeline.value;

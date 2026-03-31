@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../index.dart';
 import 'paginated_selector_controller.dart';
@@ -19,10 +21,7 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text(
-              '确认',
-              style: TextStyle(color: Color(0xFF3C9CFF), fontSize: 16),
-            ),
+            child: const Text('确认', style: TextStyle(color: Color(0xFF3C9CFF), fontSize: 16)),
           ),
         ],
       ),
@@ -32,9 +31,7 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
           children: [
             // 搜索框
             Padding(
-              padding: const EdgeInsets.only(
-                bottom: AppConstants.spacingMedium,
-              ),
+              padding: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
               child: CommonSearchBar(
                 hintText: '请输入名称搜索',
                 backgroundColor: Colors.white,
@@ -52,56 +49,41 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
             Expanded(
               child: Obx(() {
                 if (controller.loading.value && controller.dataList.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const CommonLoading(message: '加载中...');
                 }
 
                 if (controller.dataList.isEmpty) {
                   return const Center(
-                    child: Text(
-                      '暂无数据',
-                      style: TextStyle(color: Color(0xFF999999), fontSize: 14),
-                    ),
+                    child: Text('暂无数据', style: TextStyle(color: Color(0xFF999999), fontSize: 14)),
                   );
                 }
 
                 return Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(
-                      AppConstants.radiusLarge,
-                    ),
+                    borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      AppConstants.radiusLarge,
-                    ),
+                    borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
                     child: NotificationListener<ScrollNotification>(
                       onNotification: (ScrollNotification scrollInfo) {
                         // 当滚动到底部时加载更多
-                        if (scrollInfo.metrics.pixels ==
-                            scrollInfo.metrics.maxScrollExtent) {
+                        if (scrollInfo.metrics.pixels == scrollInfo.metrics.maxScrollExtent) {
                           controller.loadMore();
                         }
                         return false;
                       },
                       child: SingleChildScrollView(
                         child: Column(
-                          children: List.generate(controller.dataList.length, (
-                            index,
-                          ) {
+                          children: List.generate(controller.dataList.length, (index) {
                             final item = controller.dataList[index];
-                            final isLastItem =
-                                index == controller.dataList.length - 1;
+                            final isLastItem = index == controller.dataList.length - 1;
 
                             return Column(
                               children: [
                                 Obx(() {
-                                  final isSelected = controller.isSelected(
-                                    item['id'],
-                                  );
-                                  final isDisabled = controller.isDisabled(
-                                    item['id'],
-                                  );
+                                  final isSelected = controller.isSelected(item['id']);
+                                  final isDisabled = controller.isDisabled(item['id']);
 
                                   return InkWell(
                                     onTap: isDisabled
@@ -147,8 +129,7 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
                                               width: 20,
                                               height: 20,
                                               decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
+                                                borderRadius: BorderRadius.circular(4),
                                                 border: Border.all(
                                                   color: isSelected
                                                       ? const Color(0xFF3C9CFF)
@@ -197,11 +178,7 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
                                     ),
                                   );
                                 }),
-                                if (!isLastItem)
-                                  const Divider(
-                                    height: 1,
-                                    color: Color(0xFFF0F0F0),
-                                  ),
+                                if (!isLastItem) const Divider(height: 1, color: Color(0xFFF0F0F0)),
                               ],
                             );
                           }),
@@ -216,38 +193,27 @@ class PaginatedSelectorView extends GetView<PaginatedSelectorController> {
             Obx(() {
               if (controller.loading.value && controller.dataList.isNotEmpty) {
                 // 正在加载更多
-                return const Padding(
-                  padding: EdgeInsets.all(AppConstants.spacingMedium),
+                return Padding(
+                  padding: const EdgeInsets.all(AppConstants.spacingMedium),
                   child: Center(
                     child: Column(
                       children: [
-                        SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        SizedBox(height: AppConstants.spacingSmall),
-                        Text(
+                        SpinKitThreeBounce(color: Theme.of(context).primaryColor, size: 20.0),
+                        const SizedBox(height: AppConstants.spacingSmall),
+                        const Text(
                           '加载中...',
-                          style: TextStyle(
-                            color: Color(0xFF999999),
-                            fontSize: 14,
-                          ),
+                          style: TextStyle(color: Color(0xFF999999), fontSize: 14),
                         ),
                       ],
                     ),
                   ),
                 );
-              } else if (!controller.hasMore.value &&
-                  controller.dataList.isNotEmpty) {
+              } else if (!controller.hasMore.value && controller.dataList.isNotEmpty) {
                 // 已加载全部数据
                 return Padding(
                   padding: const EdgeInsets.all(AppConstants.spacingMedium),
                   child: Center(
-                    child: Text(
-                      '已加载全部数据',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                    ),
+                    child: Text('已加载全部数据', style: TextStyle(color: Colors.grey[600], fontSize: 14)),
                   ),
                 );
               }

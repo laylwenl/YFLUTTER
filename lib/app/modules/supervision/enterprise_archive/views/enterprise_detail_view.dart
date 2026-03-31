@@ -72,7 +72,7 @@ class EnterpriseDetailView extends GetView<EnterpriseDetailController> {
         ),
         body: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
+            return const CommonLoading(message: '加载中...');
           }
 
           final enterprise = controller.enterpriseDetail.value;

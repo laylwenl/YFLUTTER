@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../index.dart';
 import 'common_selector_controller.dart';
@@ -19,10 +20,7 @@ class CommonSelectorView extends GetView<CommonSelectorController> {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text(
-              '确认',
-              style: TextStyle(color: Color(0xFF3C9CFF), fontSize: 16),
-            ),
+            child: const Text('确认', style: TextStyle(color: Color(0xFF3C9CFF), fontSize: 16)),
           ),
         ],
       ),
@@ -33,9 +31,7 @@ class CommonSelectorView extends GetView<CommonSelectorController> {
             // 搜索框 - 可配置显示
             if (controller.showSearch)
               Padding(
-                padding: const EdgeInsets.only(
-                  bottom: AppConstants.spacingMedium,
-                ),
+                padding: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
                 child: CommonSearchBar(
                   hintText: '请输入名称搜索',
                   backgroundColor: Colors.white,
@@ -51,15 +47,12 @@ class CommonSelectorView extends GetView<CommonSelectorController> {
             Expanded(
               child: Obx(() {
                 if (controller.loading.value) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const CommonLoading(message: '加载中...');
                 }
 
                 if (controller.filteredList.isEmpty) {
                   return const Center(
-                    child: Text(
-                      '暂无数据',
-                      style: TextStyle(color: Color(0xFF999999), fontSize: 14),
-                    ),
+                    child: Text('暂无数据', style: TextStyle(color: Color(0xFF999999), fontSize: 14)),
                   );
                 }
 
@@ -68,91 +61,83 @@ class CommonSelectorView extends GetView<CommonSelectorController> {
                   return Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(
-                        AppConstants.radiusSmall,
-                      ),
+                      borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
                     ),
                     child: SingleChildScrollView(
                       child: Column(
-                        children: List.generate(
-                          controller.filteredList.length,
-                          (index) {
-                            final item = controller.filteredList[index];
-                            final isLastItem =
-                                index == controller.filteredList.length - 1;
+                        children: List.generate(controller.filteredList.length, (index) {
+                          final item = controller.filteredList[index];
+                          final isLastItem = index == controller.filteredList.length - 1;
 
-                            return Column(
-                              children: [
-                                Obx(() {
-                                  final isSelected = controller.isSelected(
-                                    item['id'],
-                                  );
+                          return Column(
+                            children: [
+                              Obx(() {
+                                final isSelected = controller.isSelected(item['id']);
 
-                                  return InkWell(
-                                    onTap: () {
-                                      controller.toggleSelection(item);
-                                    },
-                                    child: Container(
-                                      height: 48,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppConstants.spacingMedium,
-                                      ),
-                                      alignment: Alignment.centerLeft,
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              item['name'] ?? '',
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                color: isSelected
-                                                    ? const Color(0xFF3C9CFF)
-                                                    : const Color(0xFF333333),
-                                                fontWeight: isSelected
-                                                    ? FontWeight.w600
-                                                    : FontWeight.normal,
-                                              ),
-                                            ),
-                                          ),
-                                          Container(
-                                            width: 20,
-                                            height: 20,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: isSelected
-                                                    ? const Color(0xFF3C9CFF)
-                                                    : const Color(0xFFCCCCCC),
-                                                width: 2,
-                                              ),
+                                return InkWell(
+                                  onTap: () {
+                                    controller.toggleSelection(item);
+                                  },
+                                  child: Container(
+                                    height: 48,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppConstants.spacingMedium,
+                                    ),
+                                    alignment: Alignment.centerLeft,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            item['name'] ?? '',
+                                            style: TextStyle(
+                                              fontSize: 16,
                                               color: isSelected
                                                   ? const Color(0xFF3C9CFF)
-                                                  : Colors.transparent,
+                                                  : const Color(0xFF333333),
+                                              fontWeight: isSelected
+                                                  ? FontWeight.w600
+                                                  : FontWeight.normal,
                                             ),
-                                            child: isSelected
-                                                ? const Icon(
-                                                    Icons.circle,
-                                                    size: 10,
-                                                    color: Colors.white,
-                                                  )
-                                                : null,
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                        Container(
+                                          width: 20,
+                                          height: 20,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: isSelected
+                                                  ? const Color(0xFF3C9CFF)
+                                                  : const Color(0xFFCCCCCC),
+                                              width: 2,
+                                            ),
+                                            color: isSelected
+                                                ? const Color(0xFF3C9CFF)
+                                                : Colors.transparent,
+                                          ),
+                                          child: isSelected
+                                              ? const Icon(
+                                                  Icons.circle,
+                                                  size: 10,
+                                                  color: Colors.white,
+                                                )
+                                              : null,
+                                        ),
+                                      ],
                                     ),
-                                  );
-                                }),
-                                if (!isLastItem)
-                                  const Divider(
-                                    height: 1,
-                                    color: Color(0xFFF0F0F0),
-                                    indent: 0,
-                                    endIndent: 0,
                                   ),
-                              ],
-                            );
-                          },
-                        ),
+                                );
+                              }),
+                              if (!isLastItem)
+                                const Divider(
+                                  height: 1,
+                                  color: Color(0xFFF0F0F0),
+                                  indent: 0,
+                                  endIndent: 0,
+                                ),
+                            ],
+                          );
+                        }),
                       ),
                     ),
                   );
@@ -162,25 +147,18 @@ class CommonSelectorView extends GetView<CommonSelectorController> {
                 return Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(
-                      AppConstants.radiusSmall,
-                    ),
+                    borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
                   ),
                   child: SingleChildScrollView(
                     child: Column(
-                      children: List.generate(controller.filteredList.length, (
-                        index,
-                      ) {
+                      children: List.generate(controller.filteredList.length, (index) {
                         final item = controller.filteredList[index];
-                        final isLastItem =
-                            index == controller.filteredList.length - 1;
+                        final isLastItem = index == controller.filteredList.length - 1;
 
                         return Column(
                           children: [
                             Obx(() {
-                              final isSelected = controller.isSelected(
-                                item['id'],
-                              );
+                              final isSelected = controller.isSelected(item['id']);
 
                               return InkWell(
                                 onTap: () {
@@ -212,9 +190,7 @@ class CommonSelectorView extends GetView<CommonSelectorController> {
                                         width: 20,
                                         height: 20,
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            4,
-                                          ),
+                                          borderRadius: BorderRadius.circular(4),
                                           border: Border.all(
                                             color: isSelected
                                                 ? const Color(0xFF3C9CFF)
@@ -226,11 +202,7 @@ class CommonSelectorView extends GetView<CommonSelectorController> {
                                               : Colors.transparent,
                                         ),
                                         child: isSelected
-                                            ? const Icon(
-                                                Icons.check,
-                                                size: 14,
-                                                color: Colors.white,
-                                              )
+                                            ? const Icon(Icons.check, size: 14, color: Colors.white)
                                             : null,
                                       ),
                                     ],

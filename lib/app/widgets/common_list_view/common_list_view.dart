@@ -1,19 +1,26 @@
-import 'package:food_app/app/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:food_app/app/core/constants/app_constants.dart';
+import 'package:food_app/app/widgets/common_loading/common_loading.dart';
 
 /// 通用列表组件，支持下拉刷新、上拉加载更多
 class CommonListView extends StatefulWidget {
-
   const CommonListView({
-    required this.itemCount, required this.isLoading, required this.isLoadingMore, required this.hasMore, required this.isEmpty, required this.itemBuilder, required this.onRefresh, required this.onLoadMore, super.key,
+    required this.itemCount,
+    required this.isLoading,
+    required this.isLoadingMore,
+    required this.hasMore,
+    required this.isEmpty,
+    required this.itemBuilder,
+    required this.onRefresh,
+    required this.onLoadMore,
+    super.key,
     this.emptyText = '暂无数据',
     this.emptyWidget,
-    this.padding = const EdgeInsets.symmetric(
-      horizontal: AppConstants.spacingMedium,
-    ),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppConstants.spacingMedium),
     this.separator,
     this.showSeparator = false,
   });
+
   /// 列表项总数
   final int itemCount;
 
@@ -67,7 +74,7 @@ class _CommonListViewState extends State<CommonListView> {
 
     // 初始加载状态
     if (widget.isLoading && widget.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const CommonLoading(message: '加载中...');
     }
 
     // 空状态
@@ -82,9 +89,7 @@ class _CommonListViewState extends State<CommonListView> {
         onNotification: (ScrollNotification scrollInfo) {
           // 防止多次触发加载
           if (scrollInfo.metrics.pixels == scrollInfo.metrics.maxScrollExtent) {
-            if (!_isLoadingMoreTriggered &&
-                !widget.isLoadingMore &&
-                widget.hasMore) {
+            if (!_isLoadingMoreTriggered && !widget.isLoadingMore && widget.hasMore) {
               _isLoadingMoreTriggered = true;
               widget.onLoadMore();
               // 延迟重置标志，避免快速重复触发
@@ -103,18 +108,12 @@ class _CommonListViewState extends State<CommonListView> {
                         vertical: AppConstants.spacingMedium,
                       ))
                   .copyWith(
-                    bottom:
-                        (widget.padding?.bottom ?? AppConstants.spacingMedium) +
-                        bottomPadding,
+                    bottom: (widget.padding?.bottom ?? AppConstants.spacingMedium) + bottomPadding,
                   ),
-          itemCount:
-              widget.itemCount +
-              (widget.isLoadingMore ? 1 : 0) +
-              (widget.hasMore ? 0 : 1),
+          itemCount: widget.itemCount + (widget.isLoadingMore ? 1 : 0) + (widget.hasMore ? 0 : 1),
           separatorBuilder: (context, index) {
             // 最后一项不显示分割线
-            if (index ==
-                widget.itemCount - 1 + (widget.isLoadingMore ? 1 : 0)) {
+            if (index == widget.itemCount - 1 + (widget.isLoadingMore ? 1 : 0)) {
               return const SizedBox.shrink();
             }
             return widget.separator ?? const SizedBox.shrink();
@@ -123,32 +122,9 @@ class _CommonListViewState extends State<CommonListView> {
             // 加载更多指示器
             if (index == widget.itemCount) {
               if (widget.isLoadingMore) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: AppConstants.spacingMedium,
-                  ),
-                  child: Center(
-                    child: Column(
-                      children: [
-                        CircularProgressIndicator(),
-                        SizedBox(height: AppConstants.spacingMedium),
-                        Text('加载中...'),
-                      ],
-                    ),
-                  ),
-                );
+                return const ListLoadingMore();
               } else if (!widget.hasMore) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppConstants.spacingMedium,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '已加载全部数据',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                    ),
-                  ),
-                );
+                return const ListLoadingFinished();
               }
               return const SizedBox.shrink();
             }

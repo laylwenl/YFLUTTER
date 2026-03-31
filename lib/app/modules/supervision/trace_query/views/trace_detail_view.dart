@@ -31,7 +31,7 @@ class TraceDetailView extends GetView<TraceDetailController> {
         return Container(
           color: Colors.white,
           padding: const EdgeInsets.all(AppConstants.spacingMedium),
-          child: const Center(child: CircularProgressIndicator()),
+          child: const CommonLoading(message: '加载中...'),
         );
       }
 

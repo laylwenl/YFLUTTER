@@ -79,7 +79,7 @@ class SupplierDetailView extends GetView<SupplierDetailController> {
           ),
           body: Obx(() {
             if (controller.isLoading.value) {
-              return const Center(child: CircularProgressIndicator());
+              return const CommonLoading(message: '加载中...');
             }
 
             if (controller.supplierDetail.value == null) {

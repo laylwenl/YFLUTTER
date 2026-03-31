@@ -46,7 +46,7 @@ class PurchaseDetailView extends GetView<PurchaseDetailController> {
         ),
         body: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
+            return const CommonLoading(message: '加载中...');
           }
 
           final purchase = controller.purchaseDetail.value;

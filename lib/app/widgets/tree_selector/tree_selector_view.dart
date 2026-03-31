@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_fancy_tree_view/flutter_fancy_tree_view.dart';
 import 'package:get/get.dart';
+
 import '../../core/constants/app_constants.dart';
 import '../index.dart';
 import 'tree_selector_controller.dart';
@@ -20,10 +21,7 @@ class TreeSelectorView extends GetView<TreeSelectorController> {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text(
-              '确认',
-              style: TextStyle(color: Color(0xFF3C9CFF), fontSize: 16),
-            ),
+            child: const Text('确认', style: TextStyle(color: Color(0xFF3C9CFF), fontSize: 16)),
           ),
         ],
       ),
@@ -34,9 +32,7 @@ class TreeSelectorView extends GetView<TreeSelectorController> {
             // 搜索框 - 可配置显示
             if (controller.showSearch)
               Padding(
-                padding: const EdgeInsets.only(
-                  bottom: AppConstants.spacingMedium,
-                ),
+                padding: const EdgeInsets.only(bottom: AppConstants.spacingMedium),
                 child: CommonSearchBar(
                   hintText: '请输入名称搜索',
                   backgroundColor: Colors.white,
@@ -54,24 +50,19 @@ class TreeSelectorView extends GetView<TreeSelectorController> {
             Expanded(
               child: Obx(() {
                 if (controller.loading.value) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const CommonLoading(message: '加载中...');
                 }
 
                 if (controller.filteredRoots.isEmpty) {
                   return const Center(
-                    child: Text(
-                      '暂无数据',
-                      style: TextStyle(color: Color(0xFF999999), fontSize: 14),
-                    ),
+                    child: Text('暂无数据', style: TextStyle(color: Color(0xFF999999), fontSize: 14)),
                   );
                 }
 
                 return Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(
-                      AppConstants.radiusSmall,
-                    ),
+                    borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
                   ),
                   child: AnimatedTreeView<TreeNodeData>(
                     treeController: controller.treeController,
@@ -100,10 +91,7 @@ class TreeSelectorView extends GetView<TreeSelectorController> {
       return InkWell(
         onTap: () => controller.toggleSelection(node),
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppConstants.spacingSmall,
-            vertical: 8,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingSmall, vertical: 8),
           child: Row(
             children: [
               // 缩进
@@ -116,9 +104,7 @@ class TreeSelectorView extends GetView<TreeSelectorController> {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     child: Icon(
-                      isExpanded
-                          ? Icons.keyboard_arrow_down
-                          : Icons.keyboard_arrow_right,
+                      isExpanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_right,
                       size: 20,
                       color: const Color(0xFF666666),
                     ),
@@ -133,12 +119,8 @@ class TreeSelectorView extends GetView<TreeSelectorController> {
                   node.name,
                   style: TextStyle(
                     fontSize: 16,
-                    color: selectState > 0
-                        ? const Color(0xFF3C9CFF)
-                        : const Color(0xFF333333),
-                    fontWeight: selectState > 0
-                        ? FontWeight.w600
-                        : FontWeight.normal,
+                    color: selectState > 0 ? const Color(0xFF3C9CFF) : const Color(0xFF333333),
+                    fontWeight: selectState > 0 ? FontWeight.w600 : FontWeight.normal,
                   ),
                 ),
               ),
@@ -162,9 +144,7 @@ class TreeSelectorView extends GetView<TreeSelectorController> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(4),
           border: Border.all(
-            color: selectState > 0
-                ? const Color(0xFF3C9CFF)
-                : const Color(0xFFCCCCCC),
+            color: selectState > 0 ? const Color(0xFF3C9CFF) : const Color(0xFFCCCCCC),
             width: 2,
           ),
           color: selectState > 0 ? const Color(0xFF3C9CFF) : Colors.transparent,
@@ -183,16 +163,12 @@ class TreeSelectorView extends GetView<TreeSelectorController> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: selectState > 0
-                ? const Color(0xFF3C9CFF)
-                : const Color(0xFFCCCCCC),
+            color: selectState > 0 ? const Color(0xFF3C9CFF) : const Color(0xFFCCCCCC),
             width: 2,
           ),
           color: selectState > 0 ? const Color(0xFF3C9CFF) : Colors.transparent,
         ),
-        child: selectState > 0
-            ? const Icon(Icons.circle, size: 10, color: Colors.white)
-            : null,
+        child: selectState > 0 ? const Icon(Icons.circle, size: 10, color: Colors.white) : null,
       );
     }
   }

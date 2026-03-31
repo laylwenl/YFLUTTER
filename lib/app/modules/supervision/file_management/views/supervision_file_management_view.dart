@@ -344,7 +344,7 @@ class SupervisionFileManagementView
   Widget _buildFileList() {
     return Obx(() {
       if (controller.loading.value && controller.fileList.isEmpty) {
-        return const Center(child: CircularProgressIndicator());
+        return const CommonLoading(message: '加载中...');
       }
 
       if (controller.fileList.isEmpty) {
