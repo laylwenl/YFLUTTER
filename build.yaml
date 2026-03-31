@@ -1,0 +1,8 @@
+targets:
+  $default:
+    builders:
+      envied_generator|envied:
+        options:
+          # 允许通过 CLI 覆盖 .env 文件路径
+          # 使用方法：dart run build_runner build --define=envied_generator:envied=path=.env.prod
+          override: true

@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
-import '../config/env_config.dart';
+import '../config/env.dart';
 import 'api_exception.dart';
 import 'api_response.dart';
 import 'interceptors/auth_interceptor.dart';
@@ -12,9 +12,9 @@ class DioClient {
   DioClient._internal() {
     _dio = Dio(
       BaseOptions(
-        baseUrl: EnvConfig.baseUrl,
-        connectTimeout: const Duration(milliseconds: EnvConfig.connectTimeout),
-        receiveTimeout: const Duration(milliseconds: EnvConfig.receiveTimeout),
+        baseUrl: Env.baseUrl,
+        connectTimeout: const Duration(milliseconds: Env.connectTimeout),
+        receiveTimeout: const Duration(milliseconds: Env.receiveTimeout),
         headers: {'Accept': 'application/json'},
       ),
     );
@@ -22,7 +22,7 @@ class DioClient {
     // 添加拦截器
     _dio.interceptors.addAll([
       if (kDebugMode || kProfileMode) FConsoleInterceptor(), // 只在测试包启用
-      if (EnvConfig.enableLog)
+      if (Env.enableLog)
         PrettyDioLogger(
           requestHeader: true,
           requestBody: true,
@@ -191,8 +191,8 @@ class DioClient {
       // 对于预签名 URL，使用独立的 Dio 实例，不添加任何拦截器
       final plainDio = Dio(
         BaseOptions(
-          connectTimeout: const Duration(milliseconds: EnvConfig.connectTimeout),
-          receiveTimeout: const Duration(milliseconds: EnvConfig.receiveTimeout),
+          connectTimeout: const Duration(milliseconds: Env.connectTimeout),
+          receiveTimeout: const Duration(milliseconds: Env.receiveTimeout),
         ),
       );
 

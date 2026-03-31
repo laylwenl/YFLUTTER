@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../core/config/env_config.dart';
+
+import '../../../core/config/env.dart';
 import '../../../core/constants/app_constants.dart';
 
 /// 认证拦截器
@@ -15,10 +16,7 @@ class AuthInterceptor extends Interceptor {
   ];
 
   @override
-  void onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     // 检查是否需要跳过认证（用于预签名 URL）
     if (options.extra['skipAuth'] == true) {
       handler.next(options);
@@ -34,8 +32,8 @@ class AuthInterceptor extends Interceptor {
       final token = prefs.getString(AppConstants.keyAccessToken);
 
       if (token != null && token.isNotEmpty) {
-        final authHeader = '${EnvConfig.tokenPrefix} $token';
-        options.headers[EnvConfig.authHeaderKey] = authHeader;
+        const authHeader = '${Env.tokenPrefix} $token';
+        options.headers[Env.authHeaderKey] = authHeader;
       }
     }
 
@@ -47,7 +45,7 @@ class AuthInterceptor extends Interceptor {
     // 处理 401 错误
     if (err.response?.statusCode == 401) {
       // Token 过期，尝试刷新
-      if (EnvConfig.enableDoubleToken) {
+      if (Env.enableDoubleToken) {
         // 双Token模式：尝试刷新Token
         final refreshed = await _tryRefreshToken();
         if (refreshed) {
@@ -82,7 +80,7 @@ class AuthInterceptor extends Interceptor {
       // 调用刷新Token接口
       final dio = Dio();
       final response = await dio.post(
-        '${EnvConfig.baseUrl}/auth/refresh-token',
+        '${Env.baseUrl}/auth/refresh-token',
         data: {'refreshToken': refreshToken},
       );
 
@@ -93,8 +91,7 @@ class AuthInterceptor extends Interceptor {
 
         // 保存新Token
         await prefs.setString(AppConstants.keyAccessToken, newAccessToken);
-        final expireTime =
-            DateTime.now().millisecondsSinceEpoch + accessExpiresIn * 1000;
+        final expireTime = DateTime.now().millisecondsSinceEpoch + accessExpiresIn * 1000;
         await prefs.setInt(AppConstants.keyAccessTokenExpireTime, expireTime);
 
         return true;
@@ -108,10 +105,7 @@ class AuthInterceptor extends Interceptor {
 
   /// 重试请求
   Future<Response> _retry(RequestOptions requestOptions) async {
-    final options = Options(
-      method: requestOptions.method,
-      headers: requestOptions.headers,
-    );
+    final options = Options(method: requestOptions.method, headers: requestOptions.headers);
 
     final dio = Dio();
     return dio.request(
