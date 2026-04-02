@@ -1,0 +1,124 @@
+<div class="card">
+    <h3>🎨 主题系统</h3>
+    <p>YFlutter 提供完整的主题系统，支持亮色/暗色模式切换，所有组件自动适配。</p>
+</div>
+
+<div class="card">
+    <h3>🔧 配置主题</h3>
+    <pre class="code">MaterialApp.router(
+  theme: AppTheme.lightTheme,
+  darkTheme: AppTheme.darkTheme,
+  themeMode: ThemeMode.system, // system | light | dark
+  routerConfig: AppRouter.router,
+);</pre>
+</div>
+
+<div class="card">
+    <h3>🎯 使用主题</h3>
+
+    <h4>获取主题数据</h4>
+    <pre class="code">final theme = Theme.of(context);
+final isDark = theme.brightness == Brightness.dark;
+final primaryColor = theme.colorScheme.primary;
+final textTheme = theme.textTheme;</pre>
+
+    <h4>使用设计令牌</h4>
+    <pre class="code">Container(
+  color: isDark ? YDesignTokens.darkCard : YDesignTokens.card,
+  child: Text(
+    'Hello',
+    style: TextStyle(
+      color: isDark 
+          ? YDesignTokens.darkTextBody 
+          : YDesignTokens.textBody,
+    ),
+  ),
+);</pre>
+</div>
+
+<div class="card">
+    <h3>🌓 主题切换</h3>
+    <p>使用 Riverpod Provider 管理主题状态：</p>
+    <pre class="code">@riverpod
+class ThemeNotifier extends _$ThemeNotifier {
+  @override
+  ThemeMode build() {
+    final isDark = storage.getBool(StorageKeys.isDarkMode) ?? false;
+    return isDark ? ThemeMode.dark : ThemeMode.light;
+  }
+
+  void toggle() {
+    final isDark = state == ThemeMode.dark;
+    state = isDark ? ThemeMode.light : ThemeMode.dark;
+    storage.setBool(StorageKeys.isDarkMode, !isDark);
+  }
+  
+  void setThemeMode(ThemeMode mode) {
+    state = mode;
+    storage.setBool(StorageKeys.isDarkMode, mode == ThemeMode.dark);
+  }
+}</pre>
+
+    <h4>在 UI 中切换</h4>
+    <pre class="code">YButton(
+  text: '切换主题',
+  onPressed: () {
+    ref.read(themeNotifierProvider.notifier).toggle();
+  },
+)</pre>
+</div>
+
+<div class="card">
+    <h3>🎨 设计令牌</h3>
+    <p>YDesignTokens 提供统一的设计变量：</p>
+
+    <h4>颜色</h4>
+    <pre class="code">// 品牌色
+YDesignTokens.primary
+YDesignTokens.success
+YDesignTokens.warning
+YDesignTokens.error
+
+// 文本色
+YDesignTokens.textTitle
+YDesignTokens.textBody
+YDesignTokens.textSecondary
+YDesignTokens.textDisabled
+
+// 背景色
+YDesignTokens.background
+YDesignTokens.card
+YDesignTokens.divider</pre>
+
+    <h4>间距</h4>
+    <pre class="code">YDesignTokens.spacing4   // 4.0
+YDesignTokens.spacing8   // 8.0
+YDesignTokens.spacing12  // 12.0
+YDesignTokens.spacing16  // 16.0
+YDesignTokens.spacing24  // 24.0</pre>
+
+    <h4>圆角</h4>
+    <pre class="code">YDesignTokens.radiusSmall   // 4.0
+YDesignTokens.radiusMedium  // 8.0
+YDesignTokens.radiusLarge   // 12.0</pre>
+</div>
+
+<div class="card">
+    <h3>📝 自定义主题</h3>
+    <p>在 <span class="inline-code">lib/app/core/theme/app_theme.dart</span> 中自定义主题：</p>
+    <pre class="code">static ThemeData get lightTheme {
+  return ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    colorScheme: ColorScheme.light(
+      primary: YDesignTokens.primary,
+      secondary: YDesignTokens.success,
+    ),
+    scaffoldBackgroundColor: YDesignTokens.background,
+    appBarTheme: AppBarTheme(
+      backgroundColor: YDesignTokens.card,
+      elevation: 0,
+    ),
+  );
+}</pre>
+</div>

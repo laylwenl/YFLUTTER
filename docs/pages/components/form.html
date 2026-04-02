@@ -1,0 +1,52 @@
+<div class="card">
+    <h3>📝 YForm 表单</h3>
+    <p>表单组件用于收集数据，支持统一验证、提交回调及自适应间距控制。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础表单：使用 GlobalKey 进行整体验证
+final _formKey = GlobalKey&lt;FormState&gt;();
+
+YForm(
+  formKey: _formKey,
+  spacing: 12,
+  children: [
+    YInput(
+      label: '账户名',
+      isRequired: true,
+      validator: (v) =&gt; v?.isEmpty ?? true ? '请输入账户' : null,
+    ),
+    YInput(
+      label: '密码',
+      obscureText: true,
+      isRequired: true,
+    ),
+    YButton(
+      text: '登录',
+      onPressed: () {
+        if (_formKey.currentState?.validate() ?? false) {
+          // 提交处理
+        }
+      },
+    ),
+  ],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>formKey</td><td>GlobalKey&lt;FormState&gt;</td><td>必填</td><td>表单全局 Key，用于验证</td></tr>
+            <tr><td>spacing</td><td>double</td><td>12.0</td><td>子组件垂直间距</td></tr>
+            <tr><td>children</td><td>List&lt;Widget&gt;</td><td>必填</td><td>表单子项列表</td></tr>
+            <tr><td>padding</td><td>EdgeInsets</td><td>-</td><td>表单内边距</td></tr>
+        </tbody>
+    </table>
+</div>

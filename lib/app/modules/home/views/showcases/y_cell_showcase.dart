@@ -18,11 +18,20 @@ class YCellShowcase extends StatelessWidget {
             onTap: () => YToast.show(context, message: '点击了单元格'),
           ),
           codeSnippet: '''
+// 基础单元格：常用于设置页或个人中心
 YCell(
-  title: '单元格',
-  note: '内容',
-  onTap: () => YToast.show(context, message: '点击了单元格'),
-)
+  title: '个人资料',
+  value: '查看详情',
+  isLink: true,
+  onClick: () => print('进入中心'),
+),
+
+// 带图标和额外内容的单元格
+YCell(
+  title: '系统通知',
+  icon: Icons.notifications,
+  extra: YBadge(dot: true), // 在右侧显示红点
+),
 ''',
           params: const {
             'title': 'String - 左侧标题 (必填)',

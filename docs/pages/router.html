@@ -1,0 +1,151 @@
+<div class="card">
+    <h3>🧭 路由系统（GoRouter）</h3>
+    <p>YFlutter 使用 GoRouter 实现声明式路由，支持路由守卫、参数传递、深度链接等功能。</p>
+</div>
+
+<div class="card">
+    <h3>🔧 路由配置</h3>
+    <pre class="code">static final router = GoRouter(
+  initialLocation: '/login',
+  routes: [
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => const LoginView(),
+    ),
+    GoRoute(
+      path: '/home',
+      builder: (context, state) => const HomeView(),
+    ),
+    GoRoute(
+      path: '/component-detail/:name',
+      builder: (context, state) {
+        final name = state.pathParameters['name'] ?? '';
+        return ComponentDetailView(componentName: name);
+      },
+    ),
+  ],
+  redirect: (context, state) {
+    final isLoggedIn = storage.getAccessToken() != null;
+    final isLoggingIn = state.matchedLocation == '/login';
+    
+    if (!isLoggedIn && !isLoggingIn) return '/login';
+    if (isLoggedIn && isLoggingIn) return '/home';
+    
+    return null;
+  },
+);</pre>
+</div>
+
+<div class="card">
+    <h3>🚀 路由跳转</h3>
+
+    <h4>基础跳转</h4>
+    <pre class="code">// 跳转到指定路由
+context.go('/home');
+
+// 带参数跳转
+context.go('/component-detail/YButton');
+
+// 替换当前路由（不可返回）
+context.replace('/login');
+
+// 返回上一页
+context.pop();
+
+// 返回并传递结果
+context.pop(result);</pre>
+
+    <h4>传递参数</h4>
+    <pre class="code">// 路径参数
+context.go('/user/123');
+
+// 查询参数
+context.go('/search?q=flutter&page=1');
+
+// Extra 参数（复杂对象）
+context.push('/detail', extra: {
+  'id': 123,
+  'data': complexObject,
+});</pre>
+
+    <h4>接收参数</h4>
+    <pre class="code">// 在目标页面接收参数
+class DetailView extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    // 路径参数
+    final userId = GoRouterState.of(context).pathParameters['id'];
+    
+    // 查询参数
+    final query = GoRouterState.of(context).uri.queryParameters['q'];
+    
+    // Extra 参数
+    final extra = GoRouterState.of(context).extra as Map?;
+    
+    return Scaffold(body: Text('User: $userId'));
+  }
+}</pre>
+</div>
+
+<div class="card">
+    <h3>🛡️ 路由守卫</h3>
+    <p>在 <span class="inline-code">redirect</span> 回调中实现路由拦截：</p>
+    <pre class="code">redirect: (context, state) {
+  final isLoggedIn = storage.getAccessToken() != null;
+  final isLoggingIn = state.matchedLocation == '/login';
+  
+  // 未登录访问受保护页面 → 跳转登录
+  if (!isLoggedIn && !isLoggingIn) {
+    return '/login';
+  }
+  
+  // 已登录访问登录页 → 跳转首页
+  if (isLoggedIn && isLoggingIn) {
+    return '/home';
+  }
+  
+  return null; // 允许访问
+},</pre>
+</div>
+
+<div class="card">
+    <h3>🔗 嵌套路由</h3>
+    <pre class="code">GoRoute(
+  path: '/settings',
+  builder: (context, state) => SettingsLayout(),
+  routes: [
+    GoRoute(
+      path: 'profile',
+      builder: (context, state) => ProfilePage(),
+    ),
+    GoRoute(
+      path: 'security',
+      builder: (context, state) => SecurityPage(),
+    ),
+  ],
+);</pre>
+    <p>访问路径：<span class="inline-code">/settings/profile</span>、<span class="inline-code">/settings/security</span></p>
+</div>
+
+<div class="card">
+    <h3>🎯 命名路由</h3>
+    <pre class="code">GoRoute(
+  path: '/user/:id',
+  name: 'user-detail',
+  builder: (context, state) => UserDetailView(),
+);
+
+// 使用命名路由跳转
+context.goNamed('user-detail', pathParameters: {'id': '123'});</pre>
+</div>
+
+<div class="card">
+    <h3>📝 最佳实践</h3>
+    <ul>
+        <li>使用命名路由提高可维护性</li>
+        <li>在 <span class="inline-code">redirect</span> 中集中处理权限验证</li>
+        <li>避免在 <span class="inline-code">build</span> 方法中直接调用 <span class="inline-code">context.go</span></li>
+        <li>使用 <span class="inline-code">extra</span> 传递复杂对象</li>
+        <li>合理使用嵌套路由组织页面层级</li>
+    </ul>
+</div>

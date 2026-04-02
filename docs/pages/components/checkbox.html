@@ -1,0 +1,48 @@
+<div class="card">
+    <h3>✅ YCheckbox 复选框</h3>
+    <p>用于多项选择场景，支持基础形态、分组控制以及单元格样式集成。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 单个复选框
+bool _checked = false;
+YCheckbox(
+  label: '同意用户协议',
+  value: _checked,
+  onChanged: (v) => setState(() => _checked = v),
+),
+
+// 禁用状态
+YCheckbox(
+  label: '禁用选项',
+  value: true,
+  disabled: true,
+),
+
+// 自定义颜色和形状
+YCheckbox(
+  value: true,
+  activeColor: YDesignTokens.success,
+  shape: BoxShape.circle,
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>value</td><td>bool</td><td>必填</td><td>当前是否选中</td></tr>
+            <tr><td>label</td><td>String?</td><td>-</td><td>右侧显示的文本标签</td></tr>
+            <tr><td>disabled</td><td>bool</td><td>false</td><td>是否禁用交互</td></tr>
+            <tr><td>activeColor</td><td>Color?</td><td>primary</td><td>选中时的激活颜色</td></tr>
+            <tr><td>shape</td><td>BoxShape</td><td>rectangle</td><td>复选框形状</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;bool&gt;?</td><td>-</td><td>选中状态改变回调</td></tr>
+        </tbody>
+    </table>
+</div>

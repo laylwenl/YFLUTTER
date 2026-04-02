@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 统一选择器组件
-/// 参考 Bruno / TDesign 规范，由底部弹窗 + CupertinoPicker 构成
+/// 由底部弹窗 + CupertinoPicker 构成
 class YPicker {
   YPicker._();
 
@@ -40,16 +41,22 @@ class YPicker {
                   children: [
                     GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
-                      child: const Text('取消', style: TextStyle(color: YDesignTokens.textSecondary, fontSize: 16)),
+                      child: const Text('取消',
+                          style: TextStyle(color: YDesignTokens.textSecondary, fontSize: 16)),
                     ),
                     if (title != null)
-                      Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      Text(title,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     GestureDetector(
                       onTap: () {
                         onConfirm(selectedIndex);
                         Navigator.of(context).pop();
                       },
-                      child: const Text('确定', style: TextStyle(color: YDesignTokens.primary, fontSize: 16, fontWeight: FontWeight.w600)),
+                      child: const Text('确定',
+                          style: TextStyle(
+                              color: YDesignTokens.primary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600)),
                     ),
                   ],
                 ),
@@ -61,7 +68,15 @@ class YPicker {
                   itemExtent: 44,
                   scrollController: FixedExtentScrollController(initialItem: initialIndex),
                   onSelectedItemChanged: (index) => selectedIndex = index,
-                  children: options.map((opt) => Center(child: Text(opt, style: TextStyle(fontSize: 18, color: isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody)))).toList(),
+                  children: options
+                      .map((opt) => Center(
+                          child: Text(opt,
+                              style: TextStyle(
+                                  fontSize: 18,
+                                  color: isDark
+                                      ? YDesignTokens.darkTextBody
+                                      : YDesignTokens.textBody))))
+                      .toList(),
                 ),
               ),
             ],
@@ -106,7 +121,8 @@ class YDatePicker {
                   children: [
                     GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
-                      child: const Text('取消', style: TextStyle(color: YDesignTokens.textSecondary, fontSize: 16)),
+                      child: const Text('取消',
+                          style: TextStyle(color: YDesignTokens.textSecondary, fontSize: 16)),
                     ),
                     const Text('选择日期', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     GestureDetector(
@@ -114,7 +130,11 @@ class YDatePicker {
                         onConfirm(selectedDate);
                         Navigator.of(context).pop();
                       },
-                      child: const Text('确定', style: TextStyle(color: YDesignTokens.primary, fontSize: 16, fontWeight: FontWeight.w600)),
+                      child: const Text('确定',
+                          style: TextStyle(
+                              color: YDesignTokens.primary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600)),
                     ),
                   ],
                 ),

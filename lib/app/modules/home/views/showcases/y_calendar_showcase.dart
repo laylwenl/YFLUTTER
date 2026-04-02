@@ -42,14 +42,6 @@ class YCalendarShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
-// 单选
-YCalendarPicker.showSingleCalendar(
-  context: context,
-  onConfirm: (date) { ... },
-);
-
-// 范围
-YCalendarPicker.showRangeCalendar(
   context: context,
   onConfirm: (start, end) { ... },
 );

@@ -46,8 +46,28 @@ Column(
             ],
           ),
           codeSnippet: '''
-YDivider(text: '居中文字'),
-YDivider(text: 'NOTICE', color: YDesignTokens.warning),
+// 基础分割线
+YDivider(),
+
+// 带文本的分割线 (居中)
+YDivider(text: '分割线内容'),
+
+// 带文本的分割线 (左侧)
+YDivider(
+  text: '左侧标题',
+  contentPlacement: YDividerContentPlacement.left,
+),
+
+// 垂直分割线
+IntrinsicHeight(
+  child: Row(
+    children: [
+      Text('选项一'),
+      YDivider(direction: Axis.vertical),
+      Text('选项二'),
+    ],
+  ),
+),
 ''',
         ),
         ShowcaseSection(

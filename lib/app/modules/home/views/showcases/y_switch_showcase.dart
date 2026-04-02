@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:y_flutter/app/widgets/y_input_number/y_input_number.dart'; // Contains YSwitch
+import 'package:y_flutter/app/widgets/y_switch/y_switch.dart';
+
 import 'shared_showcase.dart';
 
 class YSwitchShowcase extends StatefulWidget {
@@ -33,10 +34,19 @@ class _YSwitchShowcaseState extends State<YSwitchShowcase> {
             ],
           ),
           codeSnippet: '''
+// 基础用法：开关状态受控
+bool _active = true;
 YSwitch(
-  value: _val,
-  onChanged: (v) => setState(() => _val = v),
-)
+  value: _active,
+  onChanged: (v) => setState(() => _active = v),
+),
+
+// 禁用状态
+YSwitch(
+  value: false,
+  disabled: true,
+  onChanged: (_) {},
+),
 ''',
           params: const {
             'value': 'bool - 当前状态',
@@ -44,9 +54,9 @@ YSwitch(
             'isDisabled': 'bool - 是否禁用',
           },
         ),
-        ShowcaseSection(
+        const ShowcaseSection(
           title: '禁用状态',
-          demo: const Row(
+          demo: Row(
             children: [
               YSwitch(value: true, isDisabled: true),
               SizedBox(width: 24),

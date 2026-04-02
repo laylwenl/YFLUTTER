@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 回到顶部组件
-/// 参考 TDesign 规范，当页面滚动距离超过阈值时浮现，点击后平滑滚回顶部。
+/// 当页面滚动距离超过阈值时浮现，点击后平滑滚回顶部
 class YBacktop extends StatefulWidget {
   const YBacktop({
     super.key,
@@ -49,8 +50,8 @@ class _YBactopState extends State<YBacktop> with SingleTickerProviderStateMixin 
   }
 
   void _onScroll() {
-    final shouldShow = widget.controller.hasClients &&
-        widget.controller.offset >= widget.visibilityHeight;
+    final shouldShow =
+        widget.controller.hasClients && widget.controller.offset >= widget.visibilityHeight;
     if (shouldShow != _visible) {
       setState(() => _visible = shouldShow);
       if (shouldShow) {

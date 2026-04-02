@@ -61,13 +61,23 @@ class _YStepperShowcaseState extends State<YStepperShowcase> {
               ),
             ],
           ),
-          codeSnippet: '''YStepper(
+          codeSnippet: '''
+// 基础步进器：用于数量加减
+int _count = 1;
+YStepper(
   value: _count,
   min: 1,
-  max: 99,
-  step: 1,         // 步长
-  onChanged: (v) => setState(() => _count = v),
-)''',
+  max: 10,
+  onChanged: (val) => setState(() => _count = val),
+),
+
+// 禁用状态
+YStepper(
+  value: 5,
+  disabled: true,
+  onChanged: (_) {},
+),
+''',
           params: const {
             'value': 'int — 当前值（必填）',
             'onChanged': 'ValueChanged<int>? — 值改变回调',

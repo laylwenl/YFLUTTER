@@ -2,11 +2,89 @@
 
 一个轻量、规范、基于 **Riverpod + GoRouter** 的 Flutter 工程脚手架。提供完整的基础架构，包括网络层、状态管理、路由、主题、国际化等核心功能。
 
+## � Y-Design 组件库
+
+YFlutter 内置了完整的 Y-Design 组件库，包含 40+ 个常用组件，覆盖基础、布局、导航、数据录入、反馈、数据展示等多个类别。所有组件都支持深色模式，并遵循统一的设计规范。
+
+### 组件分类
+
+**基础组件**
+- YButton - 按钮
+- YIcon - 图标
+- YText - 文本
+- YLink - 链接
+
+**布局组件**
+- YSpace - 间距
+- YDivider - 分割线
+- YGrid (YRow/YCol) - 栅格布局
+- YCard - 卡片
+- YCell - 单元格
+- YCollapse - 折叠面板
+- YAffix - 固钉
+
+**导航组件**
+- YAppBar - 应用栏
+- YTabBar - 底部标签栏
+- YTabs - 标签页
+- YSteps - 步骤条
+- YBreadcrumb - 面包屑导航
+- YMenu - 菜单
+- YDrawer - 抽屉
+- YPagination - 分页器
+- YBackTop - 回到顶部
+
+**数据录入**
+- YInput - 输入框
+- YTextarea - 多行文本输入
+- YInputNumber - 数字输入
+- YCheckbox - 复选框
+- YRadio - 单选框
+- YSwitch - 开关
+- YSlider - 滑块
+- YRate - 评分
+- YSelect - 选择器
+- YCascader - 级联选择
+- YPicker - 选择器
+- YDatePicker - 日期选择
+- YCalendarPicker - 日历选择
+- YSearchBar - 搜索框
+- YStepper - 步进器
+- YForm - 表单
+
+**反馈组件**
+- YToast - 轻提示
+- YLoading - 加载
+- YDialog - 对话框
+- YAlert - 警告提示
+- YNotification - 通知
+- YPopup - 弹出层
+- YPopupMenu - 弹出菜单
+- YResult - 结果页
+- YSkeleton - 骨架屏
+- YFab - 浮动操作按钮
+
+**数据展示**
+- YTag - 标签
+- YBadge - 徽章
+- YAvatar - 头像
+- YEmptyState - 空状态
+- YListView - 列表
+- YSwipeCell - 滑动单元格
+- YNetworkImage - 网络图片
+- YImagePreview - 图片预览
+- YGalleryPreview - 图片画廊
+- YCharts (YLineChart/YBarChart/YPieChart) - 图表
+- YCircularLoading - 环形加载
+- YSectionTitle - 区块标题
+
+详细的组件文档请查看 [lib/app/widgets/README.md](lib/app/widgets/README.md)。
+
 ## 🎯 核心特性
 
 - ✅ **Riverpod 3.0** — 编译时安全、高性能的状态管理方案
 - ✅ **GoRouter 声明式路由** — 强大的路由系统，内置鉴权拦截器
-- ✅ **Y 系列 UI 组件库** — `YAppBar`, `YCard`, `YListView` 等 UI 组件开箱即用
+- ✅ **Y-Design 组件库** — 40+ 个开箱即用的 UI 组件，支持深色模式
 - ✅ **双 Token 认证** — 自动续签逻辑已集成至 Provider 与拦截器
 - ✅ **Dio 高性能网络层** — 专业级 Dio 封装，含重试及统一异常解析
 - ✅ **Freezed 数据模型** — 强类型安全，JSON 序列化全自动生成
@@ -93,10 +171,42 @@ lib/
 
 ### UI 组件
 - YAppBar - 统一应用栏
+- YButton - 按钮组件
 - YCard - 卡片组件
 - YListView - 列表组件
 - YLoading - 加载组件
 - YEmptyState - 空状态组件
+- YAlert - 警告提示组件
+- YDialog - 对话框组件
+- YToast - 轻提示组件
+- YNotification - 通知组件
+- YInput - 输入框组件
+- YTextarea - 多行文本输入组件
+- YCheckbox - 复选框组件
+- YRadio - 单选框组件
+- YSwitch - 开关组件
+- YSelect - 选择器组件
+- YCascader - 级联选择组件
+- YDatePicker - 日期选择器
+- YSlider - 滑块组件
+- YRate - 评分组件
+- YTabs - 标签页组件
+- YSteps - 步骤条组件
+- YBreadcrumb - 面包屑导航组件
+- YTag - 标签组件
+- YBadge - 徽章组件
+- YAvatar - 头像组件
+- YDivider - 分割线组件
+- YSpace - 间距组件
+- YGrid - 栅格布局组件
+- YCollapse - 折叠面板组件
+- YDrawer - 抽屉组件
+- YMenu - 菜单组件
+- YPopup - 弹出层组件
+- YSwipeCell - 滑动单元格组件
+- YFab - 浮动操作按钮
+- YResult - 结果页组件
+- YSkeleton - 骨架屏组件
 - 更多组件持续添加...
 
 ## 🎨 自定义配置

@@ -19,8 +19,21 @@ class YCircularLoadingShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
-YCircularLoading(size: 32),
-YCircularLoading(message: '加载中...', size: 24),
+// 基础圆圈加载自旋：常用于局部加载
+YCircularLoading(),
+
+// 设置自定义颜色和粗细
+YCircularLoading(
+  color: YDesignTokens.primary,
+  strokeWidth: 4,
+  size: 32,
+),
+
+// 带有进度的圆形加载
+YCircularLoading(
+  value: 0.65, // 固定进度显示
+  color: YDesignTokens.success,
+),
 ''',
           params: {
             'message': 'String? - 加载文案',

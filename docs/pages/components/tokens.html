@@ -1,0 +1,210 @@
+<div class="card">
+    <h3>🎨 设计令牌（Design Tokens）</h3>
+    <p>Y-Design 使用统一的设计令牌管理颜色、间距、圆角等样式变量，确保视觉一致性。</p>
+</div>
+
+<div class="card">
+    <h3>🌈 颜色系统</h3>
+
+    <h4>品牌色</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>令牌</th>
+                <th>值</th>
+                <th>用途</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">primary</span></td>
+                <td>#1677FF</td>
+                <td>主色调</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">success</span></td>
+                <td>#52C41A</td>
+                <td>成功状态</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">warning</span></td>
+                <td>#FAAD14</td>
+                <td>警告状态</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">error</span></td>
+                <td>#F5222D</td>
+                <td>错误状态</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h4>文本色</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>令牌</th>
+                <th>亮色模式</th>
+                <th>暗色模式</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">textTitle</span></td>
+                <td>#1A1A1A</td>
+                <td>#FFFFFF</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">textBody</span></td>
+                <td>#595959</td>
+                <td>#E0E0E0</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">textSecondary</span></td>
+                <td>#8C8C8C</td>
+                <td>#A0A0A0</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">textDisabled</span></td>
+                <td>#BFBFBF</td>
+                <td>#666666</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h4>背景色</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>令牌</th>
+                <th>亮色模式</th>
+                <th>暗色模式</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">background</span></td>
+                <td>#F5F5F5</td>
+                <td>#1A1A1A</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">card</span></td>
+                <td>#FFFFFF</td>
+                <td>#2A2A2A</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">divider</span></td>
+                <td>#F0F0F0</td>
+                <td>#3A3A3A</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>📏 间距系统</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>令牌</th>
+                <th>值</th>
+                <th>用途</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">spacing4</span></td>
+                <td>4.0</td>
+                <td>最小间距</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">spacing8</span></td>
+                <td>8.0</td>
+                <td>小间距</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">spacing12</span></td>
+                <td>12.0</td>
+                <td>默认间距</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">spacing16</span></td>
+                <td>16.0</td>
+                <td>中等间距</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">spacing24</span></td>
+                <td>24.0</td>
+                <td>大间距</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">spacing32</span></td>
+                <td>32.0</td>
+                <td>超大间距</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>🔘 圆角系统</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>令牌</th>
+                <th>值</th>
+                <th>用途</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">radiusSmall</span></td>
+                <td>4.0</td>
+                <td>小圆角</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">radiusMedium</span></td>
+                <td>8.0</td>
+                <td>中等圆角</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">radiusLarge</span></td>
+                <td>12.0</td>
+                <td>大圆角</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">radiusCircle</span></td>
+                <td>999.0</td>
+                <td>圆形</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>💻 使用示例</h3>
+    <pre class="code">Container(
+  padding: EdgeInsets.all(YDesignTokens.spacing12),
+  decoration: BoxDecoration(
+    color: YDesignTokens.card,
+    borderRadius: BorderRadius.circular(YDesignTokens.radiusMedium),
+  ),
+  child: Text(
+    'Hello',
+    style: TextStyle(
+      color: YDesignTokens.textBody,
+      fontSize: 14,
+    ),
+  ),
+)</pre>
+</div>
+
+<div class="card">
+    <h3>📝 最佳实践</h3>
+    <ul>
+        <li>始终使用设计令牌，避免硬编码颜色和间距</li>
+        <li>根据主题模式选择对应的颜色令牌</li>
+        <li>使用统一的间距系统保持布局一致</li>
+        <li>自定义组件时也应遵循设计令牌</li>
+    </ul>
+</div>

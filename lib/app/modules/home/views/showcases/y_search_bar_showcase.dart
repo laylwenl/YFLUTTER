@@ -26,10 +26,35 @@ class _YSearchBarShowcaseState extends State<YSearchBarShowcase> {
             onSubmitted: (v) => YToast.show(context, message: '搜索: \$v'),
           ),
           codeSnippet: '''
+// 基础搜索栏：常用于列表页顶部
 YSearchBar(
-  controller: _controller,
-  onChanged: (v) => print(v),
-  onSubmitted: (v) => YToast.show(context, message: v),
+  hintText: '搜索商品名称...',
+  onSearch: (val) => print('搜索关键词: \$val'),
+  onClear: () => print('清除搜索'),
+),
+
+// 始终显示取消按钮
+YSearchBar(
+  showCancel: true,
+  onCancel: () => Navigator.pop(context),
+),
+
+// 基础搜索框，支持即时搜索和提交触发
+YSearchBar(
+  controller: _controller, // 控制文本输入
+  placeholder: '搜索关键词...', // 默认提示词
+  onChanged: (v) {
+    // 监听输入框内容变化，可用于搜索建议
+    print('当前输入: \$v');
+  },
+  onSubmitted: (v) {
+    // 按下 Enter/搜索键时的回调
+    YToast.show(context, message: '开始搜索: \$v');
+  },
+  onCancel: () {
+    // 点击取消按钮（若显示）的回调
+    _controller.clear();
+  },
 )
 ''',
           params: const {

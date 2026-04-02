@@ -40,14 +40,23 @@ class _YCheckboxShowcaseState extends State<YCheckboxShowcase> {
               const YCheckbox(value: true, label: '禁用已选中', isDisabled: true),
             ],
           ),
-          codeSnippet: '''YCheckbox(
+          codeSnippet: '''
+// 基础复选框
+bool _checked = false;
+YCheckbox(
+  label: '同意用户协议',
   value: _checked,
-  label: '选项文字',
-  onChanged: (v) => setState(() => _checked = v),
-)
+  onChanged: (val) => setState(() => _checked = val),
+),
 
-// 禁用
-YCheckbox(value: true, isDisabled: true)''',
+// 禁用状态
+YCheckbox(
+  label: '不可选选项',
+  value: true,
+  disabled: true,
+  onChanged: (_) {},
+),
+''',
           params: const {
             'value': 'bool — 是否选中（必填）',
             'onChanged': 'ValueChanged<bool>? — 状态改变回调',

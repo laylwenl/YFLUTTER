@@ -41,3 +41,11 @@ format:
 
 test:
 	./scripts/test.sh
+
+build-docs-web:
+	@echo "正在编译 Flutter Web 文档预览版..."
+	$(FLUTTER) build web --release --base-href "/docs/flutter_web/"
+	@rm -rf docs/flutter_web
+	@mkdir -p docs/flutter_web
+	@cp -r build/web/* docs/flutter_web/
+	@echo "✅ 编译完成，产物已复制到 docs/flutter_web"

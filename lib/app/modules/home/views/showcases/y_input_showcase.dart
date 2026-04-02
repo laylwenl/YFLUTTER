@@ -47,11 +47,19 @@ class _YInputShowcaseState extends State<YInputShowcase> {
               ),
             ],
           ),
-          codeSnippet: '''YInput(
-  controller: controller,
-  label: '账户名',
-  placeholder: '请输入',
-  prefixIcon: Icon(Icons.person_outline),
+          codeSnippet: '''
+  label: '密码模式',
+  placeholder: '请输入登录密码',
+  obscureText: true, // 开启内容隐藏
+  prefixIcon: Icon(Icons.lock_outline),
+)
+
+// 禁用/只读输入框
+YInput(
+  label: '禁用状态',
+  placeholder: '该输入框目前只读',
+  readOnly: true, // 设置为只读模式
+  prefixIcon: Icon(Icons.block),
 )''',
           params: const {
             'label': 'String? - 标签文字',

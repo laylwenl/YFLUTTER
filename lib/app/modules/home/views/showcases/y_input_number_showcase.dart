@@ -33,13 +33,30 @@ class _YInputNumberShowcaseState extends State<YInputNumberShowcase> {
               ),
             ],
           ),
-          codeSnippet: '''YInputNumber(
+          codeSnippet: '''
+// 基础数字输入框：带加减按钮
+num _val = 10;
+YInputNumber(
   value: _val,
   onChanged: (v) => setState(() => _val = v),
+),
+
+// 限制范围和步长
+YInputNumber(
+  value: 5,
+  min: 1,
+  max: 20,
+  step: 2, // 每次加减 2
+  onChanged: (v) {},
+),
+
+// 浮点数控制
+YInputNumber(
+  value: 10.0,
   min: 0,
   max: 100,
-  step: 0.5,     // 步长
-  precision: 1,  // 小数保留位数
+  step: 0.5,     // 步长：每次加减 0.5
+  precision: 1,  // 小数保留位数：限制输入和显示的小数位
 )''',
           params: const {
             'value': 'double — 当前数值（必填）',

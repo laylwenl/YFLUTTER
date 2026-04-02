@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 固钉组件
-/// 参考 Ant Design 规范，将元素固定在页面或容器的特定位置。
-/// 配合 [scrollController] 监听滚动，超过 [offsetTop] 后触发吸附。
+/// 将元素固定在页面或容器的特定位置
+/// 配合 [scrollController] 监听滚动，超过 [offsetTop] 后触发吸附
 class YAffix extends StatefulWidget {
   const YAffix({
     super.key,
@@ -47,8 +48,7 @@ class _YAffixState extends State<YAffix> {
     bool shouldFix;
     if (widget.offsetBottom != null) {
       final screenHeight = MediaQuery.of(context).size.height;
-      shouldFix = offset.dy + renderBox.size.height >=
-          screenHeight - widget.offsetBottom!;
+      shouldFix = offset.dy + renderBox.size.height >= screenHeight - widget.offsetBottom!;
     } else {
       shouldFix = offset.dy <= widget.offsetTop;
     }

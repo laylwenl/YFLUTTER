@@ -1,0 +1,36 @@
+<div class="card">
+    <h3>💻 YCodeBlock 代码块</h3>
+    <p>专门用于文档和示例展示的代码块组件，支持深色背景、语法高亮感的外观、一键复制功能。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础展示：直接传入代码字符串
+YCodeBlock(
+  code: 'void main() { print("Hello YFlutter"); }',
+),
+
+// 带标题说明的代码块
+YCodeBlock(
+  title: 'pubspec.yaml 配置',
+  code: 'dependencies:\n  y_flutter: any',
+  showCopy: true, // 显示复制按钮
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>code</td><td>String</td><td>必填</td><td>展示的代码文本内容</td></tr>
+            <tr><td>title</td><td>String?</td><td>-</td><td>顶部的标题文字说明</td></tr>
+            <tr><td>showCopy</td><td>bool</td><td>true</td><td>是否显示右侧的一键复制按钮</td></tr>
+            <tr><td>language</td><td>String?</td><td>-</td><td>指定语言（主要用于显示文字标签）</td></tr>
+        </tbody>
+    </table>
+</div>

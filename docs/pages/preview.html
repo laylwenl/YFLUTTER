@@ -1,0 +1,53 @@
+<div class="preview-wrapper">
+    <!-- 左侧介绍和操作提示 -->
+    <div class="preview-sidebar">
+        <div class="preview-info-card">
+            <h3>📱 项目实时预览</h3>
+            <p>演示项目：YFlutter 移动端脚手架。您可以直接在右侧的模拟器中交互，体验完整的 UI 流转。</p>
+        </div>
+
+        <div class="preview-info-card">
+            <h3>💡 操作提示</h3>
+            <ul style="margin: 4px 0 0 16px; font-size: 13px; color: var(--text-secondary);">
+                <li style="margin-bottom: 8px;">使用鼠标滚轮模拟触屏滑动。</li>
+                <li style="margin-bottom: 8px;">内置了完整业务流程演示。</li>
+                <li style="margin-bottom: 8px;">点击左侧菜单可切换到组件文档。</li>
+                <li style="margin-bottom: 0;">建议使用 Chrome 浏览器以获得最佳体验。</li>
+            </ul>
+        </div>
+
+        <div class="preview-info-card" style="flex: 1;">
+            <h3>🛠️ 技术架构</h3>
+            <p style="font-size: 13px;">该预览版由 Flutter Web 编译生成，采用 <strong>IFrame 隔离容器</strong> 技术嵌入，确保与文档系统的样式互不干扰。</p>
+        </div>
+    </div>
+
+    <!-- 右侧预览区 -->
+    <div class="preview-stage">
+        <div class="phone-shell">
+            <!-- 使用 iframe 隔离运行环境 -->
+            <iframe id="flutter_iframe" src="" frameBorder="0" style="width: 100%; height: 100%; background: #fff; visibility: hidden;"></iframe>
+            
+            <!-- 加载状态占位 -->
+            <div id="iframe_loading" style="position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 16px; background: #fff;">
+                <div class="loading-spinner"></div>
+                <div style="color: #8C8C8C; font-size: 13px;">正在启动预览引擎...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.loading-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #1677FF;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>

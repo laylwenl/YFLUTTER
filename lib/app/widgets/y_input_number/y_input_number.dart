@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 数字输入组件
-/// 参考 Ant Design 规范，用于数值录入
+/// 用于数值录入
 class YInputNumber extends StatelessWidget {
   const YInputNumber({
-    super.key,
     required this.value,
     required this.onChanged,
+    super.key,
     this.min,
     this.max,
     this.step = 1,
@@ -47,14 +48,19 @@ class YInputNumber extends StatelessWidget {
             child: Container(
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                border: Border.symmetric(vertical: BorderSide(color: isDark ? YDesignTokens.darkDivider : YDesignTokens.divider, width: 0.5)),
+                border: Border.symmetric(
+                    vertical: BorderSide(
+                        color: isDark ? YDesignTokens.darkDivider : YDesignTokens.divider,
+                        width: 0.5)),
               ),
               child: Text(
                 value.toStringAsFixed(precision),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: isDisabled ? YDesignTokens.textDisabled : (isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody),
+                  color: isDisabled
+                      ? YDesignTokens.textDisabled
+                      : (isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody),
                 ),
               ),
             ),
@@ -76,7 +82,8 @@ class YInputNumber extends StatelessWidget {
     onChanged?.call(newValue);
   }
 
-  Widget _buildButton(BuildContext context, {required IconData icon, required bool isDisabled, required VoidCallback onTap}) {
+  Widget _buildButton(BuildContext context,
+      {required IconData icon, required bool isDisabled, required VoidCallback onTap}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return InkWell(
@@ -88,37 +95,11 @@ class YInputNumber extends StatelessWidget {
         child: Icon(
           icon,
           size: 16,
-          color: isDisabled ? YDesignTokens.textDisabled : (isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody),
+          color: isDisabled
+              ? YDesignTokens.textDisabled
+              : (isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody),
         ),
       ),
-    );
-  }
-}
-
-/// Y-Design 开关组件
-/// 参考 Ant Design 规范，支持多种规格
-class YSwitch extends StatelessWidget {
-  const YSwitch({
-    super.key,
-    required this.value,
-    this.onChanged,
-    this.isDisabled = false,
-  });
-
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-  final bool isDisabled;
-
-  @override
-  Widget build(BuildContext context) {
-    return Switch(
-      value: value,
-      onChanged: isDisabled ? null : onChanged,
-      activeColor: Colors.white,
-      activeTrackColor: YDesignTokens.primary,
-      inactiveThumbColor: Colors.white,
-      inactiveTrackColor: YDesignTokens.textDisabled,
-      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     );
   }
 }

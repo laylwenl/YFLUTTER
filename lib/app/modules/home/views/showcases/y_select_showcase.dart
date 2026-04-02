@@ -24,11 +24,16 @@ class _YSelectShowcaseState extends State<YSelectShowcase> {
             onChanged: (v) => setState(() => _selected = v),
           ),
           codeSnippet: '''
+// 基础单选下拉框
+String _selected = '1';
 YSelect(
-  options: ['选项一', '选项二', '选项三'],
   value: _selected,
-  onChanged: (v) => setState(() => _selected = v),
-)
+  options: const [
+    YSelectOption(label: '选项一', value: '1'),
+    YSelectOption(label: '选项二', value: '2'),
+  ],
+  onChanged: (v) => setState(() => _selected = v!),
+),
 ''',
           params: const {
             'options': 'List<String> - 选项列表 (必填)',

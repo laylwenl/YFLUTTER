@@ -54,14 +54,17 @@ class _YStepsShowcaseState extends State<YStepsShowcase> {
               ),
             ],
           ),
-          codeSnippet: '''YSteps(
-  current: _currentStep, // 受控，结合按钮切换
+          codeSnippet: '''
+// 基础横向步骤条
+YSteps(
+  current: 1, // 当前进行到的步骤索引 (从 0 开始)
   steps: const [
-    YStepItem(title: '步骤一', description: '已完成'),
-    YStepItem(title: '步骤二', description: '进行中'),
-    YStepItem(title: '步骤三', description: '待处理'),
+    YStepItem(title: '提交订单', description: '2024-03-27'),
+    YStepItem(title: '商家接单', description: '正在处理'),
+    YStepItem(title: '配送中', description: '待取货'),
   ],
-)''',
+)
+''',
           params: const {
             'current': 'int — 当前进度索引 (0-indexed)',
             'steps': 'List<YStepItem> — 步骤项列表',
@@ -79,11 +82,29 @@ class _YStepsShowcaseState extends State<YStepsShowcase> {
               YStepItem(title: '配送中', description: '骑手已取货'),
             ],
           ),
-          codeSnippet: '''YSteps(
+          codeSnippet: '''
+// 基础步骤条：用于引导用户完成多步任务
+int _current = 0;
+YSteps(
+  current: _current,
+  steps: const [
+    YStep(title: '提交订单', description: '2024-03-20 10:00'),
+    YStep(title: '支付中', description: '正在调起微信支付...'),
+    YStep(title: '交易完成'),
+  ],
+),
+
+// 垂直方向步骤条
+YSteps(
   current: 1,
   direction: Axis.vertical,
-  steps: [ ... ],
-)''',
+  steps: const [
+    YStep(title: '已下单'),
+    YStep(title: '已出库'),
+    YStep(title: '配送中'),
+  ],
+),
+''',
         ),
       ],
     );

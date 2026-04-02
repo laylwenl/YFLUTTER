@@ -1,0 +1,41 @@
+<div class="card">
+    <h3>📄 YPagination 分页</h3>
+    <p>用于数据量较大的列表展示，支持基础页码、简洁模式及自定义布局。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础分页：显示页码
+YPagination(
+  current: 1,
+  total: 50,
+  pageSize: 10,
+  onChanged: (page) => print('切换到第 \$page 页'),
+),
+
+// 简洁模式：仅显示上/下一页按钮
+YPagination(
+  current: 3,
+  total: 50,
+  mode: YPaginationMode.simple,
+  onChanged: (page) => setState(() => _current = page),
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>current</td><td>int</td><td>1</td><td>当前页码</td></tr>
+            <tr><td>total</td><td>int</td><td>0</td><td>总记录数</td></tr>
+            <tr><td>pageSize</td><td>int</td><td>10</td><td>每页显示的记录数</td></tr>
+            <tr><td>mode</td><td>YPaginationMode</td><td>multi</td><td>分页器模式（全面/简洁）</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;int&gt;?</td><td>-</td><td>页码改变回调</td></tr>
+        </tbody>
+    </table>
+</div>

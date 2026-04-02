@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 布局间距组件
-/// 参考 Ant Design 规范
 class YSpace extends StatelessWidget {
   const YSpace({
     super.key,
@@ -37,9 +37,7 @@ class YSpace extends StatelessWidget {
       spacedChildren.add(children[i]);
       if (i < children.length - 1) {
         spacedChildren.add(
-          direction == Axis.horizontal
-              ? SizedBox(width: size)
-              : SizedBox(height: size),
+          direction == Axis.horizontal ? SizedBox(width: size) : SizedBox(height: size),
         );
       }
     }

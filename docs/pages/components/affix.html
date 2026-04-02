@@ -1,0 +1,36 @@
+<div class="card">
+    <h3>📌 YAffix 固钉</h3>
+    <p>将页面元素固定在特定可视区域，常用于侧边栏、顶部导航或底部操作按钮。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础用法：滚动时固定在顶部
+YAffix(
+  offsetTop: 100, // 距离顶部 100 像素时固定
+  child: YButton(text: '固定在顶部', type: YButtonType.primary),
+),
+
+// 固定在底部
+YAffix(
+  offsetBottom: 20, // 距离底部 20 像素时固定
+  child: YButton(text: '固定在底部', type: YButtonType.success),
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>child</td><td>Widget</td><td>必填</td><td>固定显示的组件内容</td></tr>
+            <tr><td>offsetTop</td><td>double?</td><td>-</td><td>距离窗口顶部偏移量</td></tr>
+            <tr><td>offsetBottom</td><td>double?</td><td>-</td><td>距离窗口底部偏移量</td></tr>
+            <tr><td>onChange</td><td>ValueChanged&lt;bool&gt;?</td><td>-</td><td>固定状态改变回调</td></tr>
+        </tbody>
+    </table>
+</div>

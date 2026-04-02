@@ -24,10 +24,25 @@ class YAlertShowcase extends StatelessWidget {
               YAlert(message: '发生了一个错误', type: YAlertType.error),
             ],
           ),
-          codeSnippet: '''YAlert(message: '信息', type: YAlertType.info)
-YAlert(message: '成功', type: YAlertType.success)
-YAlert(message: '警告', type: YAlertType.warning)
-YAlert(message: '错误', type: YAlertType.error)''',
+          codeSnippet: '''
+// 展示不同语义类型的警告提示
+YAlert(
+  message: '这是一条成功信息',
+  type: YAlertType.success, // 绿色风格，用于操作成功
+),
+YAlert(
+  message: '请注意此风险',
+  type: YAlertType.warning, // 黄色风格，用于预警提醒
+),
+YAlert(
+  message: '发生了系统错误',
+  type: YAlertType.error, // 红色风格，用于错误提示
+),
+YAlert(
+  message: '系统提示信息',
+  type: YAlertType.info, // 蓝色风格，常规消息提醒
+),
+''',
           params: const {
             'message': 'String — 主要提示文字（必填）',
             'description': 'String? — 补充说明文字',
@@ -52,11 +67,27 @@ YAlert(message: '错误', type: YAlertType.error)''',
               ),
             ],
           ),
-          codeSnippet: '''YAlert(
-  message: '账户安全提醒',
-  description: '补充说明文字...',
+          codeSnippet: '''
+// 基础警告提示：带有图标的提示横幅
+YAlert(
+  title: '这是一条成功提示',
+  type: YAlertType.success,
+),
+
+// 自定义文字和图标
+YAlert(
+  title: '警告提示标题',
+  description: '这里是详细的警告说明文字...',
   type: YAlertType.warning,
-)''',
+),
+
+// 可关闭的警告
+YAlert(
+  title: '可关闭的提示',
+  showClose: true,
+  onClose: () => print('Alert closed'),
+),
+''',
         ),
         ShowcaseSection(
           title: '不显示图标',

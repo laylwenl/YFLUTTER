@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 警告提示组件
-/// 参考 Ant Design 规范，用于页面级的非交互反馈
+/// 用于页面级的非交互反馈
 class YAlert extends StatelessWidget {
   const YAlert({
-    super.key,
     required this.message,
+    super.key,
     this.description,
     this.type = YAlertType.info,
     this.showIcon = true,
@@ -27,25 +28,25 @@ class YAlert extends StatelessWidget {
     switch (type) {
       case YAlertType.info:
         bgColor = YDesignTokens.primaryLight;
-        borderColor = YDesignTokens.primary.withOpacity(0.2);
+        borderColor = YDesignTokens.primary.withValues(alpha: 0.2);
         iconColor = YDesignTokens.primary;
         iconData = Icons.info_rounded;
         break;
       case YAlertType.success:
         bgColor = YDesignTokens.successLight;
-        borderColor = YDesignTokens.success.withOpacity(0.2);
+        borderColor = YDesignTokens.success.withValues(alpha: 0.2);
         iconColor = YDesignTokens.success;
         iconData = Icons.check_circle_rounded;
         break;
       case YAlertType.warning:
         bgColor = YDesignTokens.warningLight;
-        borderColor = YDesignTokens.warning.withOpacity(0.2);
+        borderColor = YDesignTokens.warning.withValues(alpha: 0.2);
         iconColor = YDesignTokens.warning;
         iconData = Icons.warning_rounded;
         break;
       case YAlertType.error:
         bgColor = YDesignTokens.errorLight;
-        borderColor = YDesignTokens.error.withOpacity(0.2);
+        borderColor = YDesignTokens.error.withValues(alpha: 0.2);
         iconColor = YDesignTokens.error;
         iconData = Icons.error_rounded;
         break;
@@ -90,77 +91,6 @@ class YAlert extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Y-Design 结果页组件
-/// 参考 Ant Design 规范，用于展示操作结果
-class YResult extends StatelessWidget {
-  const YResult({
-    super.key,
-    required this.title,
-    this.subTitle,
-    this.icon,
-    this.extra,
-    this.status = YAlertType.success,
-  });
-
-  final String title;
-  final String? subTitle;
-  final Widget? icon;
-  final Widget? extra;
-  final YAlertType status;
-
-  @override
-  Widget build(BuildContext context) {
-    IconData iconData = Icons.check_circle_rounded;
-    Color iconColor = YDesignTokens.success;
-
-    switch (status) {
-      case YAlertType.success:
-        iconData = Icons.check_circle_rounded;
-        iconColor = YDesignTokens.success;
-        break;
-      case YAlertType.error:
-        iconData = Icons.error_rounded;
-        iconColor = YDesignTokens.error;
-        break;
-      case YAlertType.warning:
-        iconData = Icons.warning_rounded;
-        iconColor = YDesignTokens.warning;
-        break;
-      case YAlertType.info:
-        iconData = Icons.info_rounded;
-        iconColor = YDesignTokens.primary;
-        break;
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 48),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          icon ?? Icon(iconData, size: 72, color: iconColor),
-          const SizedBox(height: 24),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
-          ),
-          if (subTitle != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              subTitle!,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: YDesignTokens.textSecondary),
-            ),
-          ],
-          if (extra != null) ...[
-            const SizedBox(height: 32),
-            extra!,
-          ],
         ],
       ),
     );

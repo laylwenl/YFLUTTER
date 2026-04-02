@@ -1,0 +1,135 @@
+<div class="card">
+    <h3>📖 开发规范</h3>
+    <p>遵循统一的开发规范，提高代码质量和团队协作效率。</p>
+</div>
+
+<div class="card">
+    <h3>📝 命名规范</h3>
+
+    <h4>文件命名</h4>
+    <ul>
+        <li>使用小写字母和下划线：<span class="inline-code">user_profile_view.dart</span></li>
+        <li>Widget 文件以 <span class="inline-code">_view.dart</span> 结尾</li>
+        <li>Model 文件以 <span class="inline-code">_model.dart</span> 结尾</li>
+        <li>Provider 文件以 <span class="inline-code">_provider.dart</span> 结尾</li>
+    </ul>
+
+    <h4>类命名</h4>
+    <ul>
+        <li>使用大驼峰命名法：<span class="inline-code">UserProfileView</span></li>
+        <li>Widget 类以 <span class="inline-code">View</span> 或 <span class="inline-code">Widget</span> 结尾</li>
+        <li>Model 类以 <span class="inline-code">Model</span> 结尾</li>
+        <li>Provider 类以 <span class="inline-code">Provider</span> 或 <span class="inline-code">Notifier</span> 结尾</li>
+    </ul>
+
+    <h4>变量命名</h4>
+    <ul>
+        <li>使用小驼峰命名法：<span class="inline-code">userName</span></li>
+        <li>常量使用小驼峰：<span class="inline-code">maxRetryCount</span></li>
+        <li>私有变量以下划线开头：<span class="inline-code">_privateVar</span></li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>🏗️ 代码组织</h3>
+
+    <h4>Widget 结构</h4>
+    <pre class="code">class MyWidget extends ConsumerWidget {
+  // 1. 构造函数参数
+  final String title;
+  final VoidCallback? onTap;
+  
+  // 2. 构造函数
+  const MyWidget({
+    Key? key,
+    required this.title,
+    this.onTap,
+  }) : super(key: key);
+  
+  // 3. build 方法
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container();
+  }
+  
+  // 4. 私有方法
+  void _handleTap() {
+    onTap?.call();
+  }
+}</pre>
+
+    <h4>Provider 结构</h4>
+    <pre class="code">@riverpod
+class MyNotifier extends _$MyNotifier {
+  // 1. build 方法（初始化）
+  @override
+  MyState build() {
+    return MyState();
+  }
+  
+  // 2. 公共方法
+  Future&lt;void&gt; doSomething() async {
+    // 实现
+  }
+  
+  // 3. 私有方法
+  void _privateMethod() {
+    // 实现
+  }
+}</pre>
+</div>
+
+<div class="card">
+    <h3>💬 注释规范</h3>
+
+    <h4>类注释</h4>
+    <pre class="code">/// 用户资料页面
+/// 
+/// 显示用户的基本信息和设置选项
+class UserProfileView extends ConsumerWidget {
+  // ...
+}</pre>
+
+    <h4>方法注释</h4>
+    <pre class="code">/// 登录用户
+/// 
+/// [username] 用户名
+/// [password] 密码
+/// 
+/// 返回登录是否成功
+Future&lt;bool&gt; login(String username, String password) async {
+  // ...
+}</pre>
+
+    <h4>TODO 注释</h4>
+    <pre class="code">// TODO(username): 添加错误处理
+// FIXME: 修复内存泄漏问题
+// HACK: 临时解决方案，需要重构</pre>
+</div>
+
+<div class="card">
+    <h3>🎯 最佳实践</h3>
+    <ul>
+        <li>使用 <span class="inline-code">const</span> 构造函数提高性能</li>
+        <li>避免在 <span class="inline-code">build</span> 方法中创建对象</li>
+        <li>合理拆分 Widget，保持单一职责</li>
+        <li>使用 <span class="inline-code">Key</span> 管理 Widget 状态</li>
+        <li>异步操作使用 <span class="inline-code">async/await</span></li>
+        <li>错误处理使用 <span class="inline-code">Result</span> 类型</li>
+        <li>使用 Freezed 创建不可变数据类</li>
+        <li>使用 Riverpod 管理状态</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>🔍 代码检查</h3>
+    <p>运行代码分析：</p>
+    <pre class="code">flutter analyze</pre>
+
+    <p>格式化代码：</p>
+    <pre class="code">flutter format .</pre>
+
+    <p>使用 Makefile：</p>
+    <pre class="code">make analyze
+make format</pre>
+</div>

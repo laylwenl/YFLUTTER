@@ -1,0 +1,127 @@
+<div class="card">
+    <h3>📋 YListView 列表</h3>
+    <p>高性能列表组件，支持下拉刷新和上拉加载更多。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">YListView(
+  itemCount: items.length,
+  itemBuilder: (context, index) {
+    return ListTile(
+      title: Text(items[index].title),
+    );
+  },
+)</pre>
+</div>
+
+<div class="card">
+    <h3>🔄 下拉刷新</h3>
+    <pre class="code">YListView(
+  itemCount: items.length,
+  itemBuilder: (context, index) {
+    return ItemWidget(items[index]);
+  },
+  onRefresh: () async {
+    await Future.delayed(Duration(seconds: 2));
+    setState(() {
+      items = fetchNewData();
+    });
+  },
+)</pre>
+</div>
+
+<div class="card">
+    <h3>⬆️ 上拉加载</h3>
+    <pre class="code">YListView(
+  itemCount: items.length,
+  itemBuilder: (context, index) {
+    return ItemWidget(items[index]);
+  },
+  onLoadMore: () async {
+    await Future.delayed(Duration(seconds: 2));
+    setState(() {
+      items.addAll(fetchMoreData());
+    });
+  },
+)</pre>
+</div>
+
+<div class="card">
+    <h3>🎯 完整示例</h3>
+    <pre class="code">YListView(
+  itemCount: items.length,
+  itemBuilder: (context, index) {
+    return YCell(
+      title: items[index].title,
+      subtitle: items[index].subtitle,
+      onTap: () {
+        // 处理点击
+      },
+    );
+  },
+  onRefresh: () async {
+    // 刷新数据
+    final newData = await repository.fetchData();
+    setState(() {
+      items = newData;
+    });
+  },
+  onLoadMore: () async {
+    // 加载更多
+    final moreData = await repository.fetchMore(page: currentPage + 1);
+    setState(() {
+      items.addAll(moreData);
+      currentPage++;
+    });
+  },
+  emptyWidget: YEmptyState(
+    message: '暂无数据',
+  ),
+)</pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>参数</th>
+                <th>类型</th>
+                <th>说明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">itemCount</span></td>
+                <td>int</td>
+                <td>列表项数量</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">itemBuilder</span></td>
+                <td>IndexedWidgetBuilder</td>
+                <td>列表项构建器</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">onRefresh</span></td>
+                <td>Future Function()?</td>
+                <td>下拉刷新回调</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">onLoadMore</span></td>
+                <td>Future Function()?</td>
+                <td>上拉加载回调</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">emptyWidget</span></td>
+                <td>Widget?</td>
+                <td>空状态组件</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">separator</span></td>
+                <td>Widget?</td>
+                <td>分隔符</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

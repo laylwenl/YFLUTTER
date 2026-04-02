@@ -1,0 +1,45 @@
+<div class="card">
+    <h3>➖ YDivider 分割线</h3>
+    <p>用于分隔内容区域的水平或垂直线条，支持文本内容、自适应间距及样式自定义。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础水平线
+YDivider(),
+
+// 带中间文本的分割线
+YDivider(text: '分割文本'),
+
+// 文本居左对齐
+YDivider(text: '左侧标题', textAlign: TextAlign.left),
+
+// 垂直分割线
+Row(
+  children: [
+    Text('选项 A'),
+    YDivider(direction: Axis.vertical, height: 16),
+    Text('选项 B'),
+  ],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>text</td><td>String?</td><td>-</td><td>分割线中间文字</td></tr>
+            <tr><td>direction</td><td>Axis</td><td>horizontal</td><td>分割线方向</td></tr>
+            <tr><td>color</td><td>Color?</td><td>divider</td><td>线条颜色</td></tr>
+            <tr><td>thickness</td><td>double</td><td>1.0</td><td>线条厚度</td></tr>
+            <tr><td>indent</td><td>double</td><td>0.0</td><td>起点缩进宽度</td></tr>
+            <tr><td>endIndent</td><td>double</td><td>0.0</td><td>终点缩进宽度</td></tr>
+            <tr><td>textAlign</td><td>TextAlign</td><td>center</td><td>文本对齐方式</td></tr>
+        </tbody>
+    </table>
+</div>

@@ -93,10 +93,19 @@ showGeneralDialog(
             icon: Icons.menu_open_rounded,
             onPressed: () => _openDrawer(context, withTitle: false),
           ),
-          codeSnippet: '''YDrawer(
-  // 不传 title，不显示标头区
-  child: ListView( ... ),
-)''',
+          codeSnippet: '''
+// 基础抽屉菜单：从侧边滑入
+YDrawer(
+  title: '功能菜单',
+  child: ListView(
+    children: [
+      YCell(title: '设置'),
+      YCell(title: '隐私'),
+      YCell(title: '关于'),
+    ],
+  ),
+),
+''',
         ),
       ],
     );

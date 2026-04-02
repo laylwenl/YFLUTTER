@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 轻提示组件
-/// 参考 TDesign / Ant Design 规范，用于轻层级的反馈
+/// 用于轻层级的反馈
 class YToast {
   YToast._();
 
@@ -31,7 +32,9 @@ class YToast {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, color: isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody, size: 20),
+                    Icon(icon,
+                        color: isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody,
+                        size: 20),
                     const SizedBox(width: 8),
                   ],
                   Flexible(
@@ -56,8 +59,10 @@ class YToast {
     Future.delayed(duration, () => overlayEntry.remove());
   }
 
-  static void success(BuildContext context, String message) => show(context, message: message, icon: Icons.check_circle_rounded);
-  static void error(BuildContext context, String message) => show(context, message: message, icon: Icons.error_rounded);
+  static void success(BuildContext context, String message) =>
+      show(context, message: message, icon: Icons.check_circle_rounded);
+  static void error(BuildContext context, String message) =>
+      show(context, message: message, icon: Icons.error_rounded);
 }
 
 /// Y-Design 加载组件
@@ -103,7 +108,9 @@ class YLoading extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark ? YDesignTokens.darkCard : Colors.white,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? YDesignTokens.darkCard
+                : Colors.white,
             borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
           ),
           child: YLoading(text: text),

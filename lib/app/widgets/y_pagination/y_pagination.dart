@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 分页组件
-/// 参考 Ant Design 规范，用于加载更多数据
+/// 用于加载更多数据
 class YPagination extends StatelessWidget {
   const YPagination({
-    super.key,
     required this.current,
     required this.total,
+    super.key,
     this.pageSize = 10,
     this.onChanged,
   });
@@ -87,4 +88,3 @@ class YPagination extends StatelessWidget {
     );
   }
 }
-

@@ -46,16 +46,21 @@ class YDatePickerShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
-// 日期选择
-YDatePicker.showDatePicker(
-  context: context,
-  onConfirm: (date) => print(date),
+// 基础日期选择器
+YDatePicker.show(
+  context,
+  title: '选择生日',
+  initialDate: DateTime.now(),
+  onConfirm: (date) => print('选择了: \$date'),
 );
 
-// 日期时间选择
-YDatePicker.showDateTimePicker(
-  context: context,
-  onConfirm: (date) => print(date),
+// 带范围限制的日期选择
+YDatePicker.show(
+  context,
+  title: '选择日期',
+  minDate: DateTime(2020),
+  maxDate: DateTime(2030),
+  onConfirm: (date) => print('选择了: \$date'),
 );
 ''',
           params: const {

@@ -24,14 +24,36 @@ class YChartsShowcase extends StatelessWidget {
               FlSpot(5, 4.5),
             ],
           ),
-          codeSnippet: '''YLineChart(
-  title: '月度趋势',
-  spots: [
-    FlSpot(0, 1.2),
-    FlSpot(1, 2.5),
-    // ...
+          codeSnippet: '''
+// 折线图：基于 FlChart 封装
+YLineChart(
+  spots: const [
+    FlSpot(0, 3),
+    FlSpot(2, 2),
+    FlSpot(4, 5),
   ],
-)''',
+  title: '访问量趋势',
+  lineColor: YDesignTokens.primary,
+),
+
+// 柱状图
+YBarChart(
+  barGroups: [
+    BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: 8)]),
+    BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: 10)]),
+  ],
+  title: '月度销售',
+),
+
+// 饼图
+YPieChart(
+  sections: [
+    PieChartSectionData(value: 40, color: YDesignTokens.primary, title: '40%'),
+    PieChartSectionData(value: 30, color: YDesignTokens.success, title: '30%'),
+  ],
+  title: '市场份额',
+),
+''',
           params: const {
             'spots': 'List<FlSpot> — 数据点',
             'title': 'String? — 标题',

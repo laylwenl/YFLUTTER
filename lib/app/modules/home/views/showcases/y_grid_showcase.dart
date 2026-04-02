@@ -60,13 +60,16 @@ YRow(
             ],
           ),
           codeSnippet: '''
-YRow(
+// 基础宫格布局：自动计算各列宽度
+YGrid(
+  columnCount: 3, // 列数
+  spacing: 12, // 间距
   children: [
-    YCol(span: 6, child: ...),
-    YCol(span: 6, offset: 6, child: ...),
-    YCol(span: 6, child: ...),
+    Container(color: Colors.blue, height: 50),
+    Container(color: Colors.red, height: 50),
+    Container(color: Colors.green, height: 50),
   ],
-)
+),
 ''',
         ),
       ],

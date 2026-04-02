@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:y_flutter/app/widgets/y_empty_state/y_empty_state.dart';
+import 'package:y_flutter/app/core/styles/y_design_tokens.dart';
 import 'package:y_flutter/app/widgets/y_alert/y_alert.dart';
 import 'package:y_flutter/app/widgets/y_button/y_button.dart';
-import 'package:y_flutter/app/widgets/y_space/y_space.dart';
-import 'package:y_flutter/app/core/styles/y_design_tokens.dart';
+import 'package:y_flutter/app/widgets/y_empty_state/y_empty_state.dart';
+import 'package:y_flutter/app/widgets/y_result/y_result.dart';
+
 import 'shared_showcase.dart';
 
 class YEmptyStateShowcase extends StatelessWidget {
@@ -13,48 +14,67 @@ class YEmptyStateShowcase extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ShowcaseSection(
+        const ShowcaseSection(
           title: '基础空状态',
-          demo: YEmptyState.noData(),
+          demo: YEmptyState(
+            title: '暂无数据',
+          ),
           codeSnippet: '''
-YEmptyState.noData(),
+YEmptyState(
+  title: '暂无数据',
+),
 ''',
-          params: const {
-            'title': 'String? - 标题',
-            'buttonText': 'String? - 按钮文字',
-            'onRetry': 'VoidCallback? - 重试回调',
-            'icon': 'IconData? - 自定义图标',
+          params: {
+            'title': 'String - 标题',
+            'description': 'String? - 描述文字',
+            'image': 'Widget? - 自定义图片',
+            'action': 'Widget? - 操作按钮',
           },
         ),
         ShowcaseSection(
           title: '带操作重试的状态',
-          demo: YEmptyState.error(
-            onRetry: () {},
+          demo: YEmptyState(
+            title: '加载失败',
+            description: '网络连接失败，请重试',
+            action: YButton(
+              text: '重新加载',
+              onPressed: () {},
+            ),
           ),
           codeSnippet: '''
-YEmptyState.error(
-  onRetry: () { ... },
+// 基础空状态
+YEmptyState(
+  title: '暂无数据',
+  description: '暂无相关订单信息',
+),
+
+// 带操作按钮的空状态
+YEmptyState(
+  title: '网络断开',
+  image: YEmptyStateImage.network,
+  onAction: () => print('重试'),
+  actionText: '重新加载',
 ),
 ''',
         ),
-        ShowcaseSection(
+        const ShowcaseSection(
           title: '警告提示 (YAlert)',
           demo: Column(
             children: [
-              const YAlert(message: '普通信息提示'),
-              const SizedBox(height: 12),
-              const YAlert(
+              YAlert(message: '普通信息提示'),
+              SizedBox(height: 12),
+              YAlert(
                 message: '成功提示',
                 description: '操作已成功处理完毕',
                 type: YAlertType.success,
               ),
-              const SizedBox(height: 12),
-              const YAlert(
+              SizedBox(height: 12),
+              YAlert(
                 message: '警告提示',
                 type: YAlertType.warning,
               ),
-              const SizedBox(height: 12),
-              const YAlert(
+              SizedBox(height: 12),
+              YAlert(
                 message: '致命错误发生',
                 type: YAlertType.error,
               ),
@@ -68,7 +88,7 @@ YAlert(
   type: YAlertType.success,
 ),
 ''',
-          params: const {
+          params: {
             'message': 'String - 主要信息 (必填)',
             'description': 'String? - 详细描述',
             'type': 'YAlertType - info, success, warning, error',

@@ -1,0 +1,48 @@
+<div class="card">
+    <h3>🖼️ YNetworkImage 网络图片</h3>
+    <p>增强型网络图片加载组件，内置加载中占位图、加载失败占位图以及对内存缓存的优化处理。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础用法：显示网络图片
+YNetworkImage(
+  'https://picsum.photos/200/300',
+  width: 100,
+  height: 100,
+  fit: BoxFit.cover,
+),
+
+// 自定义圆角
+YNetworkImage(
+  'https://picsum.photos/200/300',
+  borderRadius: BorderRadius.circular(8),
+),
+
+// 自定义占位和错误图
+YNetworkImage(
+  'https://invalid.url',
+  placeholder: Center(child: CircularProgressIndicator()),
+  errorWidget: Icon(Icons.error_outline, size: 24),
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>imageUrl</td><td>String</td><td>必填</td><td>图片的网络链接地址</td></tr>
+            <tr><td>width</td><td>double?</td><td>-</td><td>显示宽度</td></tr>
+            <tr><td>height</td><td>double?</td><td>-</td><td>显示高度</td></tr>
+            <tr><td>fit</td><td>BoxFit</td><td>cover</td><td>图片的填充模式</td></tr>
+            <tr><td>borderRadius</td><td>BorderRadius?</td><td>-</td><td>图片外包裹容器的圆角</td></tr>
+            <tr><td>placeholder</td><td>Widget?</td><td>-</td><td>加载中的占位显示</td></tr>
+            <tr><td>errorWidget</td><td>Widget?</td><td>-</td><td>加载失败时的占位显示</td></tr>
+        </tbody>
+    </table>
+</div>

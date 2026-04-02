@@ -37,12 +37,18 @@ class YActionSheetShowcase extends StatelessWidget {
             ),
           ),
           codeSnippet: '''
+// 基础用法：底部滑出的动作菜单
 YActionSheet.show(
   context,
-  title: '标题',
+  title: '确认进行此操作吗',
   actions: [
-    YActionItem(label: '选项一', onTap: () {}),
-    YActionItem(label: '危险项', isDanger: true, onTap: () {}),
+    YActionItem(label: '选项一', onClick: () {}),
+    YActionItem(label: '选项二', onClick: () {}),
+    YActionItem(
+      label: '危险操作',
+      isDanger: true,
+      onClick: () {},
+    ),
   ],
 );
 ''',

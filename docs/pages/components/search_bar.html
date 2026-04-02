@@ -1,0 +1,46 @@
+<div class="card">
+    <h3>🔍 YSearchBar 搜索框</h3>
+    <p>用于在列表或顶部导航中进行搜索，支持自动激活焦点、清空按钮及右侧操作文字。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础搜索框
+YSearchBar(
+  placeholder: '搜索美食、商家...',
+  onSearch: (v) => print('搜索: \$v'),
+),
+
+// 始终显示取消按钮
+YSearchBar(
+  showAction: true,
+  actionText: '取消',
+  onActionTap: () => print('点击取消'),
+  onChanged: (v) => {},
+),
+
+// 自定义背景
+YSearchBar(
+  backgroundColor: YDesignTokens.background,
+  onSearch: (v) => {},
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>placeholder</td><td>String?</td><td>-</td><td>占位文本</td></tr>
+            <tr><td>showAction</td><td>bool</td><td>false</td><td>右侧是否显示操作按钮</td></tr>
+            <tr><td>actionText</td><td>String</td><td>搜索</td><td>右侧操作按钮文字</td></tr>
+            <tr><td>onSearch</td><td>ValueChanged&lt;String&gt;?</td><td>-</td><td>点击回车/搜索按钮回调</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;String&gt;?</td><td>-</td><td>输入内容改变回调</td></tr>
+            <tr><td>onActionTap</td><td>VoidCallback?</td><td>-</td><td>右侧按钮点击回调</td></tr>
+        </tbody>
+    </table>
+</div>

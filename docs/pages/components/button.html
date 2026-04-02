@@ -1,0 +1,167 @@
+<div class="card">
+    <h3>🔘 YButton 按钮</h3>
+    <p>按钮用于触发操作，支持多种类型、尺寸和状态。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">YButton(
+  text: '默认按钮',
+  onPressed: () {
+    print('按钮被点击');
+  },
+)</pre>
+</div>
+
+<div class="card">
+    <h3>🎨 按钮类型</h3>
+    <pre class="code">// 主要按钮
+YButton(
+  text: '主要按钮',
+  type: YButtonType.primary,
+  onPressed: () {},
+)
+
+// 成功按钮
+YButton(
+  text: '成功按钮',
+  type: YButtonType.success,
+  onPressed: () {},
+)
+
+// 警告按钮
+YButton(
+  text: '警告按钮',
+  type: YButtonType.warning,
+  onPressed: () {},
+)
+
+// 危险按钮
+YButton(
+  text: '危险按钮',
+  type: YButtonType.danger,
+  onPressed: () {},
+)
+
+// 文本按钮
+YButton(
+  text: '文本按钮',
+  type: YButtonType.text,
+  onPressed: () {},
+)</pre>
+</div>
+
+<div class="card">
+    <h3>📏 按钮尺寸</h3>
+    <pre class="code">// 大按钮
+YButton(
+  text: '大按钮',
+  size: YButtonSize.large,
+  onPressed: () {},
+)
+
+// 中等按钮（默认）
+YButton(
+  text: '中等按钮',
+  size: YButtonSize.medium,
+  onPressed: () {},
+)
+
+// 小按钮
+YButton(
+  text: '小按钮',
+  size: YButtonSize.small,
+  onPressed: () {},
+)</pre>
+</div>
+
+<div class="card">
+    <h3>🔒 禁用状态</h3>
+    <pre class="code">YButton(
+  text: '禁用按钮',
+  disabled: true,
+  onPressed: () {},
+)</pre>
+</div>
+
+<div class="card">
+    <h3>⏳ 加载状态</h3>
+    <pre class="code">YButton(
+  text: '加载中',
+  loading: true,
+  onPressed: () {},
+)</pre>
+</div>
+
+<div class="card">
+    <h3>🎯 带图标</h3>
+    <pre class="code">YButton(
+  text: '搜索',
+  icon: Icons.search,
+  onPressed: () {},
+)
+
+// 仅图标
+YButton(
+  icon: Icons.add,
+  onPressed: () {},
+)</pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>参数</th>
+                <th>类型</th>
+                <th>默认值</th>
+                <th>说明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">text</span></td>
+                <td>String?</td>
+                <td>-</td>
+                <td>按钮文本</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">type</span></td>
+                <td>YButtonType</td>
+                <td>default</td>
+                <td>按钮类型</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">size</span></td>
+                <td>YButtonSize</td>
+                <td>medium</td>
+                <td>按钮尺寸</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">disabled</span></td>
+                <td>bool</td>
+                <td>false</td>
+                <td>是否禁用</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">loading</span></td>
+                <td>bool</td>
+                <td>false</td>
+                <td>是否加载中</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">icon</span></td>
+                <td>IconData?</td>
+                <td>-</td>
+                <td>图标</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">onPressed</span></td>
+                <td>VoidCallback?</td>
+                <td>-</td>
+                <td>点击回调</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

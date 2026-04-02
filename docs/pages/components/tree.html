@@ -1,0 +1,53 @@
+<div class="card">
+    <h3>🌳 YTree 树形控件</h3>
+    <p>树形控件展示具有层级结构的数据（如下级部门、分类目录、文件树），支持展开/收起控制、复选选择及自定义图标样式。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用
+YTree(
+  nodes: [
+    YTreeNode(
+      label: '公司总部',
+      id: 'root',
+      children: [
+        YTreeNode(label: '研发部', id: 'dev'),
+        YTreeNode(label: '市场部', id: 'mkt'),
+      ],
+    ),
+  ],
+  onNodeTap: (node) => print('点击了: \${node.label}'),
+),
+
+// 开启复选框模式
+YTree(
+  showCheckbox: true,
+  onCheckedItemsChanged: (checkedIds) => {},
+  nodes: [...],
+),
+
+// 默认展开所有项
+YTree(
+  expandAll: true,
+  nodes: [...],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>nodes</td><td>List&lt;YTreeNode&gt;</td><td>必填</td><td>树形数据源节点列表</td></tr>
+            <tr><td>showCheckbox</td><td>bool</td><td>false</td><td>是否在节点前显示复选框</td></tr>
+            <tr><td>expandAll</td><td>bool</td><td>false</td><td>是否在初始化时展开所有层级</td></tr>
+            <tr><td>onNodeTap</td><td>ValueChanged&lt;YTreeNode&gt;?</td><td>-</td><td>单个节点点击回调</td></tr>
+            <tr><td>onCheckedItemsChanged</td><td>ValueChanged&lt;List&lt;String&gt;&gt;?</td><td>-</td><td>复选选中项改变回调</td></tr>
+        </tbody>
+    </table>
+</div>

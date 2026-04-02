@@ -1,0 +1,107 @@
+<div class="card">
+    <h3>⚙️ 配置管理</h3>
+    <p>YFlutter 提供灵活的配置管理系统，支持多环境配置和功能开关。</p>
+</div>
+
+<div class="card">
+    <h3>🌍 环境配置</h3>
+    <pre class="code">enum AppEnvironment { dev, staging, prod }
+
+class AppConfig {
+  final AppEnvironment environment;
+  final FeatureFlags featureFlags;
+  
+  String get baseUrl => Env.baseUrl;
+  bool get isDev => environment == AppEnvironment.dev;
+  bool get isProd => environment == AppEnvironment.prod;
+}</pre>
+</div>
+
+<div class="card">
+    <h3>🔧 环境变量</h3>
+    <p>在 <span class="inline-code">lib/app/core/config/env.dart</span> 中配置：</p>
+    <pre class="code">class Env {
+  // API 地址
+  static const String baseUrl = 'https://api.example.com';
+  
+  // 超时配置
+  static const Duration connectTimeout = Duration(seconds: 30);
+  static const Duration receiveTimeout = Duration(seconds: 30);
+  
+  // 功能开关
+  static const bool enableAnalytics = true;
+  static const bool enableCrashReporting = true;
+}</pre>
+</div>
+
+<div class="card">
+    <h3>🎛️ 功能开关</h3>
+    <pre class="code">class FeatureFlags {
+  final bool enableNewUI;          // 新版 UI
+  final bool enableAnalytics;      // 数据分析
+  final bool enableCrashReporting; // 崩溃上报
+  final bool enableFConsole;       // 调试面板
+  final bool enableMockData;       // Mock 数据
+  
+  const FeatureFlags({
+    this.enableNewUI = false,
+    this.enableAnalytics = true,
+    this.enableCrashReporting = true,
+    this.enableFConsole = false,
+    this.enableMockData = false,
+  });
+}</pre>
+
+    <h4>使用功能开关</h4>
+    <pre class="code">if (appConfig.featureFlags.enableNewUI) {
+  return NewHomePage();
+} else {
+  return OldHomePage();
+}</pre>
+</div>
+
+<div class="card">
+    <h3>🔀 多环境配置</h3>
+    <p>通过不同的入口文件区分环境：</p>
+
+    <h4>main_dev.dart（开发环境）</h4>
+    <pre class="code">void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  final config = AppConfig(
+    environment: AppEnvironment.dev,
+    featureFlags: FeatureFlags(
+      enableFConsole: true,
+      enableMockData: true,
+    ),
+  );
+  
+  runApp(MyApp(config: config));
+}</pre>
+
+    <h4>main.dart（生产环境）</h4>
+    <pre class="code">void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  final config = AppConfig(
+    environment: AppEnvironment.prod,
+    featureFlags: FeatureFlags(
+      enableFConsole: false,
+      enableMockData: false,
+    ),
+  );
+  
+  runApp(MyApp(config: config));
+}</pre>
+</div>
+
+<div class="card">
+    <h3>📝 最佳实践</h3>
+    <ul>
+        <li>敏感配置（API Key）不要提交到代码仓库</li>
+        <li>使用环境变量管理不同环境的配置</li>
+        <li>功能开关用于灰度发布和 A/B 测试</li>
+        <li>生产环境关闭调试功能</li>
+        <li>使用 Provider 管理全局配置</li>
+    </ul>
+</div>

@@ -24,11 +24,20 @@ class YLoadingShowcase extends StatelessWidget {
             ),
           ),
           codeSnippet: '''
-// 开启加载
-YLoading.show(context, text: '加载中...');
+// 基础加载中：带遮罩的全屏/局部加载
+YLoading.show(
+  context,
+  text: '加载中...',
+);
 
-// 关闭加载
-Navigator.pop(context);
+// 隐藏加载
+YLoading.hide(context);
+
+// 局部加载容器
+YLoading(
+  loading: _isLoading,
+  child: Center(child: Text('内容已加载')),
+);
 ''',
           params: const {
             'text': 'String — 加载中文本',

@@ -1,0 +1,39 @@
+<div class="card">
+    <h3>🍞 YToast 轻提示</h3>
+    <p>用于弹出一个浮层在页面中央，显示简单的文字或图标信息，通常会自动消失且不中断用户当前操作。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础消息提示
+YToast.show(context, message: '操作成功！');
+
+// 带有图标的提示：如成功、失败、加载中
+YToast.success(context, message: '刷新成功');
+YToast.fail(context, message: '加载失败，请重试');
+YToast.loading(context, message: '请求中...');
+
+// 自定义显示时长
+YToast.show(
+  context,
+  message: '停留较长的提示',
+  duration: Duration(seconds: 5),
+);
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>message</td><td>String</td><td>必填</td><td>显示的提示文本</td></tr>
+            <tr><td>duration</td><td>Duration</td><td>2s</td><td>自动消失的显示时长</td></tr>
+            <tr><td>icon</td><td>IconData?</td><td>-</td><td>自定义顶部图标展示</td></tr>
+            <tr><td>position</td><td>YToastPosition</td><td>center</td><td>在页面显示的位置（顶/中/底）</td></tr>
+        </tbody>
+    </table>
+</div>

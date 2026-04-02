@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 步骤条组件
-/// 参考 TDesign / Ant Design 规范，用于展示复杂流程的任务进度
+/// 用于展示复杂流程的任务进度
 class YSteps extends StatelessWidget {
   const YSteps({
-    super.key,
     required this.current,
     required this.steps,
+    super.key,
     this.direction = Axis.horizontal,
   });
 
@@ -47,11 +48,15 @@ class YSteps extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final isComplete = index < current;
     final isCurrent = index == current;
-    
-    Color dotColor = isComplete || isCurrent ? YDesignTokens.primary : (isDark ? YDesignTokens.darkDivider : YDesignTokens.divider);
-    Color textColor = isComplete || isCurrent ? (isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody) : YDesignTokens.textSecondary;
 
-    Widget dot = Container(
+    final Color dotColor = isComplete || isCurrent
+        ? YDesignTokens.primary
+        : (isDark ? YDesignTokens.darkDivider : YDesignTokens.divider);
+    final Color textColor = isComplete || isCurrent
+        ? (isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody)
+        : YDesignTokens.textSecondary;
+
+    final Widget dot = Container(
       width: 24,
       height: 24,
       decoration: BoxDecoration(
@@ -83,7 +88,10 @@ class YSteps extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 steps[index].title,
-                style: TextStyle(fontSize: 12, color: textColor, fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal),
+                style: TextStyle(
+                    fontSize: 12,
+                    color: textColor,
+                    fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal),
               ),
             ],
           ),
@@ -92,7 +100,9 @@ class YSteps extends StatelessWidget {
               child: Container(
                 height: 1.5,
                 margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                color: isComplete ? YDesignTokens.primary : (isDark ? YDesignTokens.darkDivider : YDesignTokens.divider),
+                color: isComplete
+                    ? YDesignTokens.primary
+                    : (isDark ? YDesignTokens.darkDivider : YDesignTokens.divider),
               ),
             ),
         ],
@@ -109,7 +119,9 @@ class YSteps extends StatelessWidget {
                 Container(
                   width: 1.5,
                   height: 48,
-                  color: isComplete ? YDesignTokens.primary : (isDark ? YDesignTokens.darkDivider : YDesignTokens.divider),
+                  color: isComplete
+                      ? YDesignTokens.primary
+                      : (isDark ? YDesignTokens.darkDivider : YDesignTokens.divider),
                 ),
             ],
           ),
@@ -120,7 +132,10 @@ class YSteps extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 steps[index].title,
-                style: TextStyle(fontSize: 14, color: textColor, fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal),
+                style: TextStyle(
+                    fontSize: 14,
+                    color: textColor,
+                    fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal),
               ),
               if (steps[index].description != null) ...[
                 const SizedBox(height: 4),
@@ -142,52 +157,4 @@ class YStepItem {
   const YStepItem({required this.title, this.description});
   final String title;
   final String? description;
-}
-
-/// Y-Design 面包屑组件
-/// 参考 Ant Design 规范，用于展示当前页面在系统层级结构中的位置
-class YBreadcrumb extends StatelessWidget {
-  const YBreadcrumb({
-    super.key,
-    required this.items,
-    this.separator = const Icon(Icons.chevron_right_rounded, size: 16, color: YDesignTokens.textPlaceholder),
-  });
-
-  final List<YBreadcrumbItem> items;
-  final Widget separator;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: List.generate(items.length, (index) {
-          final isLast = index == items.length - 1;
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GestureDetector(
-                onTap: items[index].onTap,
-                child: Text(
-                  items[index].title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: isLast ? YDesignTokens.textBody : YDesignTokens.textSecondary,
-                    fontWeight: isLast ? FontWeight.w500 : FontWeight.normal,
-                  ),
-                ),
-              ),
-              if (!isLast) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: separator),
-            ],
-          );
-        }),
-      ),
-    );
-  }
-}
-
-class YBreadcrumbItem {
-  const YBreadcrumbItem({required this.title, this.onTap});
-  final String title;
-  final VoidCallback? onTap;
 }

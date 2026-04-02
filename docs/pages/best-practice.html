@@ -1,0 +1,112 @@
+<div class="card">
+    <h3>✨ 最佳实践</h3>
+    <p>总结项目开发中的最佳实践和经验。</p>
+</div>
+
+<div class="card">
+    <h3>🎯 性能优化</h3>
+
+    <h4>1. 使用 const 构造函数</h4>
+    <pre class="code">// ✅ 好
+const Text('Hello');
+const SizedBox(height: 16);
+
+// ❌ 差
+Text('Hello');
+SizedBox(height: 16);</pre>
+
+    <h4>2. 避免不必要的重建</h4>
+    <pre class="code">// ✅ 好 - 只监听需要的数据
+final count = ref.watch(counterProvider);
+
+// ❌ 差 - 监听整个对象
+final state = ref.watch(appStateProvider);</pre>
+
+    <h4>3. 使用 ListView.builder</h4>
+    <pre class="code">// ✅ 好 - 懒加载
+ListView.builder(
+  itemCount: items.length,
+  itemBuilder: (context, index) => ItemWidget(items[index]),
+);
+
+// ❌ 差 - 一次性创建所有 Widget
+ListView(
+  children: items.map((item) => ItemWidget(item)).toList(),
+);</pre>
+</div>
+
+<div class="card">
+    <h3>🔒 安全实践</h3>
+    <ul>
+        <li>敏感数据（Token、密码）不要记录到日志</li>
+        <li>使用 HTTPS 进行网络通信</li>
+        <li>验证用户输入，防止注入攻击</li>
+        <li>使用加密存储保存敏感信息</li>
+        <li>定期更新依赖包，修复安全漏洞</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>🎨 UI/UX 实践</h3>
+    <ul>
+        <li>使用 Y-Design 组件保持视觉一致性</li>
+        <li>提供加载状态和错误提示</li>
+        <li>使用骨架屏提升感知性能</li>
+        <li>支持深色模式</li>
+        <li>适配不同屏幕尺寸</li>
+        <li>提供无障碍支持</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>🧪 测试实践</h3>
+
+    <h4>单元测试</h4>
+    <pre class="code">test('登录成功', () async {
+  final notifier = AuthNotifier();
+  final result = await notifier.login('user', 'pass');
+  expect(result, true);
+});</pre>
+
+    <h4>Widget 测试</h4>
+    <pre class="code">testWidgets('显示用户名', (tester) async {
+  await tester.pumpWidget(MyApp());
+  expect(find.text('张三'), findsOneWidget);
+});</pre>
+</div>
+
+<div class="card">
+    <h3>📦 依赖管理</h3>
+    <ul>
+        <li>定期更新依赖包</li>
+        <li>使用 <span class="inline-code">flutter pub outdated</span> 检查过期包</li>
+        <li>锁定关键依赖版本</li>
+        <li>避免使用未维护的包</li>
+        <li>评估包的质量和社区活跃度</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>🔄 状态管理实践</h3>
+    <ul>
+        <li>使用 Riverpod 管理全局状态</li>
+        <li>避免过度使用全局状态</li>
+        <li>合理拆分 Provider</li>
+        <li>使用 <span class="inline-code">ref.listen</span> 处理副作用</li>
+        <li>避免在 build 方法中使用 <span class="inline-code">ref.read</span></li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>📝 代码审查清单</h3>
+    <ul>
+        <li>✅ 代码符合命名规范</li>
+        <li>✅ 添加了必要的注释</li>
+        <li>✅ 没有硬编码的字符串（使用国际化）</li>
+        <li>✅ 错误处理完善</li>
+        <li>✅ 没有内存泄漏</li>
+        <li>✅ 通过代码分析（flutter analyze）</li>
+        <li>✅ 代码已格式化（flutter format）</li>
+        <li>✅ 添加了单元测试</li>
+    </ul>
+</div>

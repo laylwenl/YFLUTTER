@@ -1,0 +1,115 @@
+<div class="card">
+    <h3>🌍 国际化（i18n）</h3>
+    <p>YFlutter 内置国际化支持，默认支持中文和英文，易于扩展其他语言。</p>
+</div>
+
+<div class="card">
+    <h3>🔧 配置</h3>
+    <pre class="code">MaterialApp.router(
+  localizationsDelegates: const [
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  supportedLocales: const [
+    Locale('zh', 'CN'), // 中文
+    Locale('en', 'US'), // 英文
+  ],
+  locale: const Locale('zh', 'CN'),
+  routerConfig: AppRouter.router,
+);</pre>
+</div>
+
+<div class="card">
+    <h3>💻 使用翻译</h3>
+
+    <h4>在 Widget 中使用</h4>
+    <pre class="code">// 方式 1
+Text(AppLocalizations.of(context)!.login);
+
+// 方式 2: 使用扩展方法
+Text(context.l10n.login);
+
+// 带参数的翻译
+Text(context.l10n.welcome('张三'));</pre>
+</div>
+
+<div class="card">
+    <h3>📝 添加翻译文本</h3>
+    <p>在 <span class="inline-code">lib/app/core/l10n/</span> 目录下编辑 ARB 文件：</p>
+
+    <h4>app_zh.arb（中文）</h4>
+    <pre class="code">{
+  "login": "登录",
+  "logout": "退出",
+  "welcome": "欢迎，{name}",
+  "@welcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}</pre>
+
+    <h4>app_en.arb（英文）</h4>
+    <pre class="code">{
+  "login": "Login",
+  "logout": "Logout",
+  "welcome": "Welcome, {name}"
+}</pre>
+</div>
+
+<div class="card">
+    <h3>🌐 添加新语言</h3>
+    <ol>
+        <li>在 <span class="inline-code">lib/app/core/l10n/</span> 添加 <span class="inline-code">app_xx.arb</span> 文件</li>
+        <li>运行 <span class="inline-code">flutter gen-l10n</span> 生成代码</li>
+        <li>在 <span class="inline-code">supportedLocales</span> 中添加新语言</li>
+    </ol>
+
+    <p>例如添加日语：</p>
+    <pre class="code">// 1. 创建 app_ja.arb
+{
+  "login": "ログイン",
+  "logout": "ログアウト"
+}
+
+// 2. 添加到 supportedLocales
+supportedLocales: const [
+  Locale('zh', 'CN'),
+  Locale('en', 'US'),
+  Locale('ja', 'JP'), // 新增
+],</pre>
+</div>
+
+<div class="card">
+    <h3>🔄 动态切换语言</h3>
+    <pre class="code">@riverpod
+class LocaleNotifier extends _$LocaleNotifier {
+  @override
+  Locale build() {
+    final code = storage.getString(StorageKeys.language);
+    return code != null ? Locale(code) : const Locale('zh', 'CN');
+  }
+
+  void setLocale(Locale locale) {
+    state = locale;
+    storage.setString(StorageKeys.language, locale.languageCode);
+  }
+}
+
+// 使用
+ref.read(localeNotifierProvider.notifier).setLocale(Locale('en', 'US'));</pre>
+</div>
+
+<div class="card">
+    <h3>📝 最佳实践</h3>
+    <ul>
+        <li>所有用户可见文本都应该使用国际化</li>
+        <li>使用有意义的键名，如 <span class="inline-code">loginButton</span> 而不是 <span class="inline-code">btn1</span></li>
+        <li>为带参数的翻译添加 <span class="inline-code">@</span> 注释</li>
+        <li>保持所有语言文件的键同步</li>
+        <li>使用复数形式处理数量相关文本</li>
+    </ul>
+</div>

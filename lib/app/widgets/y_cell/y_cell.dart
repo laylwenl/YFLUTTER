@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 列表单元格组件
-/// 参考 TDesign / Ant Design 规范
 class YCell extends StatelessWidget {
   const YCell({
     super.key,
@@ -35,10 +35,11 @@ class YCell extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: padding ?? const EdgeInsets.symmetric(
-              horizontal: YDesignTokens.spacingM,
-              vertical: YDesignTokens.spacingM,
-            ),
+            padding: padding ??
+                const EdgeInsets.symmetric(
+                  horizontal: YDesignTokens.spacingM,
+                  vertical: YDesignTokens.spacingM,
+                ),
             child: Row(
               children: [
                 if (leftIcon != null) ...[
@@ -86,11 +87,12 @@ class YCell extends StatelessWidget {
                 ],
                 if (onTap != null || rightIcon != null) ...[
                   const SizedBox(width: 8),
-                  rightIcon ?? const Icon(
-                    Icons.chevron_right_rounded, // Outline (线性)
-                    size: 20,
-                    color: YDesignTokens.textPlaceholder,
-                  ),
+                  rightIcon ??
+                      const Icon(
+                        Icons.chevron_right_rounded, // Outline (线性)
+                        size: 20,
+                        color: YDesignTokens.textPlaceholder,
+                      ),
                 ],
               ],
             ),

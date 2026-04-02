@@ -1,0 +1,155 @@
+<div class="card">
+    <h3>📁 目录结构</h3>
+    <p>YFlutter 采用清晰的目录结构，便于团队协作和代码维护。</p>
+</div>
+
+<div class="card">
+    <h3>🗂️ 项目结构</h3>
+    <pre class="code">lib/
+├── app/
+│   ├── core/                              # 核心基座
+│   │   ├── config/                        # 应用配置
+│   │   │   ├── app_config.dart
+│   │   │   └── env.dart
+│   │   ├── constants/                     # 全局常量
+│   │   │   ├── api_constants.dart
+│   │   │   └── storage_keys.dart
+│   │   ├── di/                            # 依赖注入
+│   │   ├── errors/                        # 错误处理
+│   │   │   ├── failure.dart
+│   │   │   └── exceptions.dart
+│   │   ├── l10n/                          # 国际化
+│   │   ├── network/                       # 网络层
+│   │   │   ├── dio_client.dart
+│   │   │   ├── result.dart
+│   │   │   └── interceptors/
+│   │   ├── router/                        # 路由
+│   │   │   └── app_router.dart
+│   │   ├── services/                      # 核心服务
+│   │   │   ├── storage_service.dart
+│   │   │   ├── logger_service.dart
+│   │   │   └── permission_service.dart
+│   │   ├── styles/                        # 样式
+│   │   │   └── y_design_tokens.dart
+│   │   ├── theme/                         # 主题
+│   │   │   └── app_theme.dart
+│   │   └── utils/                         # 工具类
+│   ├── data/                              # 数据层
+│   │   ├── models/                        # 数据模型
+│   │   │   ├── user_model.dart
+│   │   │   └── auth_response.dart
+│   │   ├── providers/                     # 数据提供者
+│   │   └── repositories/                  # 仓库层
+│   │       ├── auth_repository.dart
+│   │       └── user_repository.dart
+│   ├── modules/                           # 业务模块
+│   │   ├── auth/                          # 认证模块
+│   │   │   ├── providers/
+│   │   │   └── views/
+│   │   │       └── login_view.dart
+│   │   └── home/                          # 首页模块
+│   │       ├── providers/
+│   │       └── views/
+│   │           └── home_view.dart
+│   ├── providers/                         # 全局 Provider
+│   │   ├── auth_provider.dart
+│   │   └── theme_provider.dart
+│   ├── services/                          # 业务服务
+│   └── widgets/                           # Y-Design 组件库 (40+)
+│       ├── y_button/
+│       ├── y_input/
+│       ├── y_dialog/
+│       └── ...
+├── main.dart                              # 正式环境入口
+└── main_dev.dart                          # 开发环境入口</pre>
+</div>
+
+<div class="card">
+    <h3>📂 核心目录说明</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>目录</th>
+                <th>说明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">core/</span></td>
+                <td>核心基础设施，包括网络、存储、路由、主题等</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">data/</span></td>
+                <td>数据层，包括模型、Provider、Repository</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">modules/</span></td>
+                <td>业务功能模块，按功能划分（如 auth、home）</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">providers/</span></td>
+                <td>全局 Riverpod Provider 集中管理</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">widgets/</span></td>
+                <td>Y-Design 组件库，所有可复用 UI 组件</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">services/</span></td>
+                <td>业务服务层，封装业务逻辑</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>🎯 模块组织原则</h3>
+    <p>每个业务模块（如 <span class="inline-code">modules/auth/</span>）通常包含：</p>
+    <ul>
+        <li><strong>providers/</strong> - 模块内的状态管理</li>
+        <li><strong>views/</strong> - 页面视图</li>
+        <li><strong>widgets/</strong> - 模块内私有组件（可选）</li>
+        <li><strong>models/</strong> - 模块内数据模型（可选）</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>📦 资源目录</h3>
+    <pre class="code">assets/
+├── images/                                # 图片资源
+│   ├── logo.png
+│   └── bg.png
+├── fonts/                                 # 字体文件
+└── icons/                                 # 图标资源</pre>
+    <p>资源文件需要在 <span class="inline-code">pubspec.yaml</span> 中声明。</p>
+</div>
+
+<div class="card">
+    <h3>🔧 配置文件</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>文件</th>
+                <th>说明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">pubspec.yaml</span></td>
+                <td>项目依赖和资源配置</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">analysis_options.yaml</span></td>
+                <td>代码分析规则</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">build.yaml</span></td>
+                <td>代码生成配置</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">Makefile</span></td>
+                <td>常用命令快捷方式</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

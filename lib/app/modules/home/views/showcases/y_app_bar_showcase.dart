@@ -54,15 +54,24 @@ YScaffold(
               ],
             ),
           ),
-          codeSnippet: '''YAppBar(
-  title: '购物车',
+          codeSnippet: '''
+// 基础导航栏：自动处理返回按钮
+YAppBar(
+  title: '页面标题',
   actions: [
-    IconButton(
-      icon: Icon(Icons.search_rounded),
-      onPressed: () {},
-    ),
+    YIconButton(Icons.search, onPressed: () {}),
+    YIconButton(Icons.more_horiz, onPressed: () {}),
   ],
-)''',
+),
+
+// 居中标题与沉浸式背景
+YAppBar(
+  title: '个人中心',
+  centerTitle: true,
+  backgroundColor: Colors.transparent,
+  elevation: 0,
+),
+''',
         ),
         ShowcaseSection(
           title: '自定义颜色',

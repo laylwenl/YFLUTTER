@@ -22,13 +22,23 @@ class YSpaceShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
+// 基础用法：水平/垂直排列子组件并自动增加间距
 YSpace(
+  direction: Axis.horizontal,
+  spacing: 12,
   children: [
-    YButton(text: '按钮 1', onPressed: () {}),
-    YButton(text: '按钮 2', onPressed: () {}),
-    YButton(text: '按钮 3', onPressed: () {}),
+    YButton(text: '按钮一'),
+    YButton(text: '按钮二'),
   ],
-)
+),
+
+// 自动换行排列
+YSpace(
+  wrap: true, // 开启自动换行
+  spacing: 8,
+  runSpacing: 12, // 行间距
+  children: List.generate(10, (i) => YTag('标签 \$i')),
+),
 ''',
           params: const {
             'children': 'List<Widget> - 子组件列表',

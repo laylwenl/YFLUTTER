@@ -1,0 +1,40 @@
+<div class="card">
+    <h3>📌 YSectionTitle 区块标题</h3>
+    <p>用于划分页面内容板块的标题组件，支持装饰性边框、副标题以及右侧操作链接。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用：带左侧蓝线装饰的区块标题
+YSectionTitle(title: '热门推荐'),
+
+// 带副标题和右侧“更多”链接
+YSectionTitle(
+  title: '今日优惠',
+  subTitle: '精选折扣商品',
+  extra: YLink(text: '查看更多', onClick: () {}),
+),
+
+// 改变主标题字号
+YSectionTitle(
+  title: '系统设置',
+  titleStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>title</td><td>String</td><td>必填</td><td>主标题文本内容</td></tr>
+            <tr><td>subTitle</td><td>String?</td><td>-</td><td>副标题/辅助文字</td></tr>
+            <tr><td>extra</td><td>Widget?</td><td>-</td><td>右侧操作组件区域</td></tr>
+            <tr><td>showIndicator</td><td>bool</td><td>true</td><td>是否显示左侧装饰条</td></tr>
+        </tbody>
+    </table>
+</div>

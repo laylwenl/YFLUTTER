@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 统一导航栏组件
-/// 参考 TDesign / Bruno 规范，支持沉浸式、大标题与多种动作
+/// 支持沉浸式、大标题与多种动作
 class YAppBar extends StatelessWidget implements PreferredSizeWidget {
   const YAppBar({
     super.key,
@@ -50,6 +51,7 @@ class YAppBar extends StatelessWidget implements PreferredSizeWidget {
                 onPressed: onLeadingPressed ?? () => Navigator.of(context).pop(),
               ))
           : null,
+      automaticallyImplyLeading: showLeading,
       actions: actions,
       backgroundColor: backgroundColor ?? (isDark ? YDesignTokens.darkCard : YDesignTokens.card),
       centerTitle: centerTitle,

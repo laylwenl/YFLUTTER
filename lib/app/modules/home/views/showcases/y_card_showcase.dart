@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:y_flutter/app/widgets/y_card/y_card.dart';
-import 'package:y_flutter/app/widgets/y_text/y_text.dart';
 import 'package:y_flutter/app/widgets/y_button/y_button.dart';
+import 'package:y_flutter/app/widgets/y_card/y_card.dart';
+import 'package:y_flutter/app/widgets/y_link/y_link.dart';
+import 'package:y_flutter/app/widgets/y_section_title/y_section_title.dart';
+
 import 'shared_showcase.dart';
 
 class YCardShowcase extends StatelessWidget {
@@ -11,17 +13,18 @@ class YCardShowcase extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ShowcaseSection(
+        const ShowcaseSection(
           title: '基础卡片',
-          demo: const YCard(
+          demo: YCard(
             child: Text('这是一个基础卡片内容，默认带有边框和圆角。'),
           ),
           codeSnippet: '''
+// 展示一个最基础的卡片，包含内边距和圆角
 YCard(
-  child: Text('基础卡片内容'),
+  child: Text('基础卡片内容，适用于各种容器展示'),
 )
 ''',
-          params: const {
+          params: {
             'child': 'Widget - 卡片主要内容',
             'title': 'String? - 卡片标题',
             'extra': 'Widget? - 右侧额外操作区域',
@@ -56,7 +59,11 @@ YCard(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  YButton(text: '取消', type: YButtonType.text, size: YButtonSize.small, onPressed: () {}),
+                  YButton(
+                      text: '取消',
+                      type: YButtonType.text,
+                      size: YButtonSize.small,
+                      onPressed: () {}),
                   const SizedBox(width: 8),
                   YButton(text: '确认', size: YButtonSize.small, onPressed: () {}),
                 ],
@@ -65,16 +72,25 @@ YCard(
             child: const Text('带有底部操作按钮的卡片，并开启了投影效果。'),
           ),
           codeSnippet: '''
+// 带有底部操作区域和阴影效果的卡片
 YCard(
-  shadow: true,
-  footer: Row( ... ),
-  child: Text('内容...'),
+  shadow: true, // 开启卡片阴影，增强层级感
+  title: '订单详情',
+  extra: YLink('更多', onTap: () {}), // 右侧操作链接
+  footer: Row( // 底部操作行
+     mainAxisAlignment: MainAxisAlignment.end,
+     children: [
+        YButton(text: '重置', type: YButtonType.text, onPressed: () {}),
+        YButton(text: '确认', type: YButtonType.primary, onPressed: () {}),
+     ],
+  ),
+  child: Text('内容说明文本'),
 )
 ''',
         ),
-        ShowcaseSection(
+        const ShowcaseSection(
           title: '区块标题 (YSectionTitle)',
-          demo: const Column(
+          demo: Column(
             children: [
               YSectionTitle(title: '标准区块标题'),
               YCard(child: Text('区块内容区域')),

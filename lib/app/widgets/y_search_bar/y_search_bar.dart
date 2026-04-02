@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 统一搜索框组件
-/// 参考 TDesign / Bruno 规范，支持沉浸式与多种动作
+/// 支持沉浸式与多种动作
 class YSearchBar extends StatelessWidget {
   const YSearchBar({
     super.key,
@@ -45,7 +46,8 @@ class YSearchBar extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: placeholder,
                   hintStyle: const TextStyle(fontSize: 14, color: YDesignTokens.textPlaceholder),
-                  prefixIcon: const Icon(Icons.search_rounded, size: 18, color: YDesignTokens.textPlaceholder),
+                  prefixIcon: const Icon(Icons.search_rounded,
+                      size: 18, color: YDesignTokens.textPlaceholder),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -69,45 +71,6 @@ class YSearchBar extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Y-Design 滑块组件
-/// 参考 Ant Design 规范，用于数值选择
-class YSlider extends StatelessWidget {
-  const YSlider({
-    super.key,
-    required this.value,
-    required this.onChanged,
-    this.min = 0,
-    this.max = 100,
-    this.isDisabled = false,
-  });
-
-  final double value;
-  final ValueChanged<double>? onChanged;
-  final double min;
-  final double max;
-  final bool isDisabled;
-
-  @override
-  Widget build(BuildContext context) {
-    return SliderTheme(
-      data: SliderThemeData(
-        activeTrackColor: YDesignTokens.primary,
-        inactiveTrackColor: YDesignTokens.textDisabled,
-        thumbColor: Colors.white,
-        overlayColor: YDesignTokens.primary.withOpacity(0.1),
-        trackHeight: 4,
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8, elevation: 2),
-      ),
-      child: Slider(
-        value: value,
-        onChanged: isDisabled ? null : onChanged,
-        min: min,
-        max: max,
       ),
     );
   }

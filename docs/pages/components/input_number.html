@@ -1,0 +1,49 @@
+<div class="card">
+    <h3>🔢 YInputNumber 数字输入</h3>
+    <p>用于输入指定范围内的数字，通过加减按钮控制数值的变化，支持步长控制、精度限制。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础步进器
+YInputNumber(
+  value: 1,
+  min: 1,
+  max: 99,
+  onChanged: (v) => print('数值: \$v'),
+),
+
+// 设置步长为 0.5
+YInputNumber(
+  value: 1.0,
+  step: 0.5,
+  precision: 1,
+  onChanged: (v) => {},
+),
+
+// 禁用状态
+YInputNumber(
+  value: 5,
+  disabled: true,
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>value</td><td>num</td><td>0</td><td>当前数值</td></tr>
+            <tr><td>min</td><td>num?</td><td>-</td><td>允许的最小值</td></tr>
+            <tr><td>max</td><td>num?</td><td>-</td><td>允许的最大值</td></tr>
+            <tr><td>step</td><td>num</td><td>1</td><td>点击按钮时的增减步长</td></tr>
+            <tr><td>precision</td><td>int?</td><td>-</td><td>显示的小数位数精度</td></tr>
+            <tr><td>disabled</td><td>bool</td><td>false</td><td>是否禁用全部交互</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;num&gt;?</td><td>-</td><td>数值变化回调</td></tr>
+        </tbody>
+    </table>
+</div>

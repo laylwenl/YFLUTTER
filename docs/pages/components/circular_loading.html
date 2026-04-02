@@ -1,0 +1,39 @@
+<div class="card">
+    <h3>⭕ YCircularLoading 圆形加载</h3>
+    <p>轻量化的圆形进度条加载器记录，常用于按钮内部、单元格右侧或作为其他细微操作的加载指示。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用
+YCircularLoading(),
+
+// 设置特定颜色和尺寸
+YCircularLoading(
+  color: YDesignTokens.primary,
+  size: 24,
+  strokeWidth: 3,
+),
+
+// 在按钮或列表项中显示
+YButton(
+  icon: YCircularLoading(size: 16),
+  text: '加载中',
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>size</td><td>double</td><td>32.0</td><td>加载器的总像素尺寸</td></tr>
+            <tr><td>color</td><td>Color?</td><td>primary</td><td>加载线条的显示颜色</td></tr>
+            <tr><td>strokeWidth</td><td>double</td><td>4.0</td><td>线条的粗细程度</td></tr>
+        </tbody>
+    </table>
+</div>

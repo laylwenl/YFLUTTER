@@ -106,14 +106,17 @@ showModalBottomSheet(
               label: const Text('全屏弹出层'),
             ),
           ),
-          codeSnippet: '''showModalBottomSheet(
-  context: context,
-  isScrollControlled: true, // 允许全屏高度
-  builder: (ctx) => Container(
-    height: MediaQuery.of(context).size.height * 0.9,
-    ...
+          codeSnippet: '''
+// 基础弹出层：自定义内容的模态浮层
+YPopup.show(
+  context,
+  title: '请选择',
+  child: Container(
+    height: 200,
+    child: Center(child: Text('这里放入自定义内容界面')),
   ),
-);''',
+);
+''',
         ),
         ShowcaseSection(
           title: '操作菜单（Action Sheet）',

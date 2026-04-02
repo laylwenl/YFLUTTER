@@ -1,0 +1,55 @@
+<div class="card">
+    <h3>🖼️ YCard 卡片</h3>
+    <p>通用的内容容器，支持标题、封面图、脚部操作及多种样式效果。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础卡片
+YCard(
+  title: '卡片标题',
+  child: Text('这里显示卡片详细的内容内容内容...'),
+),
+
+// 带封面图和操作按钮
+YCard(
+  title: '美味下午茶',
+  subTitle: '由 某某 推荐',
+  image: 'https://example.com/tea.jpg',
+  extra: YLink(text: '更多', onClick: () {}),
+  child: Text('精选优质原料，纯手工制作...'),
+  footer: Row(
+    mainAxisAlignment: MainAxisAlignment.end,
+    children: [
+      YButton(text: '分享', type: YButtonType.text),
+      YButton(text: '立即购买', type: YButtonType.primary),
+    ],
+  ),
+),
+
+// 无标题简洁模式
+YCard(
+  child: Center(child: Text('简洁卡片内容')),
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>title</td><td>String?</td><td>-</td><td>卡片主标题</td></tr>
+            <tr><td>subTitle</td><td>String?</td><td>-</td><td>副标题</td></tr>
+            <tr><td>image</td><td>String?</td><td>-</td><td>封面图 URL</td></tr>
+            <tr><td>extra</td><td>Widget?</td><td>-</td><td>标题栏右侧自定义组件</td></tr>
+            <tr><td>child</td><td>Widget</td><td>必填</td><td>卡片核心内容</td></tr>
+            <tr><td>footer</td><td>Widget?</td><td>-</td><td>卡片底部操作区</td></tr>
+            <tr><td>padding</td><td>EdgeInsetsGeometry</td><td>12.0</td><td>内容内边距</td></tr>
+            <tr><td>margin</td><td>EdgeInsetsGeometry</td><td>12.0</td><td>卡片外边距</td></tr>
+        </tbody>
+    </table>
+</div>

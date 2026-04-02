@@ -1,0 +1,56 @@
+<div class="card">
+    <h3>📂 YCascader 级联选择</h3>
+    <p>级联选择器通过分级菜单的形式选择互相关联的数据，常用于省市区地址选择、资源层级分类等。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础级联应用：如行政区划
+YCascader(
+  title: '请选择所在地区',
+  options: [
+    YCascaderOption(
+      label: '浙江',
+      value: 'zj',
+      children: [
+        YCascaderOption(label: '杭州', value: 'hz'),
+        YCascaderOption(label: '宁波', value: 'nb'),
+      ],
+    ),
+    YCascaderOption(
+      label: '江苏',
+      value: 'js',
+      children: [
+        YCascaderOption(label: '南京', value: 'nj'),
+      ],
+    ),
+  ],
+  onFinish: (values) => print('最后选中值路径: \$values'),
+),
+
+// 动态加载子级数据
+YCascader(
+  lazyLoad: (node) async {
+    return [YCascaderOption(label: '加载项', value: 'lazy')];
+  },
+  options: [...],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>options</td><td>List&lt;YCascaderOption&gt;</td><td>必填</td><td>级联层级数据源列表</td></tr>
+            <tr><td>title</td><td>String?</td><td>-</td><td>顶部选择器标题</td></tr>
+            <tr><td>placeholder</td><td>String</td><td>请选择</td><td>未选中时的提示</td></tr>
+            <tr><td>onFinish</td><td>ValueChanged&lt;List&gt;?</td><td>-</td><td>完成最后层级选择时的回调</td></tr>
+            <tr><td>lazyLoad</td><td>Future&lt;List&gt; Function(YCascaderOption)?</td><td>-</td><td>子项动态异步加载函数</td></tr>
+        </tbody>
+    </table>
+</div>

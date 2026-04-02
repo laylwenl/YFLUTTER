@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:y_flutter/app/widgets/y_stepper/y_stepper.dart'; // YRate is defined here
+import 'package:y_flutter/app/widgets/y_rate/y_rate.dart';
 import 'package:y_flutter/app/widgets/y_toast/y_toast.dart';
+
 import 'shared_showcase.dart';
 
 class YRateShowcase extends StatefulWidget {
@@ -37,10 +38,19 @@ class _YRateShowcaseState extends State<YRateShowcase> {
             ],
           ),
           codeSnippet: '''
+// 基础评分：支持半星和数量控制
+double _val = 3.5;
 YRate(
   value: _val,
+  allowHalf: true,
   onChanged: (v) => setState(() => _val = v),
-)
+),
+
+// 只读评分
+YRate(
+  value: 4.0,
+  disabled: true,
+),
 ''',
           params: const {
             'value': 'double - 当前分值',

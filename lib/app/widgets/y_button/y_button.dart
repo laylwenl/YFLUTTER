@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 enum YButtonType { primary, outline, text, danger }
@@ -7,7 +8,6 @@ enum YButtonType { primary, outline, text, danger }
 enum YButtonSize { small, medium, large }
 
 /// Y-Design 统一按钮组件
-/// 参考 Ant Design / TDesign 规范
 class YButton extends StatelessWidget {
   const YButton({
     super.key,
@@ -43,7 +43,7 @@ class YButton extends StatelessWidget {
     double h;
     double fontSize;
     double horizontalPadding;
-    
+
     switch (size) {
       case YButtonSize.small:
         h = 32.0;
@@ -133,10 +133,12 @@ class YButton extends StatelessWidget {
       child: Material(
         color: bgColor,
         borderRadius: border == null ? BorderRadius.circular(YDesignTokens.radiusM) : null,
-        shape: border != null ? RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
-          side: border,
-        ) : null,
+        shape: border != null
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+                side: border,
+              )
+            : null,
         child: InkWell(
           onTap: (isDisabled || isLoading) ? null : handleTap,
           borderRadius: BorderRadius.circular(YDesignTokens.radiusM),

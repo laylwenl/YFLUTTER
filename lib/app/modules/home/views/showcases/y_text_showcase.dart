@@ -23,8 +23,22 @@ class YTextShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
-YText('Body 文本'),
-YText('Success 文本', type: YTextType.success),
+// 基础文本：支持多种预设字型
+YText('这是一段基础正文文本'),
+
+// 标题字型
+YText('页面大标题', type: YTextType.titleLarge),
+
+// 语义化颜色
+YText('成功提示文本', colorType: YTextColorType.success),
+YText('次要辅助说明', colorType: YTextColorType.secondary),
+
+// 限制行数并显示省略号
+YText(
+  '这是一段非常长的文本内容，我们希望它只显示一行，超出部分自动显示为省略号...',
+  maxLines: 1,
+  overflow: TextOverflow.ellipsis,
+),
 ''',
           params: const {
             'text': 'String - 文本内容 (第一参数)',

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 侧边抽屉组件
-/// 参考 Ant Design 规范，用于承载复杂的内容或导航
+/// 用于承载复杂的内容或导航
 class YDrawer extends StatelessWidget {
   const YDrawer({
-    super.key,
     required this.child,
+    super.key,
     this.title,
     this.width = 280,
   });
@@ -56,5 +57,3 @@ class YDrawer extends StatelessWidget {
     );
   }
 }
-
-

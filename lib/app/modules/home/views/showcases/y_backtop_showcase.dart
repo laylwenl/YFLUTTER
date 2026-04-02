@@ -61,7 +61,14 @@ class _YBackTopShowcaseState extends State<YBackTopShowcase> {
               ],
             ),
           ),
-          codeSnippet: '''Stack(
+          codeSnippet: '''// 基础用法：当滚动超过阈值时显示
+YBacktop(
+  controller: _scrollController,
+  visibilityHeight: 200, // 滚动超过 200 像素后显示
+  onClick: () => print('回到顶部'),
+),
+
+Stack(
   children: [
     ListView(
       controller: _scrollController,

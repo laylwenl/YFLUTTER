@@ -1,0 +1,112 @@
+<div class="card">
+    <h3>⚙️ 代码生成（build_runner）</h3>
+    <p>YFlutter 使用 build_runner 自动生成代码，提高开发效率。</p>
+</div>
+
+<div class="card">
+    <h3>🔧 使用的代码生成器</h3>
+    <ul>
+        <li><strong>freezed</strong> - 生成不可变数据类和联合类型</li>
+        <li><strong>json_serializable</strong> - 生成 JSON 序列化代码</li>
+        <li><strong>riverpod_generator</strong> - 生成 Riverpod Provider</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>💻 常用命令</h3>
+
+    <h4>一次性生成</h4>
+    <pre class="code">dart run build_runner build --delete-conflicting-outputs</pre>
+
+    <h4>监听模式（推荐开发时使用）</h4>
+    <pre class="code">dart run build_runner watch --delete-conflicting-outputs</pre>
+
+    <h4>清理生成的文件</h4>
+    <pre class="code">dart run build_runner clean</pre>
+
+    <h4>使用 Makefile</h4>
+    <pre class="code">make generate  # 一次性生成
+make watch     # 监听模式
+make clean     # 清理</pre>
+</div>
+
+<div class="card">
+    <h3>📝 Freezed 使用</h3>
+
+    <h4>定义数据模型</h4>
+    <pre class="code">import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'user_model.freezed.dart';
+part 'user_model.g.dart';
+
+@freezed
+class UserModel with _$UserModel {
+  const factory UserModel({
+    required int id,
+    required String name,
+    String? email,
+  }) = _UserModel;
+  
+  factory UserModel.fromJson(Map&lt;String, dynamic&gt; json) =>
+      _$UserModelFromJson(json);
+}</pre>
+
+    <h4>使用生成的代码</h4>
+    <pre class="code">// 创建实例
+final user = UserModel(id: 1, name: '张三');
+
+// 复制并修改
+final updatedUser = user.copyWith(name: '李四');
+
+// JSON 序列化
+final json = user.toJson();
+final user2 = UserModel.fromJson(json);</pre>
+</div>
+
+<div class="card">
+    <h3>🔄 Riverpod Generator 使用</h3>
+
+    <h4>定义 Provider</h4>
+    <pre class="code">import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'counter_provider.g.dart';
+
+@riverpod
+class Counter extends _$Counter {
+  @override
+  int build() => 0;
+  
+  void increment() => state++;
+}</pre>
+
+    <h4>使用生成的 Provider</h4>
+    <pre class="code">// 在 Widget 中使用
+final count = ref.watch(counterProvider);
+
+// 调用方法
+ref.read(counterProvider.notifier).increment();</pre>
+</div>
+
+<div class="card">
+    <h3>⚠️ 常见问题</h3>
+
+    <h4>Q: 生成失败怎么办？</h4>
+    <p>A: 先运行 <span class="inline-code">flutter clean</span>，然后重新生成</p>
+
+    <h4>Q: 修改模型后需要重新生成吗？</h4>
+    <p>A: 是的，每次修改后都需要运行 build_runner</p>
+
+    <h4>Q: watch 模式会影响性能吗？</h4>
+    <p>A: 开发时使用 watch 模式很方便，但会占用一些资源</p>
+</div>
+
+<div class="card">
+    <h3>📝 最佳实践</h3>
+    <ul>
+        <li>开发时使用 watch 模式，自动生成代码</li>
+        <li>提交代码前运行一次 build 确保代码最新</li>
+        <li>生成的文件（.g.dart, .freezed.dart）需要提交到 Git</li>
+        <li>遇到问题先尝试 clean 再重新生成</li>
+        <li>使用 Makefile 简化命令</li>
+    </ul>
+</div>

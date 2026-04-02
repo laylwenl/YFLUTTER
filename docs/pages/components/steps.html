@@ -1,0 +1,47 @@
+<div class="card">
+    <h3>👣 YSteps 步骤条</h3>
+    <p>引导用户按照流程完成多任务的组件，直观展示当前进度、已完成及未完成的步骤。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础步骤条：横向显示
+int _current = 0;
+YSteps(
+  current: _current,
+  steps: const [
+    YStep(title: '提交订单', description: '2024-03-20 10:00'),
+    YStep(title: '支付中', description: '正在调起微信支付...'),
+    YStep(title: '交易完成'),
+  ],
+),
+
+// 垂直方向步骤条
+YSteps(
+  current: 1,
+  direction: Axis.vertical,
+  steps: const [
+    YStep(title: '已下单'),
+    YStep(title: '已出库'),
+    YStep(title: '配送中'),
+  ],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>steps</td><td>List&lt;YStep&gt;</td><td>必填</td><td>步骤项目列表</td></tr>
+            <tr><td>current</td><td>int</td><td>0</td><td>当前步骤索引</td></tr>
+            <tr><td>direction</td><td>Axis</td><td>horizontal</td><td>排版方向</td></tr>
+            <tr><td>activeColor</td><td>Color?</td><td>primary</td><td>激活步骤颜色</td></tr>
+            <tr><td>inactiveColor</td><td>Color?</td><td>textDisabled</td><td>常规步骤线条颜色</td></tr>
+        </tbody>
+    </table>
+</div>

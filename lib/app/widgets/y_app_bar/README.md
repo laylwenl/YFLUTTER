@@ -1,131 +1,120 @@
 # YAppBar 导航栏
 
-顶部固定的系统导航条。
+顶部导航栏组件。
+
+## 组件说明
+
+YAppBar 是 Y-Design 的导航栏组件。支持沉浸式、大标题与多种动作，提供统一的页面顶部导航样式。
 
 ## 参数说明
 
-| 参数 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| title | String | - | 导航栏标题 |
-| showLeading | bool | false | 是否显示返回按钮 |
-| actions | List<Widget>? | - | 右侧操作区 |
-| backgroundColor | Color? | - | 导航栏背景色 |
-| centerTitle | bool | true | 标题是否居中 |
+| 参数 | 类型 | 默认值 | 是否必需 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| title | String | - | 是 | 导航栏标题 |
+| showLeading | bool | true | 否 | 是否显示左侧返回按钮 |
+| leading | Widget? | null | 否 | 自定义左侧组件 |
+| actions | List\<Widget\>? | null | 否 | 右侧操作按钮列表 |
+| backgroundColor | Color? | null | 否 | 背景颜色，未指定则使用主题色 |
+| centerTitle | bool | true | 否 | 标题是否居中 |
+| bottom | PreferredSizeWidget? | null | 否 | 底部组件（如 TabBar） |
+| elevation | double | 0 | 否 | 阴影高度 |
+| onLeadingPressed | VoidCallback? | null | 否 | 左侧按钮点击回调 |
+| glassEffect | bool | false | 否 | 是否启用毛玻璃效果（暂未实现） |
 
-## 代码演示
+## 代码示例
 
+### 基础用法
+```dart
+Scaffold(
+  appBar: YAppBar(
+    title: '页面标题',
+  ),
+  body: YourContent(),
+)
+```
+
+### 带右侧操作
 ```dart
 YAppBar(
-  title: '今日美味',
-  showLeading: true,
+  title: '消息',
   actions: [
-    YIcon(Icons.share_rounded),
+    IconButton(
+      icon: Icon(Icons.search),
+      onPressed: () {},
+    ),
+    IconButton(
+      icon: Icon(Icons.more_vert),
+      onPressed: () {},
+    ),
   ],
 )
 ```
----
-# YTabbar 底部导航栏
 
-页面底部的快速切换菜单。
-
-## 参数说明
-
-| 参数 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| items | List<YTabbarItem> | - | 导航项列表 |
-| currentIndex | int | 0 | 当前激活项索引 |
-| onTap | ValueChanged<int>? | - | 切换回调 |
-
-## 代码演示
-
+### 自定义左侧按钮
 ```dart
-YTabbar(
-  items: [
-    YTabbarItem(icon: Icons.home, label: '首页'),
-    YTabbarItem(icon: Icons.person, label: '我的'),
-  ],
+YAppBar(
+  title: '设置',
+  leading: IconButton(
+    icon: Icon(Icons.menu),
+    onPressed: () {
+      Scaffold.of(context).openDrawer();
+    },
+  ),
 )
 ```
----
-# YTabs 标签页
 
-支持滑动切换的顶部标签。
-
-## 参数说明
-
-| 参数 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| tabs | List<String> | - | 标签文字列表 |
-| activeIndex | int | 0 | 当前索引 |
-| onChanged | ValueChanged<int>? | - | 切换回调 |
-
-## 代码演示
-
+### 不显示返回按钮
 ```dart
-YTabs(
-  tabs: ['全部', '待付款', '待收货'],
-  onChanged: (index) => print(index),
+YAppBar(
+  title: '首页',
+  showLeading: false,
 )
 ```
----
-# YSteps & YBreadcrumb 步骤条与面包屑
 
-标识進度或层级的引导组件。
-
-## YSteps 参数说明
-
-| 参数 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| steps | List<String> | - | 步骤名称列表 |
-| currentStep | int | 0 | 当前完成步数 |
-
-## YBreadcrumb 参数说明
-
-| 参数 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| items | List<String> | - | 层级路径列表 |
-
-## 代码演示
-
+### 自定义返回逻辑
 ```dart
-YSteps(
-  steps: ['提交订单', '支付成功', '已发货'],
-  currentStep: 1,
+YAppBar(
+  title: '编辑',
+  onLeadingPressed: () {
+    // 自定义返回逻辑
+    showDialog(...);
+  },
 )
 ```
----
-# YPagination 分页
 
-长列表的翻页控制器。
-
-## 参数说明
-
-| 参数 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| total | int | - | 总项数 |
-| current | int | 1 | 当前页码 |
-| pageSize | int | 10 | 每页项数 |
-| onChange | ValueChanged<int>? | - | 翻页回调 |
-
-## 代码演示
-
+### 配合 TabBar 使用
 ```dart
-YPagination(total: 100, current: 2)
+YAppBar(
+  title: '分类',
+  bottom: TabBar(
+    tabs: [
+      Tab(text: '推荐'),
+      Tab(text: '热门'),
+      Tab(text: '最新'),
+    ],
+  ),
+)
 ```
----
-# YBacktop & YMenu 回到顶部与菜单
 
-快捷操作入口。
-
-## YMenu 参数说明
-
-| 参数 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| options | List<String> | - | 选项列表 |
-| onSelected | ValueChanged<int>? | - | 选择回调 |
-
-## 代码演示
-
+### 标题左对齐
 ```dart
-YMenu(options: ['编辑', '删除'])
+YAppBar(
+  title: '我的',
+  centerTitle: false,
+)
 ```
+
+## 使用场景
+
+- 页面顶部导航
+- 标题展示
+- 返回上一页
+- 页面操作入口
+
+## 注意事项
+
+- 默认显示返回按钮，点击会调用 Navigator.pop
+- 标题默认居中显示
+- 默认无阴影（elevation: 0）
+- 支持深色模式自动适配
+- 实现了 PreferredSizeWidget 接口，可直接用于 Scaffold.appBar

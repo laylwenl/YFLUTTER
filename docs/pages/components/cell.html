@@ -1,0 +1,50 @@
+<div class="card">
+    <h3>📱 YCell 单元格</h3>
+    <p>单元格用于展示单行或简洁的信息列表，常用于设置菜单、用户个人中心等场景。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用
+YCell(
+  title: '个人资料',
+  value: '查看详情',
+  isLink: true,
+  onClick: () => print('点击了单元格'),
+),
+
+// 带图标和额外内容的单元格
+YCell(
+  title: '系统通知',
+  icon: Icons.notifications,
+  extra: YBadge(dot: true), // 在右侧显示红点
+),
+
+// 复杂布局单元格
+YCell(
+  title: '订单编号',
+  label: '202403200001',
+  value: '已发货',
+  isLink: true,
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>title</td><td>String</td><td>必填</td><td>左侧主标题</td></tr>
+            <tr><td>label</td><td>String?</td><td>-</td><td>标题下方的描述文字</td></tr>
+            <tr><td>value</td><td>String?</td><td>-</td><td>右侧展示的内容</td></tr>
+            <tr><td>icon</td><td>IconData?</td><td>-</td><td>左侧图标</td></tr>
+            <tr><td>extra</td><td>Widget?</td><td>-</td><td>右侧额外自定义内容</td></tr>
+            <tr><td>isLink</td><td>bool</td><td>false</td><td>是否显示右侧箭头图标</td></tr>
+            <tr><td>onClick</td><td>VoidCallback?</td><td>-</td><td>点击事件回调</td></tr>
+        </tbody>
+    </table>
+</div>

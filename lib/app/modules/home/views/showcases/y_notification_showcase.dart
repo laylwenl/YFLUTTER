@@ -22,12 +22,22 @@ class YNotificationShowcase extends StatelessWidget {
             ),
           ),
           codeSnippet: '''
+// 基础通知：在屏幕顶部淡入淡出显示
 YNotification.show(
   context,
-  message: '标题',
-  description: '描述...',
-  icon: Icons.notifications,
-)
+  title: '支付成功',
+  message: '您的订单已成功完成支付，金额 ¥99.00',
+  type: YAlertType.success,
+  duration: const Duration(seconds: 3),
+);
+
+// 警告通知
+YNotification.show(
+  context,
+  title: '网络延迟',
+  message: '当前网络状态不稳定，请检查连接',
+  type: YAlertType.warning,
+);
 ''',
           params: const {
             'message': 'String - 通知主要标题',

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 统一对话框组件
-/// 参考 Ant Design / Bruno 规范，支持标题、内容、取消/确定操作
+/// 支持标题、内容、取消/确定操作
 class YDialog {
   YDialog._();
 
@@ -50,7 +51,10 @@ class YDialog {
                     ),
                   ),
                 const SizedBox(height: 12),
-                Divider(height: 0.5, thickness: 0.5, color: isDark ? YDesignTokens.darkDivider : YDesignTokens.divider),
+                Divider(
+                    height: 0.5,
+                    thickness: 0.5,
+                    color: isDark ? YDesignTokens.darkDivider : YDesignTokens.divider),
                 Row(
                   children: [
                     if (showCancel)
@@ -65,7 +69,10 @@ class YDialog {
                         ),
                       ),
                     if (showCancel)
-                      Container(width: 0.5, height: 48, color: isDark ? YDesignTokens.darkDivider : YDesignTokens.divider),
+                      Container(
+                          width: 0.5,
+                          height: 48,
+                          color: isDark ? YDesignTokens.darkDivider : YDesignTokens.divider),
                     Expanded(
                       child: TextButton(
                         onPressed: onConfirm ?? () => Navigator.pop(context),
@@ -73,7 +80,8 @@ class YDialog {
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           foregroundColor: YDesignTokens.primary,
                         ),
-                        child: Text(confirmText, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                        child: Text(confirmText,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ],
@@ -113,29 +121,32 @@ class YActionSheet {
             if (title != null) ...[
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(title, style: const TextStyle(fontSize: 14, color: YDesignTokens.textSecondary)),
+                child: Text(title,
+                    style: const TextStyle(fontSize: 14, color: YDesignTokens.textSecondary)),
               ),
               const Divider(height: 0.5, thickness: 0.5),
             ],
             ...actions.map((action) => InkWell(
-              onTap: () {
-                Navigator.pop(context);
-                action.onTap?.call();
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                alignment: Alignment.center,
-                child: Text(
-                  action.label,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: action.isDanger ? YDesignTokens.error : (isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody),
-                    fontWeight: action.isBold ? FontWeight.w600 : FontWeight.normal,
+                  onTap: () {
+                    Navigator.pop(context);
+                    action.onTap?.call();
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    alignment: Alignment.center,
+                    child: Text(
+                      action.label,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: action.isDanger
+                            ? YDesignTokens.error
+                            : (isDark ? YDesignTokens.darkTextBody : YDesignTokens.textBody),
+                        fontWeight: action.isBold ? FontWeight.w600 : FontWeight.normal,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            )),
+                )),
             Container(height: 8, color: isDark ? Colors.black : YDesignTokens.background),
             InkWell(
               onTap: () => Navigator.pop(context),
@@ -143,7 +154,8 @@ class YActionSheet {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 alignment: Alignment.center,
-                child: Text(cancelText, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                child: Text(cancelText,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
             ),
           ],

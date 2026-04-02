@@ -33,19 +33,11 @@ class YToastShowcase extends StatelessWidget {
               ),
             ],
           ),
-          codeSnippet: '''// 基础用法
-YToast.show(context, message: '提示文字');
-
-// 带图标
-YToast.success(context, '操作成功');
-YToast.error(context, '操作失败');
-
-// 自定义图标与时长
+          codeSnippet: '''
 YToast.show(
   context,
-  message: '自定义提示',
-  icon: Icons.star_rounded,
-  duration: Duration(seconds: 3),
+  message: '这是一条提示信息',
+  icon: Icons.info_outline,
 );''',
           params: const {
             'message': 'String — 提示文字（必填）',

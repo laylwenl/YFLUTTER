@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:y_flutter/app/widgets/y_section_title/y_section_title.dart';
+
 import 'shared_showcase.dart';
 
 class YSectionTitleShowcase extends StatelessWidget {
@@ -22,18 +23,16 @@ class YSectionTitleShowcase extends StatelessWidget {
           codeSnippet: '''YSectionTitle(title: '推荐商品')''',
           params: const {
             'title': 'String — 标题文字（必填）',
-            'fontSize': 'double? — 字号，默认 16',
-            'textColor': 'Color? — 文字颜色',
-            'underlineWidth': 'double? — 下划线宽度，默认 40',
-            'underlineHeight': 'double? — 下划线高度，默认 4',
-            'trailing': 'Widget? — 右侧插槽（如"查看更多"按钮）',
+            'subTitle': 'String? — 副标题',
+            'extra': 'Widget? — 右侧插槽（如"查看更多"按钮）',
+            'showMarker': 'bool — 是否显示左侧标记，默认 true',
           },
         ),
         ShowcaseSection(
           title: '带右侧内容',
           demo: YSectionTitle(
             title: '最新消息',
-            trailing: GestureDetector(
+            extra: GestureDetector(
               onTap: () {},
               child: const Row(
                 children: [
@@ -45,7 +44,7 @@ class YSectionTitleShowcase extends StatelessWidget {
           ),
           codeSnippet: '''YSectionTitle(
   title: '最新消息',
-  trailing: TextButton(
+  extra: TextButton(
     onPressed: () {},
     child: Text('查看更多'),
   ),
@@ -55,19 +54,22 @@ class YSectionTitleShowcase extends StatelessWidget {
           title: '自定义样式',
           demo: const YSectionTitle(
             title: '专属推荐',
-            fontSize: 20,
-            underlineWidth: 60,
-            underlineHeight: 5,
-            gradientStartColor: Color(0xFFFF6B35),
-            gradientEndColor: Color(0xFFFFD700),
+            subTitle: '为您精选',
           ),
-          codeSnippet: '''YSectionTitle(
-  title: '专属推荐',
-  fontSize: 20,
-  underlineWidth: 60,
-  gradientStartColor: Color(0xFFFF6B35),
-  gradientEndColor: Color(0xFFFFD700),
-)''',
+          codeSnippet: '''
+// 基础区块标题：带有左侧主色装饰条
+YSectionTitle(
+  title: '今日推荐',
+  showBar: true,
+),
+
+// 带有子标题和右侧操作
+YSectionTitle(
+  title: '分类列表',
+  subTitle: '查看所有 48 个分类',
+  extra: YLink(text: '查看全部', onClick: () {}),
+),
+''',
         ),
       ],
     );

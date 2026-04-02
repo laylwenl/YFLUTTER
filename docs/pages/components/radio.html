@@ -1,0 +1,54 @@
+<div class="card">
+    <h3>🔘 YRadio 单选框</h3>
+    <p>用于从多个互斥的选项中选择一项，通常与单元格列表或单选分组配合使用。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 单个单选框应用（通常在 Group 中）
+String _value = 'A';
+
+Column(
+  children: [
+    YRadio(
+      label: '单选项 A',
+      value: 'A',
+      groupValue: _value,
+      onChanged: (v) => setState(() => _value = v!),
+    ),
+    YRadio(
+      label: '单选项 B',
+      value: 'B',
+      groupValue: _value,
+      onChanged: (v) => setState(() => _value = v!),
+    ),
+  ],
+),
+
+// 禁用状态
+YRadio(
+  label: '禁用项',
+  value: 'C',
+  groupValue: 'A',
+  disabled: true,
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>value</td><td>dynamic</td><td>必填</td><td>此单选项的具体值</td></tr>
+            <tr><td>groupValue</td><td>dynamic</td><td>必填</td><td>当前选中的组数值</td></tr>
+            <tr><td>label</td><td>String?</td><td>-</td><td>右侧显示的文本标签</td></tr>
+            <tr><td>disabled</td><td>bool</td><td>false</td><td>是否禁用交互</td></tr>
+            <tr><td>activeColor</td><td>Color?</td><td>primary</td><td>选中时的激活颜色</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;dynamic&gt;?</td><td>-</td><td>状态改变回调</td></tr>
+        </tbody>
+    </table>
+</div>

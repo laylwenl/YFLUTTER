@@ -1,0 +1,48 @@
+<div class="card">
+    <h3>⚠️ YAlert 警告提示</h3>
+    <p>用于在页面展示警告、提示或通知信息，通常以横幅形式出现，支持多种语义背景、可关闭及自定义图标。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用
+YAlert(
+  message: '这是一条普通的信息提示',
+  type: YAlertType.info,
+),
+
+// 自定义标题与多行描述
+YAlert(
+  title: '支付成功',
+  message: '您的订单已支付，商家正在处理中，请耐心等待。',
+  type: YAlertType.success,
+  showIcon: true,
+),
+
+// 可关闭的警告横幅
+YAlert(
+  message: '系统维护通知',
+  type: YAlertType.warning,
+  closable: true,
+  onClose: () => print('用户关闭了提示'),
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>title</td><td>String?</td><td>-</td><td>顶部的标题文字</td></tr>
+            <tr><td>message</td><td>String</td><td>必填</td><td>提示内容正文</td></tr>
+            <tr><td>type</td><td>YAlertType</td><td>info</td><td>语义类型（成功/警告/错误/信息）</td></tr>
+            <tr><td>showIcon</td><td>bool</td><td>true</td><td>是否显示左侧预设图标</td></tr>
+            <tr><td>closable</td><td>bool</td><td>false</td><td>是否显示右侧关闭按钮</td></tr>
+            <tr><td>onClose</td><td>VoidCallback?</td><td>-</td><td>关闭图标点击回调</td></tr>
+        </tbody>
+    </table>
+</div>

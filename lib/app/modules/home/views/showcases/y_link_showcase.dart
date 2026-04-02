@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:y_flutter/app/widgets/y_text/y_text.dart';
 import 'package:y_flutter/app/core/styles/y_design_tokens.dart';
+import 'package:y_flutter/app/widgets/y_link/y_link.dart';
+
 import 'shared_showcase.dart';
 
 class YLinkShowcase extends StatelessWidget {
@@ -22,8 +23,25 @@ class YLinkShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
-YLink('默认链接', onTap: () {}),
-YLink('自定义颜色', color: Colors.blue, onTap: () {}),
+// 基础连接：蓝色的超链接文字
+YLink(
+  text: '查看详情',
+  onClick: () => print('点击了连接'),
+),
+
+// 带下划线的连接
+YLink(
+  text: '服务协议',
+  underline: true,
+  onClick: () {},
+),
+
+// 自定义颜色的连接
+YLink(
+  text: '删除记录',
+  color: YDesignTokens.error,
+  onClick: () {},
+),
 ''',
           params: const {
             'text': 'String — 链接文字 (第一位必填参数)',

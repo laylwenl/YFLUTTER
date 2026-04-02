@@ -1,0 +1,45 @@
+<div class="card">
+    <h3>🔢 YGrid 宫格</h3>
+    <p>宫格组件用于等宽的多列布局，常用于功能入口展示、九宫格菜单及图片库铺满布局。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础三列宫格
+YGrid(
+  columnCount: 3,
+  spacing: 12,
+  children: [
+    YIcon(Icons.home, size: 32),
+    YIcon(Icons.person, size: 32),
+    YIcon(Icons.settings, size: 32),
+  ],
+),
+
+// 自定义比例
+YGrid(
+  columnCount: 2,
+  children: [
+    Container(height: 100, color: YDesignTokens.primary),
+    Container(height: 100, color: YDesignTokens.success),
+  ],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>columnCount</td><td>int</td><td>3</td><td>栅格列数</td></tr>
+            <tr><td>spacing</td><td>double</td><td>12.0</td><td>子组件间距</td></tr>
+            <tr><td>runSpacing</td><td>double</td><td>12.0</td><td>纵向间距</td></tr>
+            <tr><td>children</td><td>List&lt;Widget&gt;</td><td>必填</td><td>宫格项列表</td></tr>
+            <tr><td>padding</td><td>EdgeInsets</td><td>-</td><td>整体内边距</td></tr>
+        </tbody>
+    </table>
+</div>

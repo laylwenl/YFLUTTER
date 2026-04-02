@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:y_flutter/app/widgets/y_tabbar/y_tabbar.dart';
+import 'package:y_flutter/app/widgets/y_tabs/y_tabs.dart';
 import 'package:y_flutter/app/widgets/y_text/y_text.dart';
-import 'package:y_flutter/app/core/styles/y_design_tokens.dart';
+
 import 'shared_showcase.dart';
 
 class YTabsShowcase extends StatefulWidget {
@@ -35,14 +35,13 @@ class _YTabsShowcaseState extends State<YTabsShowcase> {
               ],
             ),
           ),
-          codeSnippet: '''YTabs(
-  currentIndex: _index,
-  onTap: (i) => setState(() => _index = i),
-  tabs: ['全部', '进行中', '已完成'],
-  children: [
-    Center(child: Text('全部内容')),
-    Center(child: Text('进行中内容')),
-    Center(child: Text('已完成内容')),
+          codeSnippet: '''
+// 基础标签页：结合 TabController 使用
+YTabs(
+  tabs: const [
+    Tab(text: '最新'),
+    Tab(text: '热门'),
+    Tab(text: '关注'),
   ],
 )''',
           params: const {

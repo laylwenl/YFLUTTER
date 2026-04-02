@@ -1,0 +1,46 @@
+<div class="card">
+    <h3>✅ YResult 结果页</h3>
+    <p>用于在操作完成后，向用户展示执行结果（成功、失败、处理中等），支持自定义大图标、描述以及底部操作按钮。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 成功发布结果
+YResult(
+  title: '支付完成',
+  subTitle: '您的订单已成功支付，我们将尽快为您发货。',
+  type: YResultType.success,
+  extra: [
+    YButton(text: '查看订单', type: YButtonType.primary),
+    YButton(text: '返回首页', type: YButtonType.text),
+  ],
+),
+
+// 支付失败结果
+YResult(
+  title: '支付失败',
+  subTitle: '请检查您的支付账户余额或网络状态。',
+  type: YResultType.error,
+  extra: [
+    YButton(text: '重新支付', type: YButtonType.primary),
+  ],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>title</td><td>String</td><td>必填</td><td>结果页主标题</td></tr>
+            <tr><td>subTitle</td><td>String?</td><td>-</td><td>补充描述文字内容</td></tr>
+            <tr><td>type</td><td>YResultType</td><td>success</td><td>结果类型（成功/失败/等待等）</td></tr>
+            <tr><td>extra</td><td>List&lt;Widget&gt;?</td><td>-</td><td>底部的操作按钮列表</td></tr>
+            <tr><td>icon</td><td>Widget?</td><td>-</td><td>自定义顶部图标展示组件</td></tr>
+        </tbody>
+    </table>
+</div>

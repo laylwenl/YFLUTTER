@@ -30,15 +30,17 @@ class _YTabbarShowcaseState extends State<YTabbarShowcase> {
             ],
           ),
           codeSnippet: '''
+// 基础底部导航栏：包含 4 个常用菜单项
 YTabbar(
   currentIndex: _index,
   onTap: (i) => setState(() => _index = i),
   items: const [
-    YTabbarItem(icon: Icons.home_rounded, label: '首页'),
-    YTabbarItem(icon: Icons.grid_view_rounded, label: '分类'),
-    YTabbarItem(icon: Icons.person_rounded, label: '我的'),
+    YTabbarItem(icon: Icons.home, label: '首页'),
+    YTabbarItem(icon: Icons.list_alt, label: '订单'),
+    YTabbarItem(icon: Icons.notifications, label: '通知'),
+    YTabbarItem(icon: Icons.person, label: '用户'),
   ],
-)
+),
 ''',
           params: const {
             'currentIndex': 'int - 当前选中的索引',

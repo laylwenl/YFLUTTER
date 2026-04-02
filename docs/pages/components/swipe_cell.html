@@ -1,0 +1,47 @@
+<div class="card">
+    <h3>👈 YSwipeCell 滑动单元格</h3>
+    <p>滑动单元格通常用于列表项，通过水平滑动显示隐藏的操作按钮（如删除、编辑、置顶）。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础可滑动单元格：右侧滑入操作按钮
+YSwipeCell(
+  rightActions: [
+    YSwipeAction(
+      text: '删除',
+      color: Colors.red,
+      onTap: () => print('点击了删除'),
+    ),
+  ],
+  child: YCell(title: '向左滑动我'),
+),
+
+// 两边均可滑动
+YSwipeCell(
+  leftActions: [
+    YSwipeAction(text: '置顶', color: Colors.blue),
+  ],
+  rightActions: [
+    YSwipeAction(text: '删除', color: Colors.red),
+  ],
+  child: YCell(title: '双向滑动'),
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>child</td><td>Widget</td><td>必填</td><td>单元格主体内容</td></tr>
+            <tr><td>leftActions</td><td>List&lt;YSwipeAction&gt;</td><td>-</td><td>左侧滑动操作列表</td></tr>
+            <tr><td>rightActions</td><td>List&lt;YSwipeAction&gt;</td><td>-</td><td>右侧滑动操作列表</td></tr>
+            <tr><td>disabled</td><td>bool</td><td>false</td><td>是否禁用滑动</td></tr>
+        </tbody>
+    </table>
+</div>

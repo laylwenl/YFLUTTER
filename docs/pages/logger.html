@@ -1,0 +1,104 @@
+<div class="card">
+    <h3>📝 日志服务</h3>
+    <p>基于 Talker 封装的日志服务，提供多级别日志记录和异常处理。</p>
+</div>
+
+<div class="card">
+    <h3>📊 日志级别</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>级别</th>
+                <th>方法</th>
+                <th>用途</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="badge badge-primary">VERBOSE</span></td>
+                <td><span class="inline-code">verbose()</span></td>
+                <td>详细信息，调试用</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-success">DEBUG</span></td>
+                <td><span class="inline-code">debug()</span></td>
+                <td>调试信息</td>
+            </tr>
+            <tr>
+                <td><span class="badge">INFO</span></td>
+                <td><span class="inline-code">info()</span></td>
+                <td>一般信息</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-warning">WARNING</span></td>
+                <td><span class="inline-code">warning()</span></td>
+                <td>警告信息</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-error">ERROR</span></td>
+                <td><span class="inline-code">error()</span></td>
+                <td>错误信息</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-error">CRITICAL</span></td>
+                <td><span class="inline-code">critical()</span></td>
+                <td>严重错误</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>💻 使用示例</h3>
+
+    <h4>基础日志</h4>
+    <pre class="code">final logger = LoggerService();
+
+logger.info('用户登录成功');
+logger.warning('Token 即将过期');
+logger.error('网络请求失败');
+logger.debug('调试信息: userId = 123');</pre>
+
+    <h4>记录异常</h4>
+    <pre class="code">try {
+  await someOperation();
+} catch (e, stackTrace) {
+  logger.error('操作失败', error: e, stackTrace: stackTrace);
+}</pre>
+
+    <h4>异常处理</h4>
+    <pre class="code">// 统一异常处理
+logger.handle(exception, stackTrace, '登录失败');</pre>
+</div>
+
+<div class="card">
+    <h3>🔍 查看日志</h3>
+    <p>开发环境下，使用 FConsole 查看日志：</p>
+    <ul>
+        <li>摇一摇设备打开 FConsole</li>
+        <li>点击悬浮按钮打开面板</li>
+        <li>查看实时日志、网络请求、性能数据</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>⚙️ 日志配置</h3>
+    <pre class="code">final logger = LoggerService(
+  settings: TalkerSettings(
+    enabled: true,
+    useConsoleLogs: true,
+    maxHistoryItems: 1000,
+  ),
+);</pre>
+</div>
+
+<div class="card">
+    <h3>📝 最佳实践</h3>
+    <ul>
+        <li>生产环境关闭详细日志，只保留 ERROR 和 CRITICAL</li>
+        <li>敏感信息（密码、Token）不要记录到日志</li>
+        <li>使用合适的日志级别</li>
+        <li>为关键操作添加日志记录</li>
+        <li>异常必须记录完整的堆栈信息</li>
+    </ul>
+</div>

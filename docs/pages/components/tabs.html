@@ -1,0 +1,49 @@
+<div class="card">
+    <h3>📑 YTabs 标签页</h3>
+    <p>选项卡切换组件，用于平级内容的快速切换，支持多种展示风格（头部吸附、动画切换等）。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用
+YTabs(
+  tabs: ['推荐', '分类', '订单'],
+  children: [
+    Center(child: Text('推荐内容')),
+    Center(child: Text('分类内容')),
+    Center(child: Text('订单内容')),
+  ],
+),
+
+// 头部吸顶效果
+YTabs(
+  sticky: true,
+  tabs: ['正在出售', '即将开售', '已售罄'],
+  children: [...],
+),
+
+// 滚动条样式切换
+YTabs(
+  type: YTabsType.card,
+  tabs: ['标签 A', '标签 B'],
+  children: [...],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>tabs</td><td>List&lt;String&gt;</td><td>必填</td><td>标签标题列表</td></tr>
+            <tr><td>children</td><td>List&lt;Widget&gt;</td><td>必填</td><td>对应的每个标签页的内容</td></tr>
+            <tr><td>sticky</td><td>bool</td><td>false</td><td>标题栏是否吸顶</td></tr>
+            <tr><td>initialIndex</td><td>int</td><td>0</td><td>默认选中的索引</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;int&gt;?</td><td>-</td><td>切换回调</td></tr>
+        </tbody>
+    </table>
+</div>

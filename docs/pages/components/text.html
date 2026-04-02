@@ -1,0 +1,44 @@
+<div class="card">
+    <h3>📝 YText 文本</h3>
+    <p>统一的文本组件，内置多种排版样式、颜色语义及溢出处理。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用
+YText('这是一段普通正文文本'),
+
+// 标题样式
+YText('页面主标题', type: YTextType.titleLarge),
+
+// 语义化颜色
+YText('操作成功提示', colorType: YTextColorType.success),
+YText('次要辅助说明', colorType: YTextColorType.secondary),
+
+// 限制行数并显示省略号
+YText(
+  '这是一段非常长的文本内容，我们希望它只显示一行，超出部分自动显示为省略号...',
+  maxLines: 1,
+  overflow: TextOverflow.ellipsis,
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>text</td><td>String</td><td>必填</td><td>显示文本</td></tr>
+            <tr><td>type</td><td>YTextType</td><td>bodyMedium</td><td>预设排版样式（标题、正文等）</td></tr>
+            <tr><td>colorType</td><td>YTextColorType</td><td>primary</td><td>预设颜色语义</td></tr>
+            <tr><td>maxLines</td><td>int?</td><td>-</td><td>最大显示行数</td></tr>
+            <tr><td>overflow</td><td>TextOverflow</td><td>ellipsis</td><td>溢出处理方式</td></tr>
+            <tr><td>textAlign</td><td>TextAlign</td><td>left</td><td>对齐方式</td></tr>
+            <tr><td>style</td><td>TextStyle?</td><td>-</td><td>自定义覆盖样式</td></tr>
+        </tbody>
+    </table>
+</div>

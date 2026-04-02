@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 /// Y-Design 24-列栅格系统 - 行
-/// 参考 Ant Design 规范
 class YRow extends StatelessWidget {
   const YRow({
     super.key,

@@ -1,0 +1,50 @@
+<div class="card">
+    <h3>🔽 YSelect 下拉选择</h3>
+    <p>用于弹出一个层级菜单供用户从中选择一项或多项数据，支持搜索、多选及自定义回显。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础单选
+YSelect&lt;String&gt;(
+  value: '选项 1',
+  options: [
+    YSelectOption(label: '选项 1', value: '1'),
+    YSelectOption(label: '选项 2', value: '2'),
+  ],
+  onChanged: (v) => print('选中值: \$v'),
+),
+
+// 带搜索功能的下拉框
+YSelect(
+  searchable: true,
+  placeholder: '请选择城市',
+  options: [...],
+),
+
+// 多选模式
+YSelect&lt;List&lt;String&gt;&gt;(
+  multiple: true,
+  value: ['1', '2'],
+  options: [...],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>value</td><td>T?</td><td>-</td><td>当前选中的值</td></tr>
+            <tr><td>options</td><td>List&lt;YSelectOption&lt;T&gt;&gt;</td><td>必填</td><td>可供选择的选项列表</td></tr>
+            <tr><td>multiple</td><td>bool</td><td>false</td><td>是否开启多选模式</td></tr>
+            <tr><td>searchable</td><td>bool</td><td>false</td><td>是否允许在选择器内搜索</td></tr>
+            <tr><td>placeholder</td><td>String?</td><td>-</td><td>未选择时的提示文字</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;T?&gt;?</td><td>-</td><td>选中项改变回调</td></tr>
+        </tbody>
+    </table>
+</div>

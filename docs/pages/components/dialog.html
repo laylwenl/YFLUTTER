@@ -1,0 +1,114 @@
+<div class="card">
+    <h3>💬 YDialog 对话框</h3>
+    <p>模态对话框，用于重要信息提示或用户确认。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">YDialog.show(
+  context,
+  title: '提示',
+  content: '确定要删除吗？',
+  onConfirm: () {
+    print('确认删除');
+  },
+);</pre>
+</div>
+
+<div class="card">
+    <h3>✅ 确认对话框</h3>
+    <pre class="code">YDialog.confirm(
+  context,
+  title: '确认操作',
+  content: '此操作不可撤销，确定继续吗？',
+  onConfirm: () async {
+    await deleteData();
+    Navigator.pop(context);
+  },
+  onCancel: () {
+    Navigator.pop(context);
+  },
+);</pre>
+</div>
+
+<div class="card">
+    <h3>ℹ️ 提示对话框</h3>
+    <pre class="code">YDialog.alert(
+  context,
+  title: '提示',
+  content: '操作成功！',
+  confirmText: '知道了',
+);</pre>
+</div>
+
+<div class="card">
+    <h3>🎨 自定义内容</h3>
+    <pre class="code">YDialog.show(
+  context,
+  title: '选择日期',
+  content: YDatePicker(
+    onDateSelected: (date) {
+      print('选择: $date');
+    },
+  ),
+  showCancel: false,
+);</pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>参数</th>
+                <th>类型</th>
+                <th>默认值</th>
+                <th>说明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">title</span></td>
+                <td>String?</td>
+                <td>-</td>
+                <td>标题</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">content</span></td>
+                <td>Widget</td>
+                <td>-</td>
+                <td>内容</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">confirmText</span></td>
+                <td>String</td>
+                <td>'确定'</td>
+                <td>确认按钮文本</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">cancelText</span></td>
+                <td>String</td>
+                <td>'取消'</td>
+                <td>取消按钮文本</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">showCancel</span></td>
+                <td>bool</td>
+                <td>true</td>
+                <td>是否显示取消按钮</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">onConfirm</span></td>
+                <td>VoidCallback?</td>
+                <td>-</td>
+                <td>确认回调</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">onCancel</span></td>
+                <td>VoidCallback?</td>
+                <td>-</td>
+                <td>取消回调</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

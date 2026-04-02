@@ -1,0 +1,84 @@
+<div class="card">
+    <h3>⚡ 快速开始</h3>
+    <p>按照以下步骤快速启动 YFlutter 项目。</p>
+</div>
+
+<div class="card">
+    <h3>📋 环境要求</h3>
+    <ul>
+        <li><strong>Flutter SDK:</strong> >=3.3.0 &lt;4.0.0</li>
+        <li><strong>Dart SDK:</strong> >=3.3.0 &lt;4.0.0</li>
+        <li><strong>iOS:</strong> iOS 12.0+</li>
+        <li><strong>Android:</strong> API 21+ (Android 5.0+)</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>🔧 安装步骤</h3>
+
+    <h4>1. 安装依赖</h4>
+    <p>在项目根目录运行：</p>
+    <pre class="code">flutter pub get</pre>
+
+    <h4>2. 生成代码</h4>
+    <p>项目使用 Freezed、json_serializable、Riverpod 等代码生成工具，需要先生成代码：</p>
+    <pre class="code">dart run build_runner build --delete-conflicting-outputs</pre>
+    <p>或使用 watch 模式（开发时推荐）：</p>
+    <pre class="code">dart run build_runner watch --delete-conflicting-outputs</pre>
+
+    <h4>3. 运行项目</h4>
+    <p><strong>开发环境</strong>（包含 FConsole 调试面板）：</p>
+    <pre class="code">flutter run -t lib/main_dev.dart</pre>
+
+    <p><strong>正式环境</strong>：</p>
+    <pre class="code">flutter run -t lib/main.dart</pre>
+
+    <h4>4. 使用 Makefile（推荐）</h4>
+    <p>项目提供了 Makefile 简化常用命令：</p>
+    <pre class="code">make get       # 获取依赖
+make dev       # 开发环境启动
+make run       # 正式环境启动
+make generate  # 代码生成
+make analyze   # 代码分析
+make format    # 格式化代码
+make test      # 运行测试
+make clean     # 清理项目</pre>
+</div>
+
+<div class="card">
+    <h3>🎯 首次运行</h3>
+    <ol>
+        <li>克隆项目到本地</li>
+        <li>运行 <span class="inline-code">flutter pub get</span> 安装依赖</li>
+        <li>运行 <span class="inline-code">make generate</span> 生成代码</li>
+        <li>运行 <span class="inline-code">make dev</span> 启动开发环境</li>
+        <li>在登录页输入任意用户名密码即可登录（Mock 模式）</li>
+        <li>进入首页查看所有组件演示</li>
+    </ol>
+</div>
+
+<div class="card">
+    <h3>🐛 常见问题</h3>
+
+    <h4>Q: 运行时提示找不到生成的文件？</h4>
+    <p>A: 请先运行代码生成命令：<span class="inline-code">make generate</span></p>
+
+    <h4>Q: iOS 编译失败？</h4>
+    <p>A: 请先运行 <span class="inline-code">cd ios && pod install</span></p>
+
+    <h4>Q: Android 编译失败？</h4>
+    <p>A: 检查 Android SDK 版本是否满足要求（API 21+）</p>
+
+    <h4>Q: 如何切换环境？</h4>
+    <p>A: 修改 <span class="inline-code">lib/app/core/config/env.dart</span> 中的环境配置</p>
+</div>
+
+<div class="card">
+    <h3>📝 下一步</h3>
+    <ul>
+        <li>查看 <a href="#" data-page="structure">目录结构</a> 了解项目组织</li>
+        <li>阅读 <a href="#" data-page="network">网络层</a> 文档学习如何发起请求</li>
+        <li>浏览 <a href="#" data-page="comp-overview">组件库</a> 查看所有可用组件</li>
+        <li>参考 <a href="#" data-page="dev-guide">开发规范</a> 编写规范代码</li>
+    </ul>
+</div>

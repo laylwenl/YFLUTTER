@@ -1,120 +1,64 @@
-# SectionTitle 区块标题组件
+# YSectionTitle 区块标题
 
-## 功能说明
+区块标题组件。
 
-带下划线装饰的区块标题组件，支持自定义样式和右侧插槽。
+## 组件说明
 
-## 使用方法
+YSectionTitle 是 Y-Design 的区块标题组件。用于标识内容区块，支持左侧标记线、副标题和右侧额外内容。
+
+## 参数说明
+
+| 参数 | 类型 | 默认值 | 是否必需 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| title | String | - | 是 | 标题文字 |
+| subTitle | String? | null | 否 | 副标题文字 |
+| extra | Widget? | null | 否 | 右侧额外内容 |
+| showMarker | bool | true | 否 | 是否显示左侧标记线 |
+
+## 代码示例
 
 ### 基础用法
-
 ```dart
-import 'package:your_app/app/widgets/section_title/section_title.dart';
-
-SectionTitle(title: '企业管理')
+YSectionTitle(title: '基本信息')
 ```
 
-### 带右侧插槽
-
+### 带副标题
 ```dart
-SectionTitle(
-  title: '培训课程',
-  trailing: GestureDetector(
-    onTap: () {
-      print('查看更多');
-    },
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          '查看更多',
-          style: TextStyle(
-            fontSize: 14,
-            color: Color(0xFF3C9CFF),
-          ),
-        ),
-        Icon(
-          Icons.chevron_right,
-          size: 18,
-          color: Color(0xFF3C9CFF),
-        ),
-      ],
-    ),
+YSectionTitle(
+  title: '订单列表',
+  subTitle: '共 10 条',
+)
+```
+
+### 带右侧操作
+```dart
+YSectionTitle(
+  title: '推荐商品',
+  extra: TextButton(
+    onPressed: () {},
+    child: Text('查看更多'),
   ),
 )
 ```
 
-### 自定义样式
-
+### 不显示标记线
 ```dart
-SectionTitle(
-  title: '我的标题',
-  fontSize: 18,
-  textColor: Color(0xFF333333),
-  underlineWidth: 50,
-  underlineHeight: 3,
-  marginBottom: 20,
-  gradientStartColor: Color(0xFF3C9CFF),
-  gradientEndColor: Color(0xFF80BDFF),
+YSectionTitle(
+  title: '标题',
+  showMarker: false,
 )
 ```
 
-## 参数说明
+## 使用场景
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
-|------|------|------|--------|------|
-| title | String | 是 | - | 标题文本 |
-| fontSize | double? | 否 | 16 | 字体大小 |
-| textColor | Color? | 否 | Color(0xFF323233) | 文本颜色 |
-| underlineWidth | double? | 否 | 40 | 下划线宽度 |
-| underlineHeight | double? | 否 | 4 | 下划线高度 |
-| marginBottom | double? | 否 | 16 | 底部外边距 |
-| alignment | Alignment? | 否 | null | 对齐方式 |
-| gradientStartColor | Color? | 否 | Color(0xFF004DF3) | 渐变起始颜色 |
-| gradientEndColor | Color? | 否 | Color(0xFFD2DAEB) | 渐变结束颜色 |
-| trailing | Widget? | 否 | null | 右侧插槽内容 |
+- 内容区块标题
+- 列表分组标题
+- 表单分组标题
+- 页面区域划分
 
-## 功能特性
+## 注意事项
 
-- ✅ 带渐变色下划线装饰
-- ✅ 支持自定义字体大小和颜色
-- ✅ 支持自定义下划线样式
-- ✅ 支持右侧插槽（如"查看更多"按钮）
-- ✅ 灵活的样式配置
-
-## 示例
-
-```dart
-class ExamplePage extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // 基础标题
-        SectionTitle(title: '基础标题'),
-        
-        // 带查看更多
-        SectionTitle(
-          title: '培训课程',
-          trailing: GestureDetector(
-            onTap: () {},
-            child: Text(
-              '查看更多',
-              style: TextStyle(color: Color(0xFF3C9CFF)),
-            ),
-          ),
-        ),
-        
-        // 自定义样式
-        SectionTitle(
-          title: '自定义标题',
-          fontSize: 18,
-          underlineWidth: 60,
-          gradientStartColor: Color(0xFFFF6B6B),
-          gradientEndColor: Color(0xFFFFB6B6),
-        ),
-      ],
-    );
-  }
-}
-```
+- 左侧标记线为主题色
+- 标题字体大小为 16px，加粗显示
+- 副标题字体大小为 12px，灰色显示
+- 支持深色模式自动适配

@@ -2,7 +2,7 @@
 
 ## 概述
 
-`CommonCalendarPicker` 是基于 Bruno UI 的 `BrnCalendarView` 封装的通用日历选择器组件，提供了单选、范围选择和周视图三种模式。
+`CommonCalendarPicker` 是通用日历选择器组件，提供了单选、范围选择和周视图三种模式。
 
 ## 功能特性
 

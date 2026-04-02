@@ -33,5 +33,7 @@
     "**/build": true,
     "**/.git": true
   },
-  "kiroAgent.configureMCP": "Disabled"
+  "kiroAgent.configureMCP": "Disabled",
+  "html.autoClosingTags": false,
+  "liveServer.settings.port": 5501
 }

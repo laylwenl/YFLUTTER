@@ -1,72 +1,61 @@
 import 'package:flutter/material.dart';
 
-/// 卡片标题组件
+import '../../core/styles/y_design_tokens.dart';
+
+/// Y-Design 区块标题组件
 class YSectionTitle extends StatelessWidget {
   const YSectionTitle({
-    required this.title,
     super.key,
-    this.fontSize,
-    this.textColor,
-    this.underlineWidth,
-    this.underlineHeight,
-    this.marginBottom,
-    this.alignment,
-    this.gradientStartColor,
-    this.gradientEndColor,
-    this.trailing,
+    required this.title,
+    this.subTitle,
+    this.extra,
+    this.showMarker = true,
   });
 
   final String title;
-  final double? fontSize;
-  final Color? textColor;
-  final double? underlineWidth;
-  final double? underlineHeight;
-  final double? marginBottom;
-  final Alignment? alignment;
-  final Color? gradientStartColor;
-  final Color? gradientEndColor;
-  final Widget? trailing;
+  final String? subTitle;
+  final Widget? extra;
+  final bool showMarker;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: marginBottom ?? 16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: YDesignTokens.spacingM,
+        vertical: YDesignTokens.spacingM,
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // 左侧标题
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: fontSize ?? 16,
-                  fontWeight: FontWeight.w600,
-                  color: textColor ?? const Color(0xFF323233),
-                ),
+          if (showMarker) ...[
+            Container(
+              width: 3,
+              height: 16,
+              decoration: BoxDecoration(
+                color: YDesignTokens.primary,
+                borderRadius: BorderRadius.circular(2),
               ),
-              const SizedBox(height: 3),
-              Container(
-                width: underlineWidth ?? 40,
-                height: underlineHeight ?? 4,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      gradientStartColor ?? const Color(0xFF004DF3),
-                      gradientEndColor ?? const Color(0xFFD2DAEB),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ],
+            ),
+            const SizedBox(width: 8),
+          ],
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          // 右侧插槽
-          if (trailing != null) trailing!,
+          if (subTitle != null) ...[
+            const SizedBox(width: 8),
+            Text(
+              subTitle!,
+              style: const TextStyle(
+                fontSize: 12,
+                color: YDesignTokens.textSecondary,
+              ),
+            ),
+          ],
+          const Spacer(),
+          if (extra != null) extra!,
         ],
       ),
     );

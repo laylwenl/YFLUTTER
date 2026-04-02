@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 菜单组件
-/// 参考 Ant Design 规范，基于 PopupMenuButton 实现样式统一的下拉菜单。
+/// 基于 PopupMenuButton 实现样式统一的下拉菜单
 class YMenu extends StatelessWidget {
   const YMenu({
-    super.key,
     required this.items,
     required this.child,
+    super.key,
     this.onSelected,
     this.placement = YMenuPlacement.bottomRight,
   });

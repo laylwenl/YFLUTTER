@@ -1,0 +1,44 @@
+<div class="card">
+    <h3>📋 YActionSheet 动作面板</h3>
+    <p>从底部弹出的动作选择器，通常用于一组相关的操作选项，支持危险按钮样式、取消按钮以及自定义头部样式。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用显示动作面板
+YActionSheet.show(
+  context,
+  actions: [
+    YActionSheetItem(name: '导出为 PDF', subname: '推荐格式', color: YDesignTokens.primary),
+    YActionSheetItem(name: '发送邮件', icon: Icons.mail),
+    YActionSheetItem(name: '删除记录', color: YDesignTokens.error),
+  ],
+  onSelect: (item) => print('选中项: \${item.name}'),
+);
+
+// 带标题说明
+YActionSheet.show(
+  context,
+  title: '请选择文件处理方式',
+  description: '此操作将同步至所有关联设备',
+  actions: [...],
+);
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>title</td><td>String?</td><td>-</td><td>面板顶部标题内容</td></tr>
+            <tr><td>description</td><td>String?</td><td>-</td><td>标题下方的描述文字内容</td></tr>
+            <tr><td>actions</td><td>List&lt;YActionSheetItem&gt;</td><td>必填</td><td>具体的动作选项列表</td></tr>
+            <tr><td>cancelText</td><td>String</td><td>取消</td><td>底部取消按钮的文字标签</td></tr>
+            <tr><td>onSelect</td><td>ValueChanged&lt;YActionSheetItem&gt;?</td><td>-</td><td>选项点击回调</td></tr>
+        </tbody>
+    </table>
+</div>

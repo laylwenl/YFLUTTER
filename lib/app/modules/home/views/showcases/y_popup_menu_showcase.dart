@@ -100,14 +100,18 @@ GestureDetector(
               child: const Icon(Icons.add_rounded, color: Colors.white, size: 24),
             ),
           ),
-          codeSnippet: '''YPopupMenu.show(
-  context: context,
-  anchorKey: _anchorKey,
-  items: ['拍照', '从相册选择'],
-  showArrow: false,
-  width: 160,
-  onItemTap: (index, item) {},
-)''',
+          codeSnippet: '''
+// 基础气泡菜单：点击触发，弹出选项
+YPopupMenu(
+  items: const [
+    YPopupMenuItem(label: '复制', icon: Icons.copy),
+    YPopupMenuItem(label: '收藏', icon: Icons.star_border),
+    YPopupMenuItem(label: '举报', isDanger: true),
+  ],
+  onSelected: (val) => print('选择了: \$val'),
+  child: Icon(Icons.more_vert),
+),
+''',
         ),
       ],
     );

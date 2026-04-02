@@ -1,0 +1,51 @@
+<div class="card">
+    <h3>🔍 YImagePreview 图片预览</h3>
+    <p>用于全屏预览图片，支持缩放、手势切换（多图模式）、下载保存及分享。常用于点击九宫格图片或单张图片后的交互。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础单图预览：传入图片 URL 即可
+YImagePreview.show(
+  context,
+  imageUrl: 'https://example.com/photo.jpg',
+),
+
+// 多图切换预览
+YImagePreview.show(
+  context,
+  images: [
+    'https://example.com/1.jpg',
+    'https://example.com/2.jpg',
+  ],
+  initialIndex: 0,
+),
+
+// 自定义顶部/底部操作栏
+YImagePreview.show(
+  context,
+  imageUrl: '...',
+  actions: [
+    YIconButton(Icons.download, onPressed: () {}),
+    YIconButton(Icons.share, onPressed: () {}),
+  ],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>imageUrl</td><td>String?</td><td>-</td><td>预览图片的网络链接</td></tr>
+            <tr><td>images</td><td>List&lt;String&gt;?</td><td>-</td><td>预览多张图片的列表</td></tr>
+            <tr><td>initialIndex</td><td>int</td><td>0</td><td>默认预览的图片索引</td></tr>
+            <tr><td>actions</td><td>List&lt;Widget&gt;?</td><td>-</td><td>右上角操作项组件列表</td></tr>
+            <tr><td>onIndexChanged</td><td>ValueChanged&lt;int&gt;?</td><td>-</td><td>多图切换回调函数</td></tr>
+        </tbody>
+    </table>
+</div>

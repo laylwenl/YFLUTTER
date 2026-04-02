@@ -33,11 +33,23 @@ class _YPickerShowcaseState extends State<YPickerShowcase> {
             ),
           ),
           codeSnippet: '''
+// 基础选择器：底部弹出的单列选择
 YPicker.show(
   context,
-  title: '选择分类',
-  options: ['选项一', '选项二', '选项三'],
-  onConfirm: (index) => print(index),
+  title: '请选择性别',
+  options: ['男', '女', '保密'],
+  onConfirm: (val) => print('选择了: \$val'),
+);
+
+// 多列选择器
+YPicker.show(
+  context,
+  title: '身高体重',
+  options: [
+    ['160cm', '170cm', '180cm'],
+    ['60kg', '70kg', '80kg'],
+  ],
+  onConfirm: (vals) => print('选择了: \$vals'),
 );
 ''',
           params: const {

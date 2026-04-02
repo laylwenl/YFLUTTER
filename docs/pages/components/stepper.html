@@ -1,0 +1,49 @@
+<div class="card">
+    <h3>🔢 YStepper 步进器</h3>
+    <p>用于在两个数值之间进行加减操作，常用于购物车商品数量控制、房源参数设定等。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础步进按钮
+num _count = 1;
+YStepper(
+  value: _count,
+  min: 1,
+  max: 10,
+  onChanged: (v) => setState(() => _count = v),
+),
+
+// 步长为 5 的步进
+YStepper(
+  value: 0,
+  step: 5,
+  min: 0,
+  max: 50,
+),
+
+// 禁用输入框状态（仅能点击按钮）
+YStepper(
+  value: 1,
+  disableInput: true,
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>value</td><td>num</td><td>0</td><td>当前数值</td></tr>
+            <tr><td>min</td><td>num?</td><td>-</td><td>允许的最小数值</td></tr>
+            <tr><td>max</td><td>num?</td><td>-</td><td>允许的最大数值</td></tr>
+            <tr><td>step</td><td>num</td><td>1</td><td>步进间隔</td></tr>
+            <tr><td>disableInput</td><td>bool</td><td>false</td><td>是否禁用中间的输入框交互</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;num&gt;?</td><td>-</td><td>数值改变回调</td></tr>
+        </tbody>
+    </table>
+</div>

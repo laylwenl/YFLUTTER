@@ -46,8 +46,24 @@ YAvatar(icon: Icons.person_rounded),
             ],
           ),
           codeSnippet: '''
-YAvatar(text: 'S', size: 32),
-YAvatar(text: 'X', size: 80),
+// 图片头像
+YAvatar(
+  url: 'https://example.com/avatar.png',
+  size: 40,
+),
+
+// 文字头像（自动背景色）
+YAvatar(
+  text: 'Admin',
+  size: 40,
+),
+
+// 圆角矩形形状
+YAvatar(
+  text: 'Rect',
+  shape: BoxShape.rectangle,
+  borderRadius: 8,
+),
 ''',
         ),
         ShowcaseSection(

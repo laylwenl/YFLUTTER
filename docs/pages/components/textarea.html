@@ -1,0 +1,41 @@
+<div class="card">
+    <h3>📝 YTextarea 文本域</h3>
+    <p>多行文本输入组件，适用于评论、描述、笔记等长文本输入场景，支持自动高度和字数统计。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用
+YTextarea(
+  placeholder: '请输入您的评价...',
+  onChanged: (text) => print(text),
+),
+
+// 限制行数与字数
+YTextarea(
+  placeholder: '请输入详细描述（不少于10字）',
+  minLines: 3,
+  maxLines: 5,
+  maxLength: 200,
+  showWordCount: true,
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>placeholder</td><td>String?</td><td>-</td><td>占位文本</td></tr>
+            <tr><td>minLines</td><td>int</td><td>3</td><td>最小显示行数</td></tr>
+            <tr><td>maxLines</td><td>int</td><td>5</td><td>最大显示行数</td></tr>
+            <tr><td>maxLength</td><td>int?</td><td>-</td><td>最大允许输入长度</td></tr>
+            <tr><td>showWordCount</td><td>bool</td><td>false</td><td>是否在右下角显示计数器</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;String&gt;?</td><td>-</td><td>输入内容改变回调</td></tr>
+        </tbody>
+    </table>
+</div>

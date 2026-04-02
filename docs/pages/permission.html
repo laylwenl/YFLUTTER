@@ -1,0 +1,124 @@
+<div class="card">
+    <h3>🔐 权限管理</h3>
+    <p>基于 permission_handler 封装的权限管理服务，简化系统权限请求流程。</p>
+</div>
+
+<div class="card">
+    <h3>💻 使用示例</h3>
+
+    <h4>请求单个权限</h4>
+    <pre class="code">final service = PermissionService();
+
+final granted = await service.request(Permission.camera);
+if (granted) {
+  // 权限已授予
+} else {
+  // 权限被拒绝
+}</pre>
+
+    <h4>批量请求权限</h4>
+    <pre class="code">final results = await service.requestMultiple([
+  Permission.camera,
+  Permission.photos,
+  Permission.microphone,
+]);
+
+if (results[Permission.camera] == true) {
+  // 相机权限已授予
+}</pre>
+
+    <h4>请求权限或打开设置</h4>
+    <pre class="code">final granted = await service.requestOrOpenSettings(
+  Permission.camera,
+  title: '需要相机权限',
+  message: '请在设置中开启相机权限以使用此功能',
+);</pre>
+</div>
+
+<div class="card">
+    <h3>📱 常用权限</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>权限</th>
+                <th>说明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">Permission.camera</span></td>
+                <td>相机权限</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">Permission.photos</span></td>
+                <td>相册权限</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">Permission.location</span></td>
+                <td>位置权限</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">Permission.microphone</span></td>
+                <td>麦克风权限</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">Permission.storage</span></td>
+                <td>存储权限</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">Permission.notification</span></td>
+                <td>通知权限</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">Permission.contacts</span></td>
+                <td>通讯录权限</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>🔍 检查权限状态</h3>
+    <pre class="code">final status = await Permission.camera.status;
+
+if (status.isGranted) {
+  // 已授予
+} else if (status.isDenied) {
+  // 被拒绝
+} else if (status.isPermanentlyDenied) {
+  // 永久拒绝，需要打开设置
+}</pre>
+</div>
+
+<div class="card">
+    <h3>⚙️ 平台配置</h3>
+
+    <h4>iOS 配置</h4>
+    <p>在 <span class="inline-code">ios/Runner/Info.plist</span> 中添加权限描述：</p>
+    <pre class="code">&lt;key&gt;NSCameraUsageDescription&lt;/key&gt;
+&lt;string&gt;需要访问相机以拍摄照片&lt;/string&gt;
+
+&lt;key&gt;NSPhotoLibraryUsageDescription&lt;/key&gt;
+&lt;string&gt;需要访问相册以选择照片&lt;/string&gt;
+
+&lt;key&gt;NSLocationWhenInUseUsageDescription&lt;/key&gt;
+&lt;string&gt;需要访问位置信息&lt;/string&gt;</pre>
+
+    <h4>Android 配置</h4>
+    <p>在 <span class="inline-code">android/app/src/main/AndroidManifest.xml</span> 中添加权限：</p>
+    <pre class="code">&lt;uses-permission android:name="android.permission.CAMERA" /&gt;
+&lt;uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" /&gt;
+&lt;uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" /&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /&gt;</pre>
+</div>
+
+<div class="card">
+    <h3>📝 最佳实践</h3>
+    <ul>
+        <li>在使用功能前先检查权限状态</li>
+        <li>向用户清楚说明为什么需要该权限</li>
+        <li>优雅处理权限被拒绝的情况</li>
+        <li>永久拒绝时引导用户到设置页面</li>
+        <li>避免在应用启动时请求所有权限</li>
+    </ul>
+</div>

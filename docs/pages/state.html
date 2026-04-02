@@ -1,0 +1,196 @@
+<div class="card">
+    <h3>🔄 状态管理（Riverpod）</h3>
+    <p>YFlutter 使用 Riverpod 3.0 作为状态管理方案，提供编译时安全和高性能。</p>
+</div>
+
+<div class="card">
+    <h3>📦 Provider 类型</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>类型</th>
+                <th>用途</th>
+                <th>示例场景</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Provider</strong></td>
+                <td>只读数据</td>
+                <td>配置、常量、依赖注入</td>
+            </tr>
+            <tr>
+                <td><strong>FutureProvider</strong></td>
+                <td>异步数据</td>
+                <td>API 请求、数据库查询</td>
+            </tr>
+            <tr>
+                <td><strong>StreamProvider</strong></td>
+                <td>流数据</td>
+                <td>实时更新、WebSocket</td>
+            </tr>
+            <tr>
+                <td><strong>StateNotifierProvider</strong></td>
+                <td>可变状态</td>
+                <td>用户状态、主题、表单</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>✍️ 定义 Provider</h3>
+    <p>使用 <span class="inline-code">riverpod_annotation</span> 生成 Provider：</p>
+    <pre class="code">import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'auth_provider.g.dart';
+
+@riverpod
+class AuthNotifier extends _$AuthNotifier {
+  @override
+  FutureOr&lt;AuthState&gt; build() async {
+    return AuthState(isLoggedIn: false);
+  }
+
+  Future&lt;bool&gt; login(String username, String password) async {
+    state = const AsyncValue.loading();
+    
+    final result = await repository.login(username, password);
+    
+    result.when(
+      success: (data) {
+        state = AsyncValue.data(AuthState(isLoggedIn: true));
+      },
+      failure: (error) {
+        state = AsyncValue.error(error, StackTrace.current);
+      },
+    );
+    
+    return result.isSuccess;
+  }
+  
+  void logout() {
+    state = const AsyncValue.data(AuthState(isLoggedIn: false));
+    storage.clearAuthData();
+  }
+}</pre>
+</div>
+
+<div class="card">
+    <h3>🎯 使用 Provider</h3>
+
+    <h4>在 ConsumerWidget 中</h4>
+    <pre class="code">class MyWidget extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authNotifierProvider);
+    
+    return authState.when(
+      data: (state) => state.isLoggedIn ? HomeView() : LoginView(),
+      loading: () => CircularProgressIndicator(),
+      error: (err, stack) => Text('错误: $err'),
+    );
+  }
+}</pre>
+
+    <h4>在 StatefulWidget 中</h4>
+    <pre class="code">class MyWidget extends ConsumerStatefulWidget {
+  @override
+  ConsumerState&lt;MyWidget&gt; createState() => _MyWidgetState();
+}
+
+class _MyWidgetState extends ConsumerState&lt;MyWidget&gt; {
+  @override
+  Widget build(BuildContext context) {
+    final count = ref.watch(counterProvider);
+    return Text('Count: $count');
+  }
+}</pre>
+</div>
+
+<div class="card">
+    <h3>🔍 读取 Provider</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>方法</th>
+                <th>说明</th>
+                <th>重建</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="inline-code">ref.watch</span></td>
+                <td>监听状态变化，自动重建</td>
+                <td>✅ 是</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">ref.read</span></td>
+                <td>一次性读取，不监听变化</td>
+                <td>❌ 否</td>
+            </tr>
+            <tr>
+                <td><span class="inline-code">ref.listen</span></td>
+                <td>监听变化，执行副作用</td>
+                <td>❌ 否</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>🎬 副作用处理</h3>
+    <p>使用 <span class="inline-code">ref.listen</span> 处理导航、Toast 等副作用：</p>
+    <pre class="code">@override
+Widget build(BuildContext context, WidgetRef ref) {
+  ref.listen(authNotifierProvider, (previous, next) {
+    next.whenData((state) {
+      if (state.isLoggedIn) {
+        context.go('/home');
+        YToast.show(context, message: '登录成功');
+      }
+    });
+  });
+  
+  return LoginForm();
+}</pre>
+</div>
+
+<div class="card">
+    <h3>🔗 Provider 依赖</h3>
+    <p>Provider 可以依赖其他 Provider：</p>
+    <pre class="code">@riverpod
+Future&lt;UserProfile&gt; userProfile(UserProfileRef ref) async {
+  final auth = ref.watch(authNotifierProvider).valueOrNull;
+  
+  if (auth?.isLoggedIn != true) {
+    throw Exception('未登录');
+  }
+  
+  final userId = auth!.userId;
+  return await repository.getUserProfile(userId);
+}</pre>
+</div>
+
+<div class="card">
+    <h3>♻️ 刷新和失效</h3>
+    <pre class="code">// 刷新 Provider
+ref.invalidate(userProfileProvider);
+
+// 强制刷新
+ref.refresh(userProfileProvider);
+
+// 读取并刷新
+final profile = await ref.refresh(userProfileProvider.future);</pre>
+</div>
+
+<div class="card">
+    <h3>📝 最佳实践</h3>
+    <ul>
+        <li>使用 <span class="inline-code">@riverpod</span> 注解自动生成 Provider</li>
+        <li>避免在 <span class="inline-code">build</span> 方法中使用 <span class="inline-code">ref.read</span></li>
+        <li>使用 <span class="inline-code">ref.listen</span> 处理副作用（导航、Toast）</li>
+        <li>合理拆分 Provider，避免单个 Provider 过于复杂</li>
+        <li>使用 <span class="inline-code">family</span> 修饰符创建参数化 Provider</li>
+    </ul>
+</div>

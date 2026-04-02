@@ -11,6 +11,7 @@ class HomeView extends StatelessWidget {
       appBar: const YAppBar(
         title: 'YFlutter 设计系统',
         centerTitle: false,
+        showLeading: false,
         actions: [
           Padding(
             padding: EdgeInsets.only(right: 16),
@@ -19,10 +20,10 @@ class HomeView extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         children: [
           _buildDashboard(),
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
           _buildCategory(context, '通用组件', [
             _ComponentItem('Button', '按钮', Icons.smart_button, 'YButton'),
             _ComponentItem('Icon', '图标', Icons.face, 'YIcon'),
@@ -84,6 +85,7 @@ class HomeView extends StatelessWidget {
             _ComponentItem('ImagePreview', '图片预览', Icons.zoom_in_rounded, 'YImagePreview'),
             _ComponentItem('Gallery', '相册预览', Icons.collections, 'YGalleryPreview'),
             _ComponentItem('ListView', '长列表', Icons.view_list, 'YListView'),
+            _ComponentItem('Tree', '树形控件', Icons.account_tree_outlined, 'YTree'),
             _ComponentItem('SwipeCell', '侧滑操作', Icons.swipe, 'YSwipeCell'),
             _ComponentItem('Charts', '图表', Icons.analytics_outlined, 'YCharts'),
           ]),

@@ -43,11 +43,18 @@ class YDialogShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
+    // 处理取消逻辑 (可选)
+    Navigator.pop(context);
+  },
+)
+
+// 通知类对话框，隐藏取消按钮
 YDialog.show(
   context,
-  title: '标题',
-  content: '详细内容...',
-  onConfirm: () { ... },
+  title: '系统通知',
+  content: '您的会员已到期，请及时续费',
+  showCancel: false, // 隐藏取消按钮，用于强制告知场景
+  confirmText: '去续费', // 自定义按钮文字
 )
 ''',
           params: const {

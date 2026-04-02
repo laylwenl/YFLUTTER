@@ -69,10 +69,20 @@ YNetworkImage(
             height: 150,
           ),
           codeSnippet: '''
+// 基础网络图片：带渐入效果和缓存
 YNetworkImage(
-  imageUrl: 'https://invalid_url',
-  height: 150,
-)
+  url: 'https://example.com/item.jpg',
+  width: 120,
+  height: 120,
+  fit: BoxFit.cover,
+),
+
+// 自定义占位图和错误图
+YNetworkImage(
+  url: 'https://invalid-url.com/broken.jpg',
+  placeholder: Center(child: CircularProgressIndicator()),
+  errorWidget: Icon(Icons.broken_image, color: Colors.grey),
+),
 ''',
         ),
       ],

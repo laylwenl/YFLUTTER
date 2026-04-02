@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../core/styles/y_design_tokens.dart';
 
 /// Y-Design 分割线组件
-/// 参考 Ant Design 规范
 class YDivider extends StatelessWidget {
   const YDivider({
     super.key,

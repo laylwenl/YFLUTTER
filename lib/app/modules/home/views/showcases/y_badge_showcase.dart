@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:y_flutter/app/widgets/y_tag/y_tag.dart';
-import 'package:y_flutter/app/widgets/y_space/y_space.dart';
 import 'package:y_flutter/app/core/styles/y_design_tokens.dart';
+import 'package:y_flutter/app/widgets/y_badge/y_badge.dart';
+import 'package:y_flutter/app/widgets/y_space/y_space.dart';
+
 import 'shared_showcase.dart';
 
 class YBadgeShowcase extends StatelessWidget {
@@ -43,10 +44,25 @@ class YBadgeShowcase extends StatelessWidget {
               ),
             ],
           ),
-          codeSnippet: '''YBadge(
+          codeSnippet: '''
+// 带有数字的徽标
+YBadge(
   count: 8,
-  child: Icon(Icons.shopping_cart),
-)''',
+  child: YAvatar(text: 'U'),
+),
+
+// 仅显示红点
+YBadge(
+  dot: true,
+  child: Icon(Icons.notifications),
+),
+
+// 最大数值展示 (99+)
+YBadge(
+  count: 100,
+  child: YButton(text: '消息'),
+),
+''',
           params: const {
             'count': 'int? — 显示的数字',
             'dot': 'bool — 是否仅显示一个小红点，默认 false',
@@ -54,18 +70,18 @@ class YBadgeShowcase extends StatelessWidget {
             'child': 'Widget? — 被标记的基础组件',
           },
         ),
-        ShowcaseSection(
+        const ShowcaseSection(
           title: '小红点模式',
           demo: YSpace(
             size: 32,
             children: [
               YBadge(
                 dot: true,
-                child: const Icon(Icons.notifications_outlined, size: 28),
+                child: Icon(Icons.notifications_outlined, size: 28),
               ),
               YBadge(
                 dot: true,
-                child: const Text('新消息提示', style: TextStyle(fontSize: 16)),
+                child: Text('新消息提示', style: TextStyle(fontSize: 16)),
               ),
             ],
           ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:y_flutter/app/widgets/y_input/y_input.dart';
-import 'package:y_flutter/app/core/styles/y_design_tokens.dart';
+import 'package:y_flutter/app/widgets/y_textarea/y_textarea.dart';
+
 import 'shared_showcase.dart';
 
 class YTextareaShowcase extends StatefulWidget {
@@ -24,14 +24,23 @@ class _YTextareaShowcaseState extends State<YTextareaShowcase> {
             placeholder: '请输入详细描述内容...',
             maxLength: 200,
           ),
-          codeSnippet: '''YTextarea(
-  controller: _controller,
-  placeholder: '请输入...',
+          codeSnippet: '''
+// 基础多行输入框
+YTextarea(
+  hintText: '请输入详情内容...',
+  maxLines: 5,
+  showCount: true,
   maxLength: 200,
-  maxLines: 4,     // 默认 4 行
-  minLines: 2,     // 默认 2 行
-  showCount: true, // 显示字数限制
-)''',
+  onChanged: (v) => print('输入内容: \$v'),
+),
+
+// 自动高度
+YTextarea(
+  hintText: '高度随内容自动变化',
+  autoHeight: true,
+  minLines: 2,
+),
+''',
           params: const {
             'controller': 'TextEditingController? — 控制器',
             'placeholder': 'String? — 提示文字',

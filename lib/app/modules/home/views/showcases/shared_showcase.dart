@@ -21,7 +21,7 @@ class ShowcaseSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 24),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(YDesignTokens.radiusL),
@@ -39,13 +39,13 @@ class ShowcaseSection extends StatelessWidget {
         children: [
           // 标题栏
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             child: YText(title, fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const YDivider(),
           // 交互演示区域
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             color: YDesignTokens.background,
             alignment: Alignment.center,
             child: demo,

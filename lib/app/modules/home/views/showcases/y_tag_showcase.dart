@@ -23,8 +23,23 @@ class YTagShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
-YTag('标签', type: YAlertType.info),
-YTag('标签', type: YAlertType.success),
+// 基础标签
+YTag('待付款'),
+
+// 不同类型的语义化标签
+const YTag('成功', type: YTagType.success),
+const YTag('警告', type: YTagType.warning),
+const YTag('错误', type: YTagType.danger),
+
+// 空心/描边样式
+const YTag('空心标签', plain: true),
+
+// 可关闭标签
+YTag(
+  '可关闭',
+  showClose: true,
+  onClose: () => print('关闭了'),
+),
 ''',
           params: const {
             'text': 'String - 标签内容 (第一参数)',

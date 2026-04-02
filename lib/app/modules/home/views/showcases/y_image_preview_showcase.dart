@@ -26,12 +26,17 @@ class YImagePreviewShowcase extends StatelessWidget {
             ),
           ),
           codeSnippet: '''
-Navigator.of(context).push(
-  MaterialPageRoute(
-    builder: (_) => YImagePreview(
-      imageUrl: 'https://...',
-    ),
-  ),
+// 基础单图预览：支持手势缩放和旋转
+YImagePreview.show(
+  context,
+  url: 'https://example.com/large-image.jpg',
+);
+
+// 带底部说明的预览
+YImagePreview.show(
+  context,
+  url: 'https://example.com/1.jpg',
+  description: '这张图拍摄于 2024 年春天...',
 );
 ''',
           params: const {

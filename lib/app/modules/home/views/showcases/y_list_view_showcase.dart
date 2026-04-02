@@ -90,20 +90,27 @@ class _YListViewShowcaseState extends State<YListViewShowcase> {
               ),
             ],
           ),
-          codeSnippet: '''// YListView 封装自 EasyRefresh，支持下拉刷新和上拉加载
+          codeSnippet: '''
+// YListView 封装了下拉刷新和上拉加载逻辑
 YListView(
-  itemCount: _items.length,
-  isLoading: _isLoading,
-  hasMore: _hasMore,
-  isEmpty: _items.isEmpty,
+  itemCount: _items.length, // 展示的列表项总数
+  isLoading: _isLoading,    // 是否处于首次加载状态
+  hasMore: _hasMore,        // 是否还有更多数据（决定底部的加载文案）
+  isEmpty: _items.isEmpty,  // 是否为空，若为 true 则自动展示空状态页面
   onRefresh: () async {
-    // 刷新数据逻辑
+    // 异步执行下拉刷新动作
+    await _fetchData();
   },
   onLoadMore: () async {
-    // 加载更多逻辑
+    // 异步执行上拉加载更多动作
+    await _fetchMore();
   },
   itemBuilder: (context, index) {
-    return ListTile(title: Text(_items[index]));
+    // 构建单行列表项
+    return ListTile(
+      title: Text(_items[index]),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+    );
   },
 )''',
           params: const {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:y_flutter/app/widgets/y_checkbox/y_checkbox.dart';
-import 'package:y_flutter/app/core/styles/y_design_tokens.dart';
+import 'package:y_flutter/app/widgets/y_radio/y_radio.dart';
+
 import 'shared_showcase.dart';
 
 class YRadioShowcase extends StatefulWidget {
@@ -44,15 +44,25 @@ class _YRadioShowcaseState extends State<YRadioShowcase> {
               ),
             ],
           ),
-          codeSnippet: '''// YRadio 通过 value 和 groupValue 判断是否选中
-String _selectedValue = '1';
+          codeSnippet: '''
+// 基础单选框
+String _val = 'A';
+YRadio<String>(
+  value: 'A',
+  groupValue: _val,
+  label: '选项 A',
+  onChanged: (v) => setState(() => _val = v!),
+),
 
+// 禁用单选
 YRadio(
-  value: '1',
-  groupValue: _selectedValue,
-  label: '选项文字',
-  onChanged: (v) => setState(() => _selectedValue = v),
-)''',
+  value: 'B',
+  groupValue: 'A',
+  label: '禁用项',
+  isDisabled: true,
+  onChanged: (_) {},
+),
+''',
           params: const {
             'value': 'dynamic — 本选项的值（必填）',
             'groupValue': 'dynamic — 当前选中值（必填）',

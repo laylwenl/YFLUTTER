@@ -22,8 +22,28 @@ class YSkeletonShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
-YSkeleton(width: 200, height: 24),
-YSkeleton(width: double.infinity, height: 16),
+// 基础矩形骨架屏
+YSkeleton(width: 200, height: 20),
+
+// 圆形骨架屏 (通常用于头像)
+YSkeleton(width: 50, height: 50, shape: BoxShape.circle),
+
+// 复合骨架屏 (一行)
+Row(
+  children: [
+    YSkeleton(width: 40, height: 40, borderRadius: 4),
+    SizedBox(width: 12),
+    Expanded(
+      child: Column(
+        children: [
+          YSkeleton(height: 14),
+          SizedBox(height: 8),
+          YSkeleton(height: 14, width: 100),
+        ],
+      ),
+    ),
+  ],
+),
 ''',
           params: const {
             'width': 'double? - 宽度',

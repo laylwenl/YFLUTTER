@@ -1,0 +1,56 @@
+<div class="card">
+    <h3>🌌 YSpace 间距</h3>
+    <p>间距组件用于横向或纵向排列子组件，并自动添加间距，支持水平/垂直、对齐方式及自动换行。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 默认水平排列
+YSpace(
+  direction: Axis.horizontal,
+  spacing: 12,
+  children: [
+    YButton(text: '按钮一'),
+    YButton(text: '按钮二'),
+    YButton(text: '按钮三'),
+  ],
+),
+
+// 纵向排列
+YSpace(
+  direction: Axis.vertical,
+  spacing: 24,
+  children: [
+    YCell(title: '单元格一'),
+    YCell(title: '单元格二'),
+  ],
+),
+
+// 自动换行布局
+YSpace(
+  wrap: true,
+  spacing: 8,
+  runSpacing: 12,
+  children: List.generate(10, (i) => YTag('标签 \$i')),
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>direction</td><td>Axis</td><td>horizontal</td><td>间距排列方向</td></tr>
+            <tr><td>spacing</td><td>double</td><td>12.0</td><td>子组件间距</td></tr>
+            <tr><td>runSpacing</td><td>double</td><td>12.0</td><td>纵向换行间距</td></tr>
+            <tr><td>wrap</td><td>bool</td><td>false</td><td>是否允许自动换行</td></tr>
+            <tr><td>alignment</td><td>WrapAlignment</td><td>start</td><td>主轴对齐方式</td></tr>
+            <tr><td>crossAlignment</td><td>WrapCrossAlignment</td><td>center</td><td>交叉轴对齐方式</td></tr>
+            <tr><td>children</td><td>List&lt;Widget&gt;</td><td>必填</td><td>子组件列表</td></tr>
+        </tbody>
+    </table>
+</div>

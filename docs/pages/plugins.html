@@ -1,0 +1,166 @@
+<div class="card">
+    <h3>🔌 插件列表</h3>
+    <p>YFlutter 集成的核心插件及其用途。</p>
+</div>
+
+<div class="card">
+    <h3>📦 核心插件</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>插件</th>
+                <th>版本</th>
+                <th>用途</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>flutter_riverpod</strong></td>
+                <td>^2.5.1</td>
+                <td>状态管理</td>
+            </tr>
+            <tr>
+                <td><strong>go_router</strong></td>
+                <td>^13.2.0</td>
+                <td>路由管理</td>
+            </tr>
+            <tr>
+                <td><strong>dio</strong></td>
+                <td>^5.4.0</td>
+                <td>网络请求</td>
+            </tr>
+            <tr>
+                <td><strong>shared_preferences</strong></td>
+                <td>^2.2.2</td>
+                <td>本地存储</td>
+            </tr>
+            <tr>
+                <td><strong>freezed</strong></td>
+                <td>^2.5.0</td>
+                <td>数据模型</td>
+            </tr>
+            <tr>
+                <td><strong>json_serializable</strong></td>
+                <td>^6.8.0</td>
+                <td>JSON 序列化</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>🎨 UI 插件</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>插件</th>
+                <th>版本</th>
+                <th>用途</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>cached_network_image</strong></td>
+                <td>^3.3.1</td>
+                <td>网络图片缓存</td>
+            </tr>
+            <tr>
+                <td><strong>easy_refresh</strong></td>
+                <td>^3.5.0</td>
+                <td>下拉刷新/上拉加载</td>
+            </tr>
+            <tr>
+                <td><strong>flutter_screenutil</strong></td>
+                <td>^5.9.0</td>
+                <td>屏幕适配</td>
+            </tr>
+            <tr>
+                <td><strong>fl_chart</strong></td>
+                <td>^0.66.0</td>
+                <td>图表组件</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>🛠️ 开发工具</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>插件</th>
+                <th>版本</th>
+                <th>用途</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>talker_flutter</strong></td>
+                <td>^4.1.2</td>
+                <td>日志系统</td>
+            </tr>
+            <tr>
+                <td><strong>fconsole</strong></td>
+                <td>^2.6.3</td>
+                <td>调试面板</td>
+            </tr>
+            <tr>
+                <td><strong>build_runner</strong></td>
+                <td>^2.4.8</td>
+                <td>代码生成</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>🔐 功能插件</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>插件</th>
+                <th>版本</th>
+                <th>用途</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>permission_handler</strong></td>
+                <td>^11.0.1</td>
+                <td>权限管理</td>
+            </tr>
+            <tr>
+                <td><strong>package_info_plus</strong></td>
+                <td>^5.0.1</td>
+                <td>应用信息</td>
+            </tr>
+            <tr>
+                <td><strong>url_launcher</strong></td>
+                <td>^6.2.4</td>
+                <td>打开外部链接</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>📝 添加新插件</h3>
+    <p>在 <span class="inline-code">pubspec.yaml</span> 中添加依赖：</p>
+    <pre class="code">dependencies:
+  new_package: ^1.0.0</pre>
+
+    <p>然后运行：</p>
+    <pre class="code">flutter pub get</pre>
+</div>
+
+<div class="card">
+    <h3>🔄 更新插件</h3>
+    <p>检查过期插件：</p>
+    <pre class="code">flutter pub outdated</pre>
+
+    <p>更新所有插件：</p>
+    <pre class="code">flutter pub upgrade</pre>
+
+    <p>更新指定插件：</p>
+    <pre class="code">flutter pub upgrade package_name</pre>
+</div>

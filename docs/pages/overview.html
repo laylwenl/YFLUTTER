@@ -1,0 +1,159 @@
+<div class="hero">
+    <h2>🚀 YFlutter 企业级基础架构</h2>
+    <p style="color:aliceblue">一个轻量、规范、基于 Riverpod + GoRouter 的 Flutter 工程脚手架。提供完整的基础架构，包括网络层、状态管理、路由、主题、国际化等核心功能，以及 40+
+        个开箱即用的 Y-Design UI 组件。
+    </p>
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-num">40+</div>
+            <div class="stat-label">UI 组件</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">15+</div>
+            <div class="stat-label">核心插件</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">类型安全</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">MIT</div>
+            <div class="stat-label">开源协议</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>🎯 核心特性</h3>
+    <ul>
+        <li><strong>Riverpod 3.0</strong> - 编译时安全、高性能的状态管理方案</li>
+        <li><strong>GoRouter 声明式路由</strong> - 强大的路由系统，内置鉴权拦截器</li>
+        <li><strong>Y-Design 组件库</strong> - 40+ 个开箱即用的 UI 组件，支持深色模式</li>
+        <li><strong>双 Token 认证</strong> - 自动续签逻辑已集成至 Provider 与拦截器</li>
+        <li><strong>Dio 高性能网络层</strong> - 专业级 Dio 封装，含重试及统一异常解析</li>
+        <li><strong>Freezed 数据模型</strong> - 强类型安全，JSON 序列化全自动生成</li>
+        <li><strong>完整的主题系统</strong> - 支持亮色/暗色主题切换</li>
+        <li><strong>国际化支持</strong> - 内置中英文支持，易于扩展</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>📦 技术栈</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>分类</th>
+                <th>库</th>
+                <th>版本</th>
+                <th>说明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>核心框架</td>
+                <td>Flutter SDK</td>
+                <td>^3.3.0</td>
+                <td>跨平台 UI 框架</td>
+            </tr>
+            <tr>
+                <td>状态管理</td>
+                <td>flutter_riverpod</td>
+                <td>^2.5.1</td>
+                <td>响应式状态管理</td>
+            </tr>
+            <tr>
+                <td>路由</td>
+                <td>go_router</td>
+                <td>^13.2.0</td>
+                <td>声明式路由</td>
+            </tr>
+            <tr>
+                <td>网络请求</td>
+                <td>dio</td>
+                <td>^5.4.0</td>
+                <td>HTTP 客户端</td>
+            </tr>
+            <tr>
+                <td>本地存储</td>
+                <td>shared_preferences</td>
+                <td>^2.2.2</td>
+                <td>键值对存储</td>
+            </tr>
+            <tr>
+                <td>数据模型</td>
+                <td>freezed</td>
+                <td>^2.5.0</td>
+                <td>不可变数据类</td>
+            </tr>
+            <tr>
+                <td>JSON 序列化</td>
+                <td>json_serializable</td>
+                <td>^6.8.0</td>
+                <td>JSON 转换</td>
+            </tr>
+            <tr>
+                <td>图片缓存</td>
+                <td>cached_network_image</td>
+                <td>^3.3.1</td>
+                <td>网络图片缓存</td>
+            </tr>
+            <tr>
+                <td>下拉刷新</td>
+                <td>easy_refresh</td>
+                <td>^3.5.0</td>
+                <td>刷新加载</td>
+            </tr>
+            <tr>
+                <td>日志</td>
+                <td>talker_flutter</td>
+                <td>^4.1.2</td>
+                <td>日志系统</td>
+            </tr>
+            <tr>
+                <td>调试面板</td>
+                <td>fconsole</td>
+                <td>^2.6.3</td>
+                <td>开发调试工具</td>
+            </tr>
+            <tr>
+                <td>屏幕适配</td>
+                <td>flutter_screenutil</td>
+                <td>^5.9.0</td>
+                <td>响应式布局</td>
+            </tr>
+            <tr>
+                <td>权限管理</td>
+                <td>permission_handler</td>
+                <td>^11.0.1</td>
+                <td>系统权限</td>
+            </tr>
+            <tr>
+                <td>图表</td>
+                <td>fl_chart</td>
+                <td>^0.66.0</td>
+                <td>数据可视化</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>🏗️ 架构设计</h3>
+    <p>YFlutter 采用清晰的分层架构，确保代码的可维护性和可扩展性：</p>
+    <ul>
+        <li><strong>表现层（Presentation）</strong> - UI 组件和页面</li>
+        <li><strong>业务逻辑层（Business Logic）</strong> - Riverpod Provider 和状态管理</li>
+        <li><strong>数据层（Data）</strong> - Repository 和数据源</li>
+        <li><strong>核心层（Core）</strong> - 网络、存储、路由等基础设施</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>📱 支持平台</h3>
+    <ul>
+        <li>✅ iOS 12.0+</li>
+        <li>✅ Android 5.0+ (API 21+)</li>
+        <li>✅ Web（部分功能）</li>
+        <li>✅ macOS（部分功能）</li>
+    </ul>
+</div>

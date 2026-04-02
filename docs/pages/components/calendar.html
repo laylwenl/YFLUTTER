@@ -1,0 +1,46 @@
+<div class="card">
+    <h3>📅 YCalendarPicker 日历</h3>
+    <p>日历选择器用于展示并选择具体的日期或日期范围，支持单选、多选、范围选择及日期高亮。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础日历展示
+YCalendarPicker(
+  value: DateTime.now(),
+  onChanged: (date) => print('选中日期: \$date'),
+),
+
+// 选择日期范围
+YCalendarPicker(
+  type: YCalendarType.range,
+  onRangeChanged: (start, end) => {},
+),
+
+// 自定义标记：如显示价格、预约状态
+YCalendarPicker(
+  formatter: (day) {
+    if (day.day % 5 == 0) return '有票';
+    return null;
+  },
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>value</td><td>DateTime?</td><td>-</td><td>当前选中的单日项</td></tr>
+            <tr><td>type</td><td>YCalendarType</td><td>single</td><td>选择模式（单选/多选/范围）</td></tr>
+            <tr><td>minDate</td><td>DateTime?</td><td>-</td><td>日历显示最小日期</td></tr>
+            <tr><td>maxDate</td><td>DateTime?</td><td>-</td><td>日历显示最大日期</td></tr>
+            <tr><td>onChanged</td><td>ValueChanged&lt;DateTime&gt;?</td><td>-</td><td>选中单项改变回调</td></tr>
+            <tr><td>onRangeChanged</td><td>Function(DateTime, DateTime)?</td><td>-</td><td>范围选中改变回调</td></tr>
+        </tbody>
+    </table>
+</div>

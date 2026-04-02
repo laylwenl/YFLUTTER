@@ -61,16 +61,17 @@ class YMenuShowcase extends StatelessWidget {
               onPressed: null,
             ),
           ),
-          codeSnippet: '''YMenu(
-  items: const [
-    YMenuItem(value: 'profile', label: '个人信息'),
-    // isDivider: true 渲染为分割线
-    YMenuItem(value: 'd', label: '', isDivider: true),
-    // isDanger: true 渲染为红色
-    YMenuItem(value: 'logout', label: '退出登录', isDanger: true),
+          codeSnippet: '''
+// 基础侧边菜单项：常用于应用主体导航
+YMenu(
+  items: [
+    YMenuItem(title: '首页', icon: Icons.home),
+    YMenuItem(title: '订单', icon: Icons.list_alt),
+    YMenuItem(title: '我的', icon: Icons.person),
   ],
-  child: ...,
-)''',
+  onSelected: (index) => print('切换到第 \$index 项'),
+),
+''',
         ),
         ShowcaseSection(
           title: '禁用状态',

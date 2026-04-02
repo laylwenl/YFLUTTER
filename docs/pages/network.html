@@ -1,0 +1,32 @@
+<div class="card">
+    <h3>🌐 网络层架构 (Network Layer)</h3>
+    <p>YFlutter 使用 <strong>Dio</strong> 作为基础 HTTP 客户端，并进行了深度封装，支持拦截器、统一错误处理和自动重试。</p>
+</div>
+
+<div class="card">
+    <h3>🚀 核心功能</h3>
+    <ul>
+        <li><strong>统一基础配置</strong>：预设 BaseURL、超时时间和请求头。</li>
+        <li><strong>请求/响应拦截</strong>：自动记录日志、添加 Token、处理 401 认证失效。</li>
+        <li><strong>泛型解析</strong>：支持将 Response 数据自动转换为 Dart Model。</li>
+        <li><strong>文件上传/下载</strong>：内置进度监听支持。</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h3>💻 使用示例</h3>
+    <pre class="code">// 定义 API 服务
+class UserService {
+  final _client = YHttpClient();
+
+  Future<User> getUserInfo(String id) async {
+    final res = await _client.get('/users/\$id');
+    return User.fromJson(res.data);
+  }
+}</pre>
+</div>
+
+<div class="card">
+    <h3>🛡️ 错误处理</h3>
+    <p>网络请求过程中的异常会由拦截器统一捕获并转换为业务友好的错误信息，通过 <span class="inline-code">YToast</span> 或 <span class="inline-code">YNotification</span> 实时反馈给用户。</p>
+</div>

@@ -1,0 +1,42 @@
+<div class="card">
+    <h3>🦴 YSkeleton 骨架屏</h3>
+    <p>在内容加载过程中展示一种灰色背景的占位效果，模拟真实内容的排版，提升用户在等待过程中的感知体验。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础骨架矩形：用于占位图片
+YSkeleton(width: 80, height: 80, radius: 8),
+
+// 基础骨架条：用于占位文本
+Column(
+  children: [
+    YSkeleton(width: 200, height: 16),
+    SizedBox(height: 8),
+    YSkeleton(width: 150, height: 16),
+  ],
+),
+
+// 圆形骨架：用于占位头像
+YSkeleton(width: 40, height: 40, shape: BoxShape.circle),
+
+// 整体列表骨架模拟
+YSkeletonList(count: 3, item: Row(children: [...])),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>width</td><td>double?</td><td>-</td><td>占位块宽度</td></tr>
+            <tr><td>height</td><td>double?</td><td>-</td><td>占位块高度</td></tr>
+            <tr><td>radius</td><td>double</td><td>4.0</td><td>圆角半径</td></tr>
+            <tr><td>shape</td><td>BoxShape</td><td>rectangle</td><td>整体形状（方/圆）</td></tr>
+        </tbody>
+    </table>
+</div>

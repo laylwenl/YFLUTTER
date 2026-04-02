@@ -1,0 +1,35 @@
+<div class="card">
+    <h3>⌛ YLoading 加载</h3>
+    <p>全局加载组件，通常居中显示一个动画图标和文本，用于遮罩整个页面或局部区域的异步处理流程。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础加载显示（浮层模式）
+YLoading.show(context, text: '提交请求中...');
+
+// 静态嵌入组件：固定高度局部加载
+YLoading(
+  text: '核心数据准备中',
+  type: YLoadingType.circular,
+),
+
+// 隐藏加载
+YLoading.hide();
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>text</td><td>String?</td><td>-</td><td>加载动画下方的说明文案</td></tr>
+            <tr><td>type</td><td>YLoadingType</td><td>circular</td><td>加载动画风格（圆柱/条形图标）</td></tr>
+            <tr><td>fullScreen</td><td>bool</td><td>false</td><td>是否作为全屏模态窗口展示</td></tr>
+        </tbody>
+    </table>
+</div>

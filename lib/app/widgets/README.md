@@ -1,137 +1,146 @@
-# Widgets 公共组件目录
+# Y-Design Widgets 组件库
 
-本目录包含项目中所有可复用的公共组件。每个组件都有独立的目录和文档说明。
+Y-Design 是一套基于 Flutter 的 UI 组件库，提供统一、美观、易用的组件。
 
-## 已重构组件（有独立目录和README）
+## 组件分类
 
-### 1. image_preview - 图片预览组件
-- 路径: `lib/app/widgets/image_preview/`
-- 功能: 全屏图片预览，支持缩放、拖拽
-- 文档: [README.md](./image_preview/README.md)
+### 基础组件 (Foundation)
 
-### 2. common_search_bar - 通用搜索框
-- 路径: `lib/app/widgets/common_search_bar/`
-- 功能: 通用搜索框，支持自定义样式
-- 文档: [README.md](./common_search_bar/README.md)
+| 组件 | 说明 | 文档 |
+| :--- | :--- | :--- |
+| YButton | 按钮组件，支持多种类型和尺寸 | [查看文档](./y_button/README.md) |
+| YIcon | 图标组件 | [查看文档](./y_icon/README.md) |
+| YText | 文本组件，支持多种颜色类型 | [查看文档](./y_text/README.md) |
+| YSpace | 间距组件，用于组件间距布局 | [查看文档](./y_space/README.md) |
+| YDivider | 分割线组件 | [查看文档](./y_divider/README.md) |
 
-### 3. section_title - 区块标题
-- 路径: `lib/app/widgets/section_title/`
-- 功能: 带下划线装饰的区块标题
-- 文档: [README.md](./section_title/README.md)
+### 布局组件 (Layout)
 
-### 4. common_bottom_nav - 底部导航栏
-- 路径: `lib/app/widgets/common_bottom_nav/`
-- 功能: 通用底部导航栏
-- 文档: [README.md](./common_bottom_nav/README.md)
+| 组件 | 说明 | 文档 |
+| :--- | :--- | :--- |
+| YRow / YCol | 24 栅格布局系统 | [查看文档](./y_layout/README.md) |
+| YAffix | 固钉组件，元素吸附定位 | [查看文档](./y_layout/README.md) |
+| YCard | 卡片容器组件 | [查看文档](./y_card/README.md) |
+| YCell / YCellGroup | 列表单元格组件 | [查看文档](./y_cell/README.md) |
+| YCollapse | 折叠面板组件 | [查看文档](./y_collapse/README.md) |
 
-### 5. common_card - 通用卡片
-- 路径: `lib/app/widgets/common_card/`
-- 功能: 通用卡片容器
-- 文档: [README.md](./common_card/README.md)
+### 导航组件 (Navigation)
 
-### 6. common_list_view - 通用列表视图
-- 路径: `lib/app/widgets/common_list_view/`
-- 功能: 支持下拉刷新、上拉加载的列表
-- 文档: [README.md](./common_list_view/README.md)
+| 组件 | 说明 | 文档 |
+| :--- | :--- | :--- |
+| YAppBar | 顶部导航栏 | [查看文档](./y_app_bar/README.md) |
+| YTabbar | 底部标签栏 | [查看文档](./y_tabbar/README.md) |
+| YTabs | 标签页组件 | [查看文档](./y_tabbar/README.md) |
+| YDrawer | 侧边抽屉 | [查看文档](./y_drawer/README.md) |
+| YMenu | 下拉菜单 | [查看文档](./y_menu/README.md) |
+| YSteps | 步骤条 | [查看文档](./y_steps/README.md) |
+| YBreadcrumb | 面包屑导航 | [查看文档](./y_steps/README.md) |
+| YPagination | 分页组件 | [查看文档](./y_pagination/README.md) |
+| YBacktop | 回到顶部 | [查看文档](./y_backtop/README.md) |
 
-### 7. common_network_image - 网络图片组件
-- 路径: `lib/app/widgets/common_network_image/`
-- 功能: 网络图片加载和缓存
-- 文档: [README.md](./common_network_image/README.md)
+### 数据录入 (Data Entry)
 
-### 8. common_popup_menu - 弹出菜单
-- 路径: `lib/app/widgets/common_popup_menu/`
-- 功能: 通用弹出菜单
-- 文档: [README.md](./common_popup_menu/README.md)
+| 组件 | 说明 | 文档 |
+| :--- | :--- | :--- |
+| YInput | 输入框 | [查看文档](./y_input/README.md) |
+| YTextarea | 文本域 | [查看文档](./y_input/README.md) |
+| YInputNumber | 数字输入框 | [查看文档](./y_input_number/README.md) |
+| YSearchBar | 搜索框 | [查看文档](./y_search_bar/README.md) |
+| YCheckbox | 复选框 | [查看文档](./y_checkbox/README.md) |
+| YRadio | 单选框 | [查看文档](./y_checkbox/README.md) |
+| YSwitch | 开关 | [查看文档](./y_input_number/README.md) |
+| YSelect | 下拉选择 | [查看文档](./y_select/README.md) |
+| YPicker | 滚轮选择器 | [查看文档](./y_picker/README.md) |
+| YDatePicker | 日期选择器 | [查看文档](./y_date_picker/README.md) |
+| YStepper | 步进器 | [查看文档](./y_stepper/README.md) |
+| YSlider | 滑块 | [查看文档](./y_search_bar/README.md) |
+| YRate | 评分组件 | [查看文档](./y_stepper/README.md) |
 
-### 9. safe_scaffold - 安全脚手架
-- 路径: `lib/app/widgets/safe_scaffold/`
-- 功能: 自动处理安全区域的脚手架
-- 文档: [README.md](./safe_scaffold/README.md)
+### 数据展示 (Data Display)
 
-### 10. common_calendar - 日历组件
-- 路径: `lib/app/widgets/common_calendar/`
-- 功能: 日历选择器
+| 组件 | 说明 | 文档 |
+| :--- | :--- | :--- |
+| YAvatar | 头像组件 | [查看文档](./y_avatar/README.md) |
+| YTag | 标签组件 | [查看文档](./y_tag/README.md) |
+| YBadge | 徽标组件 | [查看文档](./y_tag/README.md) |
+| YListView | 列表组件，支持下拉刷新和上拉加载 | [查看文档](./y_list_view/README.md) |
+| YNetworkImage | 网络图片加载 | [查看文档](./y_network_image/README.md) |
+| YImagePreview | 图片预览 | [查看文档](./y_image_preview/README.md) |
+| YGalleryPreview | 多图预览 | [查看文档](./y_image_preview/README.md) |
+| YEmptyState | 空状态组件 | [查看文档](./y_empty_state/README.md) |
+| YSkeleton | 骨架屏 | [查看文档](./y_skeleton/README.md) |
+| YSectionTitle | 区块标题 | [查看文档](./y_section_title/README.md) |
 
-### 11. common_date_picker - 日期选择器
-- 路径: `lib/app/widgets/common_date_picker/`
-- 功能: 日期时间选择器
+### 反馈组件 (Feedback)
 
-### 12. common_form - 表单组件
-- 路径: `lib/app/widgets/common_form/`
-- 功能: 通用表单组件
+| 组件 | 说明 | 文档 |
+| :--- | :--- | :--- |
+| YAlert | 警告提示 | [查看文档](./y_alert/README.md) |
+| YResult | 结果页 | [查看文档](./y_alert/README.md) |
+| YDialog | 对话框 | [查看文档](./y_dialog/README.md) |
+| YActionSheet | 动作面板 | [查看文档](./y_dialog/README.md) |
+| YToast | 轻提示 | [查看文档](./y_toast/README.md) |
+| YLoading | 加载组件 | [查看文档](./y_loading/README.md) |
+| YCircularLoading | 圆形加载 | [查看文档](./y_circular_loading/README.md) |
+| YNotification | 通知组件 | [查看文档](./y_notification/README.md) |
+| YFab | 悬浮按钮 | [查看文档](./y_notification/README.md) |
 
-### 13. common_picker - 选择器
-- 路径: `lib/app/widgets/common_picker/`
-- 功能: 通用选择器
+### 其他组件 (Others)
 
-### 14. common_selector - 通用选择器
-- 路径: `lib/app/widgets/common_selector/`
-- 功能: 带搜索的选择器
+| 组件 | 说明 | 文档 |
+| :--- | :--- | :--- |
+| YPopupMenu | 弹出菜单 | [查看文档](./y_popup_menu/README.md) |
+| YScaffold | 安全区域 Scaffold | [查看文档](./y_scaffold/README.md) |
+| YCalendarPicker | 日历选择器 | [查看文档](./y_calendar/README.md) |
 
-### 15. header_weather - 天气头部
-- 路径: `lib/app/widgets/header_weather/`
-- 功能: 天气信息展示
+## 快速开始
 
-## 待重构组件（单文件，需要创建目录）
+### 安装
 
-所有单文件组件已完成重构！✅
+在 `pubspec.yaml` 中添加依赖：
 
-## 使用规范
-
-1. 每个组件应有独立的目录
-2. 目录结构：
-   ```
-   component_name/
-   ├── component_name.dart  # 组件实现
-   └── README.md            # 组件文档
-   ```
-3. README.md 应包含：
-   - 功能说明
-   - 依赖说明（如果有）
-   - 使用方法
-   - 参数说明
-   - 功能特性
-   - 示例代码
-
-## 引用方式
-
-### 方式一：统一导出（推荐）
-
-使用 `index.dart` 统一导出所有组件，一次导入即可使用所有组件：
-
-```dart
-// 推荐：使用统一导出
-import 'package:your_app/app/widgets/index.dart';
-
-// 然后可以直接使用所有组件
-ImagePreview(imageUrl: '...');
-CommonSearchBar(hintText: '...');
-SectionTitle(title: '...');
-CommonCard(child: ...);
+```yaml
+dependencies:
+  y_flutter: ^1.0.0
 ```
 
-### 方式二：按需导入
-
-如果只需要使用个别组件，可以按需导入：
+### 导入
 
 ```dart
-// 按需导入单个组件
-import 'package:your_app/app/widgets/image_preview/image_preview.dart';
-import 'package:your_app/app/widgets/common_search_bar/common_search_bar.dart';
+import 'package:y_flutter/app/widgets/index.dart';
 ```
 
-### 错误的引用方式
+### 使用
 
 ```dart
-// ❌ 错误：直接引用文件（旧的单文件方式）
-import 'package:your_app/app/widgets/image_preview.dart';
-import 'package:your_app/app/widgets/common_search_bar.dart';
+YButton(
+  text: '点击我',
+  onPressed: () {
+    YToast.show(context, message: '按钮被点击了');
+  },
+)
 ```
 
-## 统一导出的优势
+## 设计规范
 
-1. **简化导入**：一次导入即可使用所有组件，无需记住每个组件的具体路径
-2. **减少代码**：避免在每个文件中写多个 import 语句
-3. **易于维护**：组件路径变更时只需修改 index.dart
-4. **更好的开发体验**：IDE 自动补全更友好
+Y-Design 组件库遵循以下设计原则：
+
+1. **一致性**：统一的视觉风格和交互模式
+2. **易用性**：简洁的 API 设计，降低学习成本
+3. **灵活性**：支持自定义样式和行为
+4. **性能**：优化渲染性能，提升用户体验
+5. **深色模式**：所有组件支持深色模式自动适配
+
+## 设计令牌
+
+组件库使用统一的设计令牌（Design Tokens）来管理颜色、间距、圆角等样式变量，确保视觉一致性。
+
+详见：`lib/app/core/styles/y_design_tokens.dart`
+
+## 贡献指南
+
+欢迎提交 Issue 和 Pull Request 来帮助改进组件库。
+
+## 许可证
+
+MIT License

@@ -1,0 +1,48 @@
+<div class="card">
+    <h3>🎡 YPicker 滚动选择</h3>
+    <p>提供多列滚轮选择器，常用于省市区三级联动、多级分类选择等场景，支持异步加载数据。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础单列选择
+YPicker(
+  title: '选择分类',
+  options: ['水果', '蔬菜', '肉类', '海鲜'],
+  onConfirm: (v) => print('确定选择: \$v'),
+),
+
+// 多列联动选择：如省市区
+YPicker(
+  columns: [
+    ['浙江', '江苏'],
+    ['杭州', '宁波', '南京', '苏州'],
+  ],
+  onConfirm: (v) => {},
+),
+
+// 底部弹窗模式
+YPicker.show(
+  context,
+  title: '请选择日期',
+  options: [...],
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>options</td><td>List?</td><td>-</td><td>候选项列表（单列）</td></tr>
+            <tr><td>columns</td><td>List&lt;List&gt;?</td><td>-</td><td>多列项配置数据</td></tr>
+            <tr><td>title</td><td>String?</td><td>-</td><td>选择器顶部标题</td></tr>
+            <tr><td>onConfirm</td><td>ValueChanged?</td><td>-</td><td>确认按钮点击回调</td></tr>
+            <tr><td>onCancel</td><td>VoidCallback?</td><td>-</td><td>取消按钮点击回调</td></tr>
+        </tbody>
+    </table>
+</div>

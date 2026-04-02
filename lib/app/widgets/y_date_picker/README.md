@@ -1,178 +1,137 @@
-# 通用日期选择器组件
+# YDatePicker 日期选择器
+
+日期和时间选择组件。
 
 ## 组件说明
 
-基于 Bruno 的 `BrnMultiDataPicker` 自定义实现的中文滚轮日期选择器。
+YDatePicker 是 Y-Design 的日期选择器组件，基于 CupertinoDatePicker 配合 BottomSheet 实现。提供日期选择、日期时间选择和时间选择三种模式，支持设置最小/最大日期范围。
 
-由于 Bruno 的 `BrnDatePicker` 存在月份不显示的 bug，因此使用 Bruno 的基础多列选择器 `BrnMultiDataPicker` 自定义实现，完美显示年月日三列。
+## 静态方法
 
-## 文件结构
+### showDatePicker - 显示日期选择器
 
-- `common_date_picker.dart` - 通用日期选择器（Bruno 自定义实现）
+选择年月日。
 
-## 使用方法
+**参数说明：**
 
-### 基本用法
+| 参数 | 类型 | 默认值 | 是否必需 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| context | BuildContext | - | 是 | 上下文 |
+| onConfirm | Function(DateTime) | - | 是 | 确认选择的回调 |
+| initialDate | DateTime? | DateTime.now() | 否 | 初始日期 |
+| minDate | DateTime? | DateTime(1970, 1, 1) | 否 | 最小可选日期 |
+| maxDate | DateTime? | DateTime(2100, 12, 31) | 否 | 最大可选日期 |
 
+### showDateTimePicker - 显示日期时间选择器
+
+选择年月日时分。
+
+**参数说明：**
+
+| 参数 | 类型 | 默认值 | 是否必需 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| context | BuildContext | - | 是 | 上下文 |
+| onConfirm | Function(DateTime) | - | 是 | 确认选择的回调 |
+| initialDateTime | DateTime? | DateTime.now() | 否 | 初始日期时间 |
+| minDateTime | DateTime? | DateTime(1970, 1, 1) | 否 | 最小可选日期时间 |
+| maxDateTime | DateTime? | DateTime(2100, 12, 31) | 否 | 最大可选日期时间 |
+
+### showTimePicker - 显示时间选择器
+
+选择时分秒。
+
+**参数说明：**
+
+| 参数 | 类型 | 默认值 | 是否必需 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| context | BuildContext | - | 是 | 上下文 |
+| onConfirm | Function(DateTime) | - | 是 | 确认选择的回调 |
+| initialTime | DateTime? | DateTime.now() | 否 | 初始时间 |
+
+## 工具方法
+
+| 方法 | 返回类型 | 说明 |
+| :--- | :--- | :--- |
+| formatDate(DateTime) | String | 格式化日期为 yyyy-MM-dd |
+| formatDateChinese(DateTime) | String | 格式化日期为 yyyy年MM月dd日 |
+| formatDateTime(DateTime) | String | 格式化日期时间为 yyyy-MM-dd HH:mm:ss |
+| formatDateTimeShort(DateTime) | String | 格式化日期时间为 yyyy-MM-dd HH:mm |
+| formatTime(DateTime) | String | 格式化时间为 HH:mm:ss |
+| formatTimeShort(DateTime) | String | 格式化时间为 HH:mm |
+| parseDate(String?) | DateTime? | 解析日期字符串 |
+
+## 代码示例
+
+### 选择日期
 ```dart
-import 'package:food_app/app/widgets/common_date_picker/common_date_picker.dart';
+YDatePicker.showDatePicker(
+  context: context,
+  onConfirm: (date) {
+    print('选择的日期：${YDatePicker.formatDate(date)}');
+  },
+)
+```
 
-// 选择日期（年月日）
-CommonDatePicker.showDatePicker(
+### 选择日期时间
+```dart
+YDatePicker.showDateTimePicker(
+  context: context,
+  onConfirm: (dateTime) {
+    print('选择的日期时间：${YDatePicker.formatDateTime(dateTime)}');
+  },
+)
+```
+
+### 选择时间
+```dart
+YDatePicker.showTimePicker(
+  context: context,
+  onConfirm: (time) {
+    print('选择的时间：${YDatePicker.formatTime(time)}');
+  },
+)
+```
+
+### 设置日期范围
+```dart
+YDatePicker.showDatePicker(
   context: context,
   initialDate: DateTime.now(),
-  minDate: DateTime(2020),
-  maxDate: DateTime(2030),
-  onConfirm: (selectedDate) {
-    print('选中日期: ${CommonDatePicker.formatDate(selectedDate)}');
+  minDate: DateTime(2020, 1, 1),
+  maxDate: DateTime(2025, 12, 31),
+  onConfirm: (date) {
+    print(YDatePicker.formatDateChinese(date));
   },
-);
-
-// 选择日期时间（年月日 时分）
-CommonDatePicker.showDateTimePicker(
-  context: context,
-  initialDateTime: DateTime.now(),
-  onConfirm: (selectedDateTime) {
-    print('选中: ${CommonDatePicker.formatDateTime(selectedDateTime)}');
-  },
-);
-
-// 选择时间（时分秒）
-CommonDatePicker.showTimePicker(
-  context: context,
-  initialTime: DateTime.now(),
-  onConfirm: (selectedTime) {
-    print('选中时间: ${CommonDatePicker.formatTime(selectedTime)}');
-  },
-);
+)
 ```
 
-### 格式化工具
-
+### 格式化日期
 ```dart
-// 格式化为 yyyy-MM-dd
-String dateStr = CommonDatePicker.formatDate(DateTime.now()); 
-// 输出: 2024-03-15
+final now = DateTime.now();
 
-// 格式化为中文格式 yyyy年MM月dd日
-String dateStrCn = CommonDatePicker.formatDateChinese(DateTime.now()); 
-// 输出: 2024年03月15日
+// yyyy-MM-dd
+print(YDatePicker.formatDate(now)); // 2024-01-15
 
-// 格式化日期时间 yyyy-MM-dd HH:mm:ss
-String dateTimeStr = CommonDatePicker.formatDateTime(DateTime.now());
-// 输出: 2024-03-15 14:30:00
+// yyyy年MM月dd日
+print(YDatePicker.formatDateChinese(now)); // 2024年01月15日
 
-// 格式化日期时间 yyyy-MM-dd HH:mm
-String dateTimeShortStr = CommonDatePicker.formatDateTimeShort(DateTime.now());
-// 输出: 2024-03-15 14:30
+// yyyy-MM-dd HH:mm:ss
+print(YDatePicker.formatDateTime(now)); // 2024-01-15 14:30:00
 
-// 格式化时间 HH:mm:ss
-String timeStr = CommonDatePicker.formatTime(DateTime.now());
-// 输出: 14:30:00
-
-// 格式化时间 HH:mm
-String timeShortStr = CommonDatePicker.formatTimeShort(DateTime.now());
-// 输出: 14:30
-
-// 解析日期字符串
-DateTime? date = CommonDatePicker.parseDate('2024-03-15');
+// HH:mm
+print(YDatePicker.formatTimeShort(now)); // 14:30
 ```
 
-## 特性
+## 使用场景
 
-- ✅ 完美的中文支持
-- ✅ iOS 风格滚轮选择器
-- ✅ 正确显示年月日三列
-- ✅ 支持日期、日期时间、时间选择
-- ✅ 基于 Bruno UI 组件库，无需额外依赖
-- ✅ 底部弹窗展示
-- ✅ 提供多种日期格式化方法
-- ✅ 用户体验好
-- ✅ 支持年月联动（选择年份或月份时，日期列会自动更新）
-
-## 依赖配置
-
-只需要 Bruno UI 组件库：
-
-```yaml
-dependencies:
-  bruno: ^3.4.3
-```
-
-## 在 Controller 中使用示例
-
-```dart
-import 'package:food_app/app/widgets/common_date_picker/common_date_picker.dart';
-
-class FoodAddController extends GetxController {
-  final form = <String, dynamic>{
-    'createdAt': null,
-    'expiresAt': null,
-  }.obs;
-
-  late DateTime minDate;
-  late DateTime maxDate;
-
-  @override
-  void onInit() {
-    super.onInit();
-    final now = DateTime.now();
-    minDate = DateTime(now.year - 50, 1, 1);
-    maxDate = DateTime(now.year + 50, 12, 31);
-  }
-
-  // 使用通用日期选择器
-  Future<void> selectDate(BuildContext context, String field) async {
-    CommonDatePicker.showDatePicker(
-      context: context,
-      initialDate: CommonDatePicker.parseDate(form[field]) ?? DateTime.now(),
-      minDate: minDate,
-      maxDate: maxDate,
-      onConfirm: (selectedDate) {
-        form[field] = CommonDatePicker.formatDate(selectedDate);
-      },
-    );
-  }
-}
-```
-
-## 在 View 中使用示例
-
-```dart
-import 'package:food_app/app/widgets/common_form/common_form_item.dart';
-
-// 在表单中使用
-CommonFormItem(
-  type: CommonFormItemType.textSelect,
-  title: '生产日期',
-  hint: '请选择生产日期',
-  isRequire: true,
-  value: controller.form['createdAt'],
-  onTap: () => controller.selectDate(context, 'createdAt'),
-),
-```
-
-## 实现原理
-
-由于 Bruno 的 `BrnDatePicker` 存在月份不显示的 bug，本组件使用 Bruno 的基础多列选择器 `BrnMultiDataPicker` 自定义实现：
-
-1. 创建自定义的数据适配器 `BrnMultiDataPickerDelegate`
-2. 实现年、月、日三列数据源
-3. 支持年月联动（选择年份或月份时，日期列会自动更新天数）
-4. 处理闰年和不同月份的天数差异
-
-## 技术优势
-
-- 使用 Bruno 的基础组件，保持技术栈统一
-- 无需引入第三方日期选择器依赖
-- 完全可控的实现，可以根据需求自定义
-- 正确显示年月日三列，解决了 Bruno 原生组件的 bug
+- 生日选择
+- 预约时间选择
+- 日程安排
+- 时间范围筛选
 
 ## 注意事项
 
-1. 组件基于 Bruno UI 的 `BrnMultiDataPicker`
-2. 完全中文化，无需额外配置
-3. 滚轮选择器样式，用户体验好
-4. 正确显示年、月、日三列
-5. 支持年月联动，自动处理闰年和月份天数
-6. 回调函数使用 `onConfirm` 参数
+- 选择器以 BottomSheet 形式弹出
+- 使用 24 小时制
+- 时间选择器返回的 DateTime 日期部分为当天
+- 所有格式化方法都是静态方法，可直接调用

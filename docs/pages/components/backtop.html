@@ -1,0 +1,46 @@
+<div class="card">
+    <h3>🚀 YBacktop 回到顶部</h3>
+    <p>当页面滚动距离过长时，在右下角显示一个悬浮按钮，点击后平滑返回页面顶部。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 在 Scaffold 中配合 ScrollController 使用
+ScrollController _controller = ScrollController();
+
+Scaffold(
+  body: ListView(
+    controller: _controller,
+    children: [...],
+  ),
+  floatingActionButton: YBacktop(
+    controller: _controller,
+    visibilityHeight: 400, // 滚动超过 400 像素显示
+  ),
+),
+
+// 自定义图标和对齐位置
+YBacktop(
+  controller: _controller,
+  child: Icon(Icons.vertical_align_top),
+  right: 20,
+  bottom: 100,
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>controller</td><td>ScrollController</td><td>必填</td><td>绑定的滚动控制器</td></tr>
+            <tr><td>visibilityHeight</td><td>double</td><td>200.0</td><td>显示按钮的滚动阈值</td></tr>
+            <tr><td>child</td><td>Widget?</td><td>-</td><td>自定义按钮图标（默认向上箭头）</td></tr>
+            <tr><td>duration</td><td>Duration</td><td>300ms</td><td>动画持续时间</td></tr>
+        </tbody>
+    </table>
+</div>

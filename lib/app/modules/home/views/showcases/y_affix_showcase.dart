@@ -100,16 +100,14 @@ class _YAffixShowcaseState extends State<YAffixShowcase> {
               ],
             ),
           ),
-          codeSnippet: '''// 配合 ScrollController 使用
+          codeSnippet: '''
 YAffix(
   offsetTop: 0,
-  scrollController: _scrollController,
-  onChanged: (isFixed) {
-    // isFixed 为 true 时已触发吸附
-    print(isFixed);
-  },
-  child: Container( // 需要被固定的内容
-    child: YTabBar(...),
+  onChanged: (fixed) => print('是否吸顶: \$fixed'),
+  child: Container(
+    padding: EdgeInsets.all(12),
+    color: Colors.blue,
+    child: Text('我会停在最上面'),
   ),
 )''',
           params: const {

@@ -23,12 +23,17 @@ class YButtonShowcase extends StatelessWidget {
             ],
           ),
           codeSnippet: '''
+// 使用 YSpace 统一管理按钮间距
 YSpace(
-  wrap: true,
+  wrap: true, // 开启自动换行
   children: [
+    // 主要按钮：用于页面主操作，强调感最强
     YButton(text: '主要按钮', type: YButtonType.primary, onPressed: () {}),
+    // 次要按钮：用于次要操作，常用作辅助
     YButton(text: '次要按钮', type: YButtonType.outline, onPressed: () {}),
+    // 普通按钮：无边框背景，视觉干扰最小
     YButton(text: '普通按钮', type: YButtonType.text, onPressed: () {}),
+    // 危险按钮：用于危险或破坏性操作（如删除）
     YButton(text: '危险按钮', type: YButtonType.danger, onPressed: () {}),
   ],
 )
@@ -53,8 +58,11 @@ YSpace(
 YSpace(
   wrap: true,
   children: [
+    // 大尺寸按钮：高度 48px，常用于重要页面的通栏按钮
     YButton(text: '大尺寸', size: YButtonSize.large, onPressed: () {}),
+    // 默认尺寸：高度 40px，适用大多数场景
     YButton(text: '默认尺寸', size: YButtonSize.medium, onPressed: () {}),
+    // 小尺寸按钮：高度 32px，常用于表单项或卡片内的操作
     YButton(text: '小尺寸', size: YButtonSize.small, onPressed: () {}),
   ],
 )
@@ -77,6 +85,7 @@ YSpace(
 YSpace(
   wrap: true,
   children: [
+    // isLoading 设为 true 时，按钮会自动进入加载状态并禁用点击
     YButton(text: '加载中', type: YButtonType.primary, isLoading: true, onPressed: () {}),
     YButton(text: '加载中', type: YButtonType.outline, isLoading: true, onPressed: () {}),
     YButton(text: '加载中', isLoading: true, onPressed: () {}),

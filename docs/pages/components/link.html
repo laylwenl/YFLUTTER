@@ -1,0 +1,45 @@
+<div class="card">
+    <h3>🔗 YLink 链接</h3>
+    <p>文字链接组件，通常用于跳转详情、协议展示或弱化样式的点击操作。</p>
+</div>
+
+<div class="card">
+    <h3>💻 基础用法</h3>
+    <pre class="code">
+// 基础应用
+YLink(
+  text: '查看详情',
+  onClick: () => print('点击了连接'),
+),
+
+// 带下划线的链接
+YLink(
+  text: '服务协议',
+  underline: true,
+  onClick: () {},
+),
+
+// 自定义颜色的链接
+YLink(
+  text: '删除记录',
+  color: YDesignTokens.error,
+  onClick: () {},
+),
+    </pre>
+</div>
+
+<div class="card">
+    <h3>📋 API 参数</h3>
+    <table class="table">
+        <thead>
+            <tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>text</td><td>String</td><td>必填</td><td>链接文字内容</td></tr>
+            <tr><td>color</td><td>Color?</td><td>primary</td><td>链接文字颜色</td></tr>
+            <tr><td>underline</td><td>bool</td><td>false</td><td>是否显示下划线</td></tr>
+            <tr><td>onClick</td><td>VoidCallback?</td><td>-</td><td>点击事件回调</td></tr>
+            <tr><td>style</td><td>TextStyle?</td><td>-</td><td>覆盖原始文本样式</td></tr>
+        </tbody>
+    </table>
+</div>

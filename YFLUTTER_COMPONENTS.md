@@ -18,41 +18,48 @@
 | 组件名 | 说明 | 主要参数 |
 | :--- | :--- | :--- |
 | `YAppBar` | 统一顶部导航栏 | `title`, `actions`, `showLeading` |
-| `YCard` | 内容卡片容器 | `title`, `content`, `onTap`, `margin` |
-| `YSectionTitle` | 区块/模块标题 | `title`, `showDivider` |
-| `YScaffold` | 安全区域脚手架 | `appBar`, `body`, `bottomNavigationBar` |
-| `YNetworkImage` | 增强型网络图片 | `imageUrl`, `placeholder`, `errorWidget` |
+| `YButton` | 多功能按钮 | `text`, `type`, `size`, `isLoading` |
+| `YCard` | 内容卡片容器 | `title`, `content`, `onTap`, `shadow` |
+| `YText` | 增强型文本 | `type`, `fontSize`, `fontWeight` |
+| `YSpace` | 间距容器 | `direction`, `spacing`, `wrap` |
+| `YSectionTitle` | 区块/模块标题 | `title`, `showDivider`, `extra` |
 
-### 2. 交互组件 (Interaction)
+### 2. 展示组件 (Data Display)
+承载数据展示与结构化展示。
+
+| 组件名 | 说明 | 主要参数 |
+| :--- | :--- | :--- |
+| `YListView` | 增强列表视图 | `itemCount`, `isLoading`, `hasMore`, `onRefresh` |
+| `YTree` | 树形控件 | `nodes`, `onNodeTap`, `indent` |
+| `YGalleryPreview` | 九宫格多图预览 | `imageUrls`, `onItemTap` |
+| `YImagePreview` | 高级图片预览 | `imageUrl`, `enableRotation` |
+| `YNetworkImage` | 增强网络图片 | `imageUrl`, `placeholder` |
+| `YSkeleton` | 骨架屏 | `width`, `height`, `shape` |
+
+### 3. 数据录入 (Data Entry)
 处理用户输入与选择交互。
 
 | 组件名 | 说明 | 主要参数 |
 | :--- | :--- | :--- |
-| `YSearchBar` | 搜索输入框 | `hintText`, `onSearch`, `onClear` |
-| `YCalendarPicker` | 日历选择组件 | `initialDate`, `onChanged`, `mode` |
-| `YDatePicker` | 日期/时间选择器 | `onConfirm`, `type` (Date/Time/Full) |
-| `YSinglePicker` | 单选列表选择器 | `options`, `onSelected`, `title` |
-| `YPopupMenu` | 顶部浮动菜单 | `items`, `onItemSelected` |
+| `YForm` | 表单管理容器 | `formKey`, `spacing`, `children` |
+| `YInput` | 输入框组件 | `label`, `controller`, `validator` |
+| `YSearchBar` | 搜索输入框 | `placeholder`, `onSearch` |
+| `YSwitch` | 开关组件 | `value`, `onChanged` |
+| `YCheckbox` | 复选框组 | `value`, `onChanged` |
+| `YSinglePicker` | 单选列表选择器 | `options`, `onSelected` |
+| `YCascader` | 级联选择器 | `options`, `onChanged` |
 
-### 3. 反馈组件 (Feedback)
+### 4. 反馈组件 (Feedback)
 向用户传达状态、进度或警告。
 
 | 组件名 | 说明 | 主要参数 |
 | :--- | :--- | :--- |
-| `YLoading` | 全屏/局部的加载遮罩 | `message`, `size`, `color` |
-| `YCircularLoading` | 环状加载进度条 | `size`, `color` |
-| `YDialog` | 样式统一的对话框 | `title`, `message`, `confirmText`, `cancelText` |
+| `YToast` | 全局轻提示 | `message`, `type` |
+| `YDialog` | 样式统一的对话框 | `title`, `content`, `onConfirm` |
+| `YAlert` | 警告横幅信息 | `message`, `description`, `type` |
+| `YActionSheet` | 动作面板 | `actions`, `title` |
+| `YLoading` | 加载遮罩 | `message`, `size` |
 | `YEmptyState` | 空状态/缺省页 | `title`, `icon`, `onRetry` |
-| `YSkeleton` | 加载期骨架占位图 | `width`, `height`, `shape` |
-
-### 4. 数据展示 (Data Display)
-承载大规模数据的滚动与预览。
-
-| 组件名 | 说明 | 主要参数 |
-| :--- | :--- | :--- |
-| `YListView` | 增强列表视图 | `itemCount`, `isLoading`, `hasMore`, `isEmpty`, `onRefresh`, `onLoadMore` |
-| `YImagePreview` | 高级图片大图预览 | `imageUrl`, `enableRotation` |
-| `YGalleryPreview` | 九宫格多图预览 | `imageUrls`, `onItemTap` |
 
 ---
 
