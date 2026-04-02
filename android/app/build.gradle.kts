@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.nxjwxx.food_app"
+    namespace = "com.example.y_flutter"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.nxjwxx.food_app"
+        applicationId = "com.example.y_flutter"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -51,17 +51,9 @@ flutter {
     source = "../.."
 }
 
+// 基础架构不需要特定的原生依赖
+// 如需添加依赖，请根据实际需求配置
 dependencies {
-    // RTMP推流库（RootEncoder，原名rtmp-rtsp-stream-client-java）
-    implementation("com.github.pedroSG94.RootEncoder:library:2.6.7")
-    
-    // ExoPlayer用于播放HTTP-FLV流（对讲功能）
-    implementation("androidx.media3:media3-exoplayer:1.2.0")
-    implementation("androidx.media3:media3-exoplayer-hls:1.2.0")
-    implementation("androidx.media3:media3-exoplayer-rtsp:1.2.0")
-    implementation("androidx.media3:media3-common:1.2.0")
-    implementation("androidx.media3:media3-datasource:1.2.0")
-    implementation("androidx.media3:media3-datasource-okhttp:1.2.0")
 }
 
 configurations.all {

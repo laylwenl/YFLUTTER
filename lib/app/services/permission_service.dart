@@ -1,12 +1,14 @@
-import 'package:permission_handler/permission_handler.dart';
-import 'package:get/get.dart';
-import 'package:flutter/material.dart';
-import 'package:bruno/bruno.dart';
 import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
+
 import '../core/utils/app_logger.dart';
 
 /// 权限管理服务
-class PermissionService extends GetxService {
+class PermissionService {
+  PermissionService._();
+  static final PermissionService instance = PermissionService._();
   Future<bool> requestCameraPermission() async {
     final currentStatus = await Permission.camera.status;
     if (currentStatus.isGranted) return true;
@@ -54,30 +56,31 @@ class PermissionService extends GetxService {
     await openAppSettings();
   }
 
-  Future<bool> _showPermissionDeniedDialog(String permissionName) async {
-    final dialogContext = Get.context!;
-    final completer = Completer<bool>();
-
-    Future.microtask(() {
-      BrnDialogManager.showConfirmDialog(
-        dialogContext,
-        title: '提示',
-        message: '$permissionName权限已被禁止，无法使用实时执法功能',
-        cancel: '退出',
-        confirm: '去授权',
-        onConfirm: () {
-          Navigator.of(dialogContext, rootNavigator: true).pop();
-          _handleGoToSettings();
-          completer.complete(false);
-        },
-        onCancel: () {
-          Navigator.of(dialogContext, rootNavigator: true).pop();
-          completer.complete(false);
-        },
-      );
-    });
-
-    return completer.future;
+  Future<bool> _showPermissionDeniedDialog(
+    BuildContext context,
+    String permissionName,
+  ) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('提示'),
+        content: Text('$permissionName权限已被禁止，请前往设置开启'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(true);
+              _handleGoToSettings();
+            },
+            child: const Text('去授权'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
   }
 
   Future<void> _handleGoToSettings() async {
@@ -89,58 +92,38 @@ class PermissionService extends GetxService {
     }
   }
 
-  Future<bool> requestRealtimeEnforcementPermissions() async {
+  /// 批量请求多个权限
+  Future<bool> requestMultiplePermissions(
+    BuildContext context,
+    List<Permission> permissions,
+  ) async {
     try {
-      final cameraStatus = await Permission.camera.status;
-      if (!cameraStatus.isGranted) {
-        final status = await Permission.camera.request();
-        await Future.delayed(const Duration(milliseconds: 500));
+      for (final permission in permissions) {
+        final status = await permission.status;
         if (!status.isGranted) {
-          await _showPermissionDeniedDialog('相机');
-          return false;
+          final result = await permission.request();
+          await Future.delayed(const Duration(milliseconds: 300));
+          if (!result.isGranted) {
+            await _showPermissionDeniedDialog(
+              context,
+              _getPermissionName(permission),
+            );
+            return false;
+          }
         }
       }
-
-      await Future.delayed(const Duration(milliseconds: 300));
-
-      final micStatus = await Permission.microphone.status;
-      if (!micStatus.isGranted) {
-        final status = await Permission.microphone.request();
-        await Future.delayed(const Duration(milliseconds: 500));
-        if (!status.isGranted) {
-          await _showPermissionDeniedDialog('麦克风');
-          return false;
-        }
-      }
-
-      await Future.delayed(const Duration(milliseconds: 300));
-
-      final locStatus = await Permission.location.status;
-      if (!locStatus.isGranted) {
-        final status = await Permission.location.request();
-        await Future.delayed(const Duration(milliseconds: 500));
-        if (!status.isGranted) {
-          await _showPermissionDeniedDialog('定位');
-          return false;
-        }
-      }
-
-      await Future.delayed(const Duration(milliseconds: 300));
-
-      final storageStatus = await Permission.storage.status;
-      if (!storageStatus.isGranted) {
-        final status = await Permission.storage.request();
-        await Future.delayed(const Duration(milliseconds: 500));
-        if (!status.isGranted) {
-          await _showPermissionDeniedDialog('存储');
-          return false;
-        }
-      }
-
       return true;
     } catch (e, stackTrace) {
       AppLogger.e('权限请求异常', error: e, stackTrace: stackTrace);
       return false;
     }
+  }
+
+  String _getPermissionName(Permission permission) {
+    if (permission == Permission.camera) return '相机';
+    if (permission == Permission.microphone) return '麦克风';
+    if (permission == Permission.location) return '定位';
+    if (permission == Permission.storage) return '存储';
+    return '权限';
   }
 }

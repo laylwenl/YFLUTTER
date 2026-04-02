@@ -1,120 +1,118 @@
-name: food_app
-description: "智慧食安"
+name: y_flutter
+description: "Flutter 基础架构模板 - 可复用、模块化、高质量的企业级应用基础架构"
 publish_to: 'none'
 version: 1.0.0+1
-homepage: https://github.com/yourusername/food_app
-repository: https://github.com/yourusername/food_app
-issue_tracker: https://github.com/yourusername/food_app/issues
+homepage: https://github.com/yourusername/y_flutter
+repository: https://github.com/yourusername/y_flutter
 
 environment:
-  sdk: ^3.12.0-90.0.dev
+  sdk: '>=3.3.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  
+
   # 状态管理和路由
-  get: ^4.7.3
-  
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+  go_router: ^13.2.0
+
+  # 依赖注入
+  get_it: ^7.7.0
+  injectable: ^2.4.0
+
   # 环境变量管理
   envied: ^0.5.4
-  
+
   # 网络请求
   dio: ^5.4.0
-  pretty_dio_logger: ^1.4.0       # 更美观的网络日志
-  talker_flutter: ^4.1.2          # Talker 日志库（降级以兼容 fconsole 2.6.3）
-  talker_dio_logger: ^4.1.2       # Dio 日志拦截器（降级以兼容 fconsole 2.6.3）
-  fconsole: ^2.6.3                # 调试面板（可拖拽悬浮窗，支持 FlowLog 和网络请求追踪）
-  
-  # Bruno UI 组件库
-  bruno: ^3.4.3
-  
-  # 树形视图组件
-  flutter_fancy_tree_view: ^1.6.0
-  
-  # 加载和提示组件
-  flutter_easyloading: ^3.0.5
-  
-  # 其他常用依赖
-  cupertino_icons: ^1.0.8
-  shared_preferences: ^2.2.2      # 本地存储
-  flutter_screenutil: ^5.9.0      # 屏幕适配
-  logger: ^2.0.2                  # 日志工具
-  intl: 0.20.2                    # 国际化（兼容 Bruno 和 flutter_localizations）
-  cached_network_image: ^3.3.1    # 图片缓存
-  flutter_svg: ^2.0.9             # SVG 支持
-  url_launcher: ^6.2.5            # URL 启动器
-  carousel_slider: ^5.0.0         # 轮播图组件
-  flutter_html: ^3.0.0-beta.2     # HTML 渲染
-  photo_view: ^0.15.0             # 图片预览
-  connectivity_plus: ^5.0.2       # 网络连接监听
-  package_info_plus: ^4.2.0       # 应用信息（版本号等）
-  
-  # 依赖注入
-  get_it: ^7.7.0                  # 服务定位器
-  injectable: ^2.4.0              # 自动生成依赖注入代码
-  
-  # 工具类
-  equatable: ^2.0.5               # 简化对象比较
-  freezed_annotation: ^2.4.0      # Freezed 注解
-  json_annotation: ^4.9.0         # JSON 序列化注解
-  collection: ^1.18.0             # 集合工具（类似 lodash）
-  
-  # UI 增强
-  badges: ^3.1.0                  # 角标/徽章
-  flutter_animate: ^4.5.0         # 简单动画
-  
-  # 执法仪功能依赖
-  web_socket_channel: ^2.4.0      # WebSocket通信
-  rtmp_streaming: ^1.0.3          # RTMP推流+录像+拍照一体化（避免黑屏）
-  camera: ^0.11.0+2               # 官方相机插件（rtmp_streaming依赖）
-  image_picker: ^1.0.5            # 图片选择
-  record: ^5.1.0                  # 录音（降级到稳定版本）
-  video_player: ^2.8.2            # 视频播放器（通过 fvp 增强，支持所有格式）
-  fvp: ^0.35.2                    # FFmpeg 视频播放器插件（自动降级软件解码，支持 HEVC）
-  audio_session: ^0.1.21          # 音频会话管理
-  open_file: ^3.5.7               # 打开文件（更新到支持 macOS 的版本）
-  geolocator: ^10.1.0             # GPS定位
-  geocoding: ^3.0.0               # 地理编码（坐标转地址）
-  path_provider: ^2.1.1           # 文件路径
-  webview_flutter: ^4.4.2         # WebView 支持
-  permission_handler: ^11.0.1     # 权限管理
-  flutter_tts: ^4.0.2             # 语音播报（TTS）
-  qr_flutter: ^4.1.0              # 二维码生成
-  pdfx: ^2.9.2                    # 纯 Dart PDF 查看器
-  internet_file: ^1.2.0           # 网络文件加载（用于 pdfx 从 URL 加载）
+  talker_flutter: ^4.1.2          # 日志系统
+  talker_dio_logger: ^4.1.2       # Dio 日志拦截器
+  fconsole: ^2.6.3                # 调试面板（开发环境）
 
-dependency_overrides:
-  # 修复 record_web 1.1.9 与 record_platform_interface 1.5.0 不兼容问题
-  # 降级到兼容版本
-  record_platform_interface: 1.2.0
-  # 强制使用 intl 0.20.2（flutter_localizations 和 Bruno 兼容）
-  intl: 0.20.2
-  # 强制使用 photo_view 0.15.0（pdfx 2.9.2 需要）
-  photo_view: ^0.15.0
+  # 本地存储
+  shared_preferences: ^2.2.2
+
+  # 数据模型
+  freezed_annotation: ^2.4.0
+  json_annotation: ^4.9.0
+  equatable: ^2.0.5
+
+  # 国际化
+  intl: ^0.20.2
+
+  # 网络状态
+  connectivity_plus: ^5.0.2
+
+  # 应用信息
+  package_info_plus: ^4.2.0
+
+  # 权限管理
+  permission_handler: ^11.0.1
+
+  # 文件路径
+  path_provider: ^2.1.1
+
+  # 图片缓存
+  cached_network_image: ^3.3.1
+
+  # 图片选择
+  image_picker: ^1.0.5
+
+  # 屏幕适配
+  flutter_screenutil: ^5.9.0
+
+  # UI 工具
+  cupertino_icons: ^1.0.8
+  flutter_animate: ^4.5.0         # 简单动画
+  flutter_easyloading: ^3.0.5     # 全局 Loading/Toast
+
+  # 集合工具
+  collection: ^1.18.0
+
+  # 加密
+  crypto: ^3.0.3
+  
+  # 下拉刷新
+  easy_refresh: ^3.5.0
+  tdesign_flutter: ^0.1.7
+  ant_design_flutter: ^0.0.1+5
+  
+  # 图表与数据可视化
+  fl_chart: ^0.66.0
+  
+  # 树形组件
+  animated_tree_view: ^2.0.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   # 代码质量
-  flutter_lints: ^6.0.0
-  very_good_analysis: ^6.0.0
-  
-  # 代码生成工具
-  build_runner: ^2.4.0
+  flutter_lints: ^3.0.0
+
+  # 代码生成
+  build_runner: ^2.4.8
+  riverpod_generator: ^2.4.0
   json_serializable: ^6.8.0
   freezed: ^2.5.0
+  injectable_generator: ^2.4.0
   envied_generator: ^0.5.4
-  
+
+  # 测试
+  mockito: ^5.4.4
+  integration_test:
+    sdk: flutter
+
   # 图标生成
   flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
-  
+  generate: true
+
   assets:
     - assets/images/
 

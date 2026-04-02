@@ -1,14 +1,5 @@
-/*
- * @Author: 刘文龙
- * @Description: 注释
- * @Date: 2026-03-26 17:56:06
- * @LastEditors: 刘文龙
- * @LastEditTime: 2026-03-30 17:00:45
- * @FilePath: /food-app-flutter/lib/app/core/network/interceptors/error_interceptor.dart
- */
 import 'package:dio/dio.dart';
-
-import '../../utils/toast_util.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 
 class ErrorInterceptor extends Interceptor {
   @override
@@ -16,7 +7,7 @@ class ErrorInterceptor extends Interceptor {
     final String errorMessage = _handleError(err);
 
     // 显示错误提示
-    ToastUtil.error(errorMessage);
+    EasyLoading.showError(errorMessage);
 
     handler.next(err);
   }

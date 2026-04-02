@@ -5,24 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fvp/fvp.dart' as fvp;
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'app/controllers/app_controller.dart';
-import 'app/controllers/auth_controller.dart';
-import 'app/core/services/storage_service.dart';
-import 'app/core/theme/app_theme.dart';
-import 'app/data/repositories/auth_repository.dart';
-import 'app/data/repositories/enterprise_repository.dart';
-import 'app/data/repositories/exam_repository.dart';
-import 'app/data/repositories/food_repository.dart';
-import 'app/data/repositories/purchase_repository.dart';
-import 'app/data/repositories/supplier_repository.dart';
-import 'app/modules/dictionary/index.dart';
-import 'app/routes/app_pages.dart';
-
-// 全局 NavigatorKey
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+import 'package:y_flutter/app/core/services/storage_service.dart';
+import 'package:y_flutter/app/core/theme/app_theme.dart';
+import 'package:y_flutter/app/core/router/router.dart';
 
 void main() async {
   // 确保在同一个 Zone 中初始化
@@ -31,20 +18,12 @@ void main() async {
   // 异步初始化
   await _init();
 
-  // 统一使用 runApp（不使用 runAppWithFConsole 避免 Zone 问题）
-  runApp(const MyApp());
+  // 使用 ProviderScope 包裹应用以支持 Riverpod
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 /// 初始化应用
 Future<void> _init() async {
-  // 初始化 fvp - 启用硬件加速，失败时自动降级到软件解码
-  fvp.registerWith(
-    options: {
-      'platforms': ['android', 'ios'],
-      'video.decoders': ['AMediaCodec', 'FFmpeg'],
-    },
-  );
-
   // 设置状态栏样式
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -71,14 +50,12 @@ Future<void> _init() async {
 void _configEasyLoading() {
   EasyLoading.instance
     ..displayDuration = const Duration(milliseconds: 2000)
-    ..indicatorType = EasyLoadingIndicatorType
-        .circle // 圆形旋转动画
+    ..indicatorType = EasyLoadingIndicatorType.circle
     ..loadingStyle = EasyLoadingStyle.custom
     ..indicatorSize = 45.0
     ..radius = 10.0
     ..progressColor = Colors.white
-    ..backgroundColor =
-        const Color(0xFF323232) // 深灰色，更柔和
+    ..backgroundColor = const Color(0xFF323232)
     ..indicatorColor = Colors.white
     ..textColor = Colors.white
     ..maskColor = Colors.black.withValues(alpha: 0.5)
@@ -86,96 +63,69 @@ void _configEasyLoading() {
     ..dismissOnTap = false
     ..fontSize = 15.0
     ..contentPadding = const EdgeInsets.symmetric(vertical: 16.0, horizontal: 20.0)
-    // 自定义图标
     ..successWidget = const Icon(Icons.check_circle, color: Colors.white, size: 50.0)
     ..errorWidget = const Icon(Icons.cancel, color: Colors.white, size: 50.0)
     ..infoWidget = const Icon(Icons.info, color: Colors.white, size: 50.0);
 }
 
-/// FConsole 自定义卡片代理
-class MyFConsoleDelegate extends FConsoleCardDelegate {
-  @override
-  List<FConsoleCard> cardsBuilder(DefaultCards defaultCards) {
-    return [defaultCards.logCard, defaultCards.flowCard, defaultCards.sysInfoCard];
-  }
-}
-
 /// 初始化全局依赖
 Future<void> _initDependencies() async {
-  // 初始化 StorageService
-  final storageService = await StorageService.getInstance();
-  Get.put(storageService, permanent: true);
-
-  // 注册 Repository
-  Get.put(AuthRepository(), permanent: true);
-  Get.put(FoodRepository(), permanent: true);
-  Get.put(SupplierRepository(), permanent: true);
-  Get.put(PurchaseRepository(), permanent: true);
-  Get.put(ExamRepository(), permanent: true);
-  Get.put(EnterpriseRepository(), permanent: true);
-
-  // 注册全局 Controller
-  Get.put(AuthController(), permanent: true);
-  Get.put(AppController(), permanent: true);
-  Get.put(DictionaryController(), permanent: true);
+  // 初始化 StorageService（单例模式）
+  await StorageService.getInstance();
+  
+  // 注意：原有的 Get.put() 注册已被移除。
+  // Repository 和 Controller 将通过 Riverpod Provider 进行管理。
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // 屏幕适配初始化
     final app = ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        final appController = Get.find<AppController>();
+        // TODO: 从 Riverpod Provider 获取字体缩放配置（原 AppController）
+        const textScaleFactor = 1.0;
 
-        return Obx(() {
-          final textScaleFactor = appController.careMode.value ? appController.fontSizeScale : 1.0;
+        return MaterialApp.router(
+          title: 'YFlutter',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeMode.system,
+          // 使用 go_router 配置
+          routerConfig: AppRouter.router,
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
+          locale: const Locale('zh', 'CN'),
+          builder: (context, widget) {
+            // 集成 EasyLoading
+            widget = EasyLoading.init()(context, widget);
 
-          return GetMaterialApp(
-            title: '智慧食安',
-            debugShowCheckedModeBanner: false,
-            navigatorKey: navigatorKey,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: ThemeMode.system,
-            initialRoute: AppPages.INITIAL,
-            getPages: AppPages.routes,
-            defaultTransition: Transition.fadeIn,
-            transitionDuration: const Duration(milliseconds: 300),
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
-            locale: const Locale('zh', 'CN'),
-            builder: (context, widget) {
-              // 集成 EasyLoading
-              widget = EasyLoading.init()(context, widget);
-
-              return MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(textScaleFactor)),
-                child: SafeArea(top: false, child: widget),
-              );
-            },
-          );
-        });
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(textScaleFactor),
+              ),
+              child: SafeArea(top: false, child: widget!),
+            );
+          },
+        );
       },
     );
 
-    // 只在Debug/Profile模式包裹 ConsoleWidget 和显示悬浮窗
+    // 只在 Debug/Profile 模式包裹 ConsoleWidget 和显示悬浮窗
     if (kDebugMode || kProfileMode) {
-      // 延迟显示悬浮窗
       WidgetsBinding.instance.addPostFrameCallback((_) {
         showConsole();
       });
-
       return ConsoleWidget(options: ConsoleOptions(), child: app);
     }
 

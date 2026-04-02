@@ -1,6 +1,4 @@
 import '../../core/network/dio_client.dart';
-import '../../core/services/storage_service.dart';
-import '../../core/utils/app_logger.dart';
 import '../models/auth_model.dart';
 import '../models/user_model.dart';
 
@@ -32,31 +30,12 @@ class AuthProvider {
       '/user/info',
       parser: (data) {
         final json = data as Map<String, dynamic>;
-        // 后端返回的是 { userInfo: {...}, enterprises: [...] } 结构
+        // 后端返回的用户信息
         final userInfo = json['userInfo'] as Map<String, dynamic>? ?? json;
-
-        // 保存企业信息（如果存在）
-        final enterprises = json['enterprises'] as List?;
-        if (enterprises != null && enterprises.isNotEmpty) {
-          final enterpriseJson = enterprises[0] as Map<String, dynamic>;
-          final enterprise = EnterpriseModel.fromJson(enterpriseJson);
-          // 异步保存企业信息
-          _saveEnterpriseAsync(enterprise);
-        }
 
         return UserModel.fromJson(userInfo);
       },
     );
-  }
-
-  /// 异步保存企业信息（不阻塞主流程）
-  Future<void> _saveEnterpriseAsync(EnterpriseModel enterprise) async {
-    try {
-      final storage = await StorageService.getInstance();
-      await storage.setEnterprise(enterprise.toJson());
-    } catch (e, stackTrace) {
-      AppLogger.e('保存企业信息失败', error: e, stackTrace: stackTrace);
-    }
   }
 
   /// 退出登录

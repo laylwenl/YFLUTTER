@@ -32,5 +32,6 @@
     "**/.dart_tool": true,
     "**/build": true,
     "**/.git": true
-  }
+  },
+  "kiroAgent.configureMCP": "Disabled"
 }

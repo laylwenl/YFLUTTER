@@ -1,49 +1,54 @@
-/// 日期工具类
-class DateUtils {
-  /// 格式化生产日期显示
-  static String formatProductionDate(String? createdAt, String? expiresAt) {
-    if (createdAt == null || createdAt.isEmpty) {
-      return '-';
-    }
-    if (expiresAt == null || expiresAt.isEmpty) {
-      return '$createdAt 至 无固定期限';
-    }
-    return '$createdAt 至 $expiresAt';
-  }
+import 'package:intl/intl.dart';
 
-  /// 计算保质期
-  static String? calculateShelfLife(String? createdAt, String? expiresAt) {
-    if (createdAt == null || expiresAt == null) {
-      return null;
-    }
+/// 日期时间工具类
+abstract class AppDateUtils {
+  static const _defaultPattern = 'yyyy-MM-dd';
+  static const _datetimePattern = 'yyyy-MM-dd HH:mm:ss';
 
+  /// 格式化日期
+  static String format(DateTime date, {String pattern = _defaultPattern}) =>
+      DateFormat(pattern).format(date);
+
+  /// 格式化为日期时间字符串
+  static String formatDateTime(DateTime date) => DateFormat(_datetimePattern).format(date);
+
+  /// 解析日期字符串
+  static DateTime? parse(String value, {String pattern = _defaultPattern}) {
     try {
-      final created = DateTime.parse(createdAt);
-      final expires = DateTime.parse(expiresAt);
-      final difference = expires.difference(created);
-
-      if (difference.inDays >= 365) {
-        return '${(difference.inDays / 365).floor()}年';
-      } else if (difference.inDays >= 30) {
-        return '${(difference.inDays / 30).floor()}个月';
-      } else {
-        return '${difference.inDays}天';
-      }
-    } catch (e) {
+      return DateFormat(pattern).parse(value);
+    } catch (_) {
       return null;
     }
   }
 
-  /// 格式化日期字符串
-  static String formatDate(String? dateStr) {
-    if (dateStr == null || dateStr.isEmpty) {
-      return '-';
-    }
-    try {
-      final date = DateTime.parse(dateStr);
-      return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-    } catch (e) {
-      return dateStr;
-    }
+  /// 是否是今天
+  static bool isToday(DateTime date) {
+    final now = DateTime.now();
+    return date.year == now.year && date.month == now.month && date.day == now.day;
+  }
+
+  /// 两个日期相差天数
+  static int daysBetween(DateTime from, DateTime to) => to.difference(from).inDays.abs();
+
+  /// 获取月份第一天
+  static DateTime firstDayOfMonth(DateTime date) => DateTime(date.year, date.month);
+
+  /// 获取月份最后一天
+  static DateTime lastDayOfMonth(DateTime date) => DateTime(date.year, date.month + 1, 0);
+
+  /// 时间戳转 DateTime
+  static DateTime fromTimestamp(int timestamp) => DateTime.fromMillisecondsSinceEpoch(timestamp);
+
+  /// DateTime 转时间戳
+  static int toTimestamp(DateTime date) => date.millisecondsSinceEpoch;
+
+  /// 友好时间显示（刚刚、x分钟前、x小时前等）
+  static String timeAgo(DateTime date) {
+    final diff = DateTime.now().difference(date);
+    if (diff.inSeconds < 60) return '刚刚';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}分钟前';
+    if (diff.inHours < 24) return '${diff.inHours}小时前';
+    if (diff.inDays < 30) return '${diff.inDays}天前';
+    return format(date);
   }
 }

@@ -1,63 +1,52 @@
+import '../../core/services/storage_service.dart';
 import '../models/auth_model.dart';
 import '../models/user_model.dart';
-import '../providers/auth_provider.dart';
-import '../../core/services/storage_service.dart';
 
-/// 认证仓库
+/// 认证仓库（Mock 实现 - 用于演示）
 class AuthRepository {
-  final AuthProvider _provider = AuthProvider();
-
-  /// 用户登录
+  /// 用户登录（Mock - 任何账号密码都能登录）
   Future<TokenInfo> login(LoginForm loginForm) async {
-    final tokenInfo = await _provider.login(loginForm);
+    // Mock 延迟，模拟网络请求
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    // 生成 Mock Token
+    final mockToken = 'mock_token_${DateTime.now().millisecondsSinceEpoch}';
+    final tokenInfo = TokenInfo(
+      token: mockToken,
+      expiresIn: 7200, // 2小时
+      refreshToken: 'mock_refresh_token',
+    );
 
     // 保存 Token
     final storage = await StorageService.getInstance();
     await storage.setAccessToken(tokenInfo.token);
 
-    // 保存 Refresh Token（如果有）
     if (tokenInfo.refreshToken != null) {
       await storage.setRefreshToken(tokenInfo.refreshToken!);
     }
 
     // 计算并保存过期时间
-    final expireTime =
-        DateTime.now().millisecondsSinceEpoch + tokenInfo.expiresIn * 1000;
+    final expireTime = DateTime.now().millisecondsSinceEpoch + tokenInfo.expiresIn * 1000;
     await storage.setAccessTokenExpireTime(expireTime);
 
     return tokenInfo;
   }
 
-  /// 刷新 Token（双Token模式）
-  Future<DoubleTokenInfo> refreshToken() async {
-    final storage = await StorageService.getInstance();
-    final refreshToken = storage.getRefreshToken();
-
-    if (refreshToken == null || refreshToken.isEmpty) {
-      throw Exception('Refresh token not found');
-    }
-
-    final tokenInfo = await _provider.refreshToken(refreshToken);
-
-    // 保存新的 Token
-    await storage.setAccessToken(tokenInfo.accessToken);
-    await storage.setRefreshToken(tokenInfo.refreshToken);
-
-    // 计算并保存过期时间
-    final accessExpireTime = DateTime.now().millisecondsSinceEpoch +
-        tokenInfo.accessExpiresIn * 1000;
-    final refreshExpireTime = DateTime.now().millisecondsSinceEpoch +
-        tokenInfo.refreshExpiresIn * 1000;
-
-    await storage.setAccessTokenExpireTime(accessExpireTime);
-    await storage.setRefreshTokenExpireTime(refreshExpireTime);
-
-    return tokenInfo;
-  }
-
-  /// 获取用户信息
+  /// 获取用户信息（Mock）
   Future<UserModel> getUserInfo() async {
-    final userModel = await _provider.getUserInfo();
+    // Mock 延迟
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    // 生成 Mock 用户信息
+    final userModel = UserModel(
+      userId: 1,
+      username: 'demo_user',
+      nickname: '演示用户',
+      avatar: 'https://via.placeholder.com/150',
+      roleCategory: 'user',
+      roleCode: 'USER',
+      roleName: '普通用户',
+    );
 
     // 保存用户信息
     final storage = await StorageService.getInstance();
@@ -68,31 +57,8 @@ class AuthRepository {
 
   /// 退出登录
   Future<void> logout() async {
-    try {
-      await _provider.logout();
-    } catch (e) {
-      // 忽略退出登录接口错误
-    } finally {
-      // 清除本地数据
-      final storage = await StorageService.getInstance();
-      await storage.clearAuthData();
-    }
-  }
-
-  /// 修改密码
-  Future<void> changePassword({
-    required String oldPassword,
-    required String newPassword,
-  }) async {
-    await _provider.changePassword(
-      oldPassword: oldPassword,
-      newPassword: newPassword,
-    );
-  }
-
-  /// 用户注册
-  Future<void> register(Map<String, dynamic> data) async {
-    await _provider.register(data);
+    final storage = await StorageService.getInstance();
+    await storage.clearAuthData();
   }
 
   /// 检查登录状态
@@ -112,21 +78,5 @@ class AuthRepository {
     if (userInfoMap == null) return null;
 
     return UserModel.fromJson(userInfoMap);
-  }
-
-  /// 获取本地保存的企业信息
-  Future<EnterpriseModel?> getLocalEnterprise() async {
-    final storage = await StorageService.getInstance();
-    final enterpriseMap = storage.getEnterprise();
-
-    if (enterpriseMap == null) return null;
-
-    return EnterpriseModel.fromJson(enterpriseMap);
-  }
-
-  /// 保存企业信息
-  Future<void> saveEnterprise(EnterpriseModel enterprise) async {
-    final storage = await StorageService.getInstance();
-    await storage.setEnterprise(enterprise.toJson());
   }
 }

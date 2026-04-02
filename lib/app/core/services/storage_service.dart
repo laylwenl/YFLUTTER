@@ -1,227 +1,146 @@
 import 'dart:convert';
+
+import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../constants/app_constants.dart';
 
 /// 本地存储服务
+///
+/// 基于 SharedPreferences 封装，提供类型安全的存储接口
+@singleton
 class StorageService {
-
-  StorageService._();
-  static StorageService? _instance;
   late SharedPreferences _prefs;
 
+  static StorageService? _instance;
+
+  /// 初始化存储服务，在 main() 中调用
+  Future<StorageService> init() async {
+    _prefs = await SharedPreferences.getInstance();
+    return this;
+  }
+
   static Future<StorageService> getInstance() async {
+    if (_instance != null) return _instance!;
+    final service = StorageService();
+    await service.init();
+    _instance = service;
+    return service;
+  }
+
+  /// 同步获取实例（需要先调用 getInstance）
+  static StorageService get instance {
     if (_instance == null) {
-      _instance = StorageService._();
-      await _instance!._init();
+      throw StateError('StorageService not initialized. Call getInstance() first.');
     }
     return _instance!;
   }
 
-  Future<void> _init() async {
-    _prefs = await SharedPreferences.getInstance();
+  // ─── String ───────────────────────────────────────────────────────────────
+
+  Future<bool> setString(String key, String value) => _prefs.setString(key, value);
+
+  String? getString(String key) => _prefs.getString(key);
+
+  // ─── int ──────────────────────────────────────────────────────────────────
+
+  Future<bool> setInt(String key, int value) => _prefs.setInt(key, value);
+
+  int? getInt(String key) => _prefs.getInt(key);
+
+  // ─── bool ─────────────────────────────────────────────────────────────────
+
+  Future<bool> setBool(String key, bool value) => _prefs.setBool(key, value);
+
+  bool? getBool(String key) => _prefs.getBool(key);
+
+  // ─── double ───────────────────────────────────────────────────────────────
+
+  Future<bool> setDouble(String key, double value) => _prefs.setDouble(key, value);
+
+  double? getDouble(String key) => _prefs.getDouble(key);
+
+  // ─── List<String> ─────────────────────────────────────────────────────────
+
+  Future<bool> setStringList(String key, List<String> value) => _prefs.setStringList(key, value);
+
+  List<String>? getStringList(String key) => _prefs.getStringList(key);
+
+  // ─── Object (JSON) ────────────────────────────────────────────────────────
+
+  /// 存储对象（自动 JSON 序列化）
+  Future<bool> setObject(String key, Object value) {
+    return setString(key, jsonEncode(value));
   }
 
-  // ==================== Token 相关 ====================
-
-  /// 保存 Access Token
-  Future<bool> setAccessToken(String token) async {
-    return await _prefs.setString(AppConstants.keyAccessToken, token);
+  /// 读取对象（自动 JSON 反序列化）
+  T? getObject<T>(String key, T Function(Map<String, dynamic>) fromJson) {
+    final json = getString(key);
+    if (json == null) return null;
+    try {
+      return fromJson(jsonDecode(json) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
   }
 
-  /// 获取 Access Token
-  String? getAccessToken() {
-    return _prefs.getString(AppConstants.keyAccessToken);
-  }
+  // ─── 通用操作 ─────────────────────────────────────────────────────────────
 
-  /// 保存 Refresh Token
-  Future<bool> setRefreshToken(String token) async {
-    return await _prefs.setString(AppConstants.keyRefreshToken, token);
-  }
+  /// 检查 key 是否存在
+  bool containsKey(String key) => _prefs.containsKey(key);
 
-  /// 获取 Refresh Token
-  String? getRefreshToken() {
-    return _prefs.getString(AppConstants.keyRefreshToken);
-  }
+  /// 删除指定 key
+  Future<bool> remove(String key) => _prefs.remove(key);
 
-  /// 保存 Access Token 过期时间
-  Future<bool> setAccessTokenExpireTime(int timestamp) async {
-    return await _prefs.setInt(
-        AppConstants.keyAccessTokenExpireTime, timestamp);
-  }
+  /// 清空所有存储
+  Future<bool> clear() => _prefs.clear();
 
-  /// 获取 Access Token 过期时间
-  int? getAccessTokenExpireTime() {
-    return _prefs.getInt(AppConstants.keyAccessTokenExpireTime);
-  }
+  /// 获取所有 key
+  Set<String> getKeys() => _prefs.getKeys();
 
-  /// 保存 Refresh Token 过期时间
-  Future<bool> setRefreshTokenExpireTime(int timestamp) async {
-    return await _prefs.setInt(
-        AppConstants.keyRefreshTokenExpireTime, timestamp);
-  }
+  // ─── Auth 专用方法 ────────────────────────────────────────────────────────
 
-  /// 获取 Refresh Token 过期时间
-  int? getRefreshTokenExpireTime() {
-    return _prefs.getInt(AppConstants.keyRefreshTokenExpireTime);
-  }
+  String? getAccessToken() => getString('access_token');
+  Future<bool> setAccessToken(String value) => setString('access_token', value);
 
-  /// 检查 Token 是否过期
+  String? getRefreshToken() => getString('refresh_token');
+  Future<bool> setRefreshToken(String value) => setString('refresh_token', value);
+
+  Future<bool> setAccessTokenExpireTime(int value) => setInt('access_token_expire', value);
+  Future<bool> setRefreshTokenExpireTime(int value) => setInt('refresh_token_expire', value);
+
   bool isTokenExpired() {
-    final expireTime = getAccessTokenExpireTime();
+    final expireTime = getInt('access_token_expire');
     if (expireTime == null) return true;
-    return DateTime.now().millisecondsSinceEpoch >= expireTime;
+    return DateTime.now().millisecondsSinceEpoch > expireTime;
   }
 
-  /// 检查 Refresh Token 是否过期
-  bool isRefreshTokenExpired() {
-    final expireTime = getRefreshTokenExpireTime();
-    if (expireTime == null) return true;
-    return DateTime.now().millisecondsSinceEpoch >= expireTime;
-  }
-
-  /// 清除所有 Token
-  Future<void> clearTokens() async {
-    await _prefs.remove(AppConstants.keyAccessToken);
-    await _prefs.remove(AppConstants.keyRefreshToken);
-    await _prefs.remove(AppConstants.keyAccessTokenExpireTime);
-    await _prefs.remove(AppConstants.keyRefreshTokenExpireTime);
-  }
-
-  // ==================== 用户信息相关 ====================
-
-  /// 保存用户信息
-  Future<bool> setUserInfo(Map<String, dynamic> userInfo) async {
-    return await _prefs.setString(
-      AppConstants.keyUserInfo,
-      jsonEncode(userInfo),
-    );
-  }
-
-  /// 获取用户信息
   Map<String, dynamic>? getUserInfo() {
-    final userInfoStr = _prefs.getString(AppConstants.keyUserInfo);
-    if (userInfoStr == null) return null;
-    return jsonDecode(userInfoStr) as Map<String, dynamic>;
+    final jsonStr = getString('user_info');
+    if (jsonStr == null) return null;
+    try {
+      return jsonDecode(jsonStr) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
   }
 
-  /// 清除用户信息
-  Future<bool> clearUserInfo() async {
-    return await _prefs.remove(AppConstants.keyUserInfo);
-  }
+  Future<bool> setUserInfo(Map<String, dynamic> value) => setString('user_info', jsonEncode(value));
 
-  /// 保存企业信息
-  Future<bool> setEnterprise(Map<String, dynamic> enterprise) async {
-    return await _prefs.setString(
-      AppConstants.keyEnterprise,
-      jsonEncode(enterprise),
-    );
-  }
-
-  /// 获取企业信息
-  Map<String, dynamic>? getEnterprise() {
-    final enterpriseStr = _prefs.getString(AppConstants.keyEnterprise);
-    if (enterpriseStr == null) return null;
-    return jsonDecode(enterpriseStr) as Map<String, dynamic>;
-  }
-
-  /// 清除企业信息
-  Future<bool> clearEnterprise() async {
-    return await _prefs.remove(AppConstants.keyEnterprise);
-  }
-
-  // ==================== 应用设置相关 ====================
-
-  /// 保存关怀模式
-  Future<bool> setCareMode(bool enabled) async {
-    return await _prefs.setBool(AppConstants.keyCareMode, enabled);
-  }
-
-  /// 获取关怀模式
-  bool getCareMode() {
-    return _prefs.getBool(AppConstants.keyCareMode) ?? false;
-  }
-
-  /// 保存字体大小级别
-  Future<bool> setFontSizeLevel(int level) async {
-    return await _prefs.setInt(AppConstants.keyFontSizeLevel, level);
-  }
-
-  /// 获取字体大小级别
-  int getFontSizeLevel() {
-    return _prefs.getInt(AppConstants.keyFontSizeLevel) ?? 0;
-  }
-
-  /// 保存考试引导页访问状态
-  Future<bool> setExamGuideVisited(bool visited) async {
-    return await _prefs.setBool(AppConstants.keyExamGuideVisited, visited);
-  }
-
-  /// 获取考试引导页访问状态
-  bool getExamGuideVisited() {
-    return _prefs.getBool(AppConstants.keyExamGuideVisited) ?? false;
-  }
-
-  // ==================== 通用方法 ====================
-
-  /// 保存字符串
-  Future<bool> setString(String key, String value) async {
-    return await _prefs.setString(key, value);
-  }
-
-  /// 获取字符串
-  String? getString(String key) {
-    return _prefs.getString(key);
-  }
-
-  /// 保存整数
-  Future<bool> setInt(String key, int value) async {
-    return await _prefs.setInt(key, value);
-  }
-
-  /// 获取整数
-  int? getInt(String key) {
-    return _prefs.getInt(key);
-  }
-
-  /// 保存布尔值
-  Future<bool> setBool(String key, bool value) async {
-    return await _prefs.setBool(key, value);
-  }
-
-  /// 获取布尔值
-  bool? getBool(String key) {
-    return _prefs.getBool(key);
-  }
-
-  /// 保存双精度浮点数
-  Future<bool> setDouble(String key, double value) async {
-    return await _prefs.setDouble(key, value);
-  }
-
-  /// 获取双精度浮点数
-  double? getDouble(String key) {
-    return _prefs.getDouble(key);
-  }
-
-  /// 删除指定键
-  Future<bool> remove(String key) async {
-    return await _prefs.remove(key);
-  }
-
-  /// 清除所有数据
-  Future<bool> clear() async {
-    return await _prefs.clear();
-  }
-
-  /// 检查键是否存在
-  bool containsKey(String key) {
-    return _prefs.containsKey(key);
-  }
-
-  /// 清除所有认证相关数据
   Future<void> clearAuthData() async {
-    await clearTokens();
-    await clearUserInfo();
-    await clearEnterprise();
+    await remove('access_token');
+    await remove('refresh_token');
+    await remove('access_token_expire');
+    await remove('refresh_token_expire');
+    await remove('user_info');
   }
+
+  // ─── App Settings 专用方法 ────────────────────────────────────────────────
+
+  bool? getCareMode() => getBool('care_mode');
+  Future<bool> setCareMode(bool value) => setBool('care_mode', value);
+
+  int? getFontSizeLevel() => getInt('font_size_level');
+  Future<bool> setFontSizeLevel(int value) => setInt('font_size_level', value);
+
+  bool? getExamGuideVisited() => getBool('exam_guide_visited');
+  Future<bool> setExamGuideVisited(bool value) => setBool('exam_guide_visited', value);
 }

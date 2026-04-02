@@ -1,8 +1,24 @@
 targets:
   $default:
     builders:
+      # injectable 代码生成配置
+      injectable_generator|injectable_builder:
+        options:
+          auto_register: true
+
+      # envied 环境变量配置
       envied_generator|envied:
         options:
-          # 允许通过 CLI 覆盖 .env 文件路径
-          # 使用方法：dart run build_runner build --define=envied_generator:envied=path=.env.prod
           override: true
+
+      # freezed 代码生成配置
+      freezed|freezed_builder:
+        options:
+          format: true
+
+      # json_serializable 配置
+      json_serializable|json_serializable:
+        options:
+          explicit_to_json: true
+          include_if_null: false
+          field_rename: snake

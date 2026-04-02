@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../styles/y_design_tokens.dart';
 
 /// 应用主题配置
 class AppTheme {
@@ -11,40 +12,40 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      primarySwatch: Colors.blue,
-      primaryColor: Colors.blue,
-      scaffoldBackgroundColor: const Color(0xFFEFF2F9), // 全局背景色
+      primaryColor: YDesignTokens.primary,
+      scaffoldBackgroundColor: YDesignTokens.background,
       
       // AppBar 主题
       appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
-        foregroundColor: defaultTextColor,
+        backgroundColor: YDesignTokens.card,
+        foregroundColor: YDesignTokens.textBody,
         elevation: 0,
         centerTitle: true,
-        iconTheme: IconThemeData(color: defaultTextColor),
+        iconTheme: IconThemeData(color: YDesignTokens.textBody, size: 20),
       ),
       
       // 卡片主题
       cardTheme: CardThemeData(
-        color: Colors.white,
-        elevation: 2,
+        color: YDesignTokens.card,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          side: const BorderSide(color: YDesignTokens.divider, width: 0.5),
         ),
       ),
       
       // 按钮主题
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: YDesignTokens.primary,
           foregroundColor: Colors.white,
-          elevation: 2,
+          elevation: 0,
           padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 12,
+            horizontal: YDesignTokens.spacingL,
+            vertical: YDesignTokens.spacingM,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
           ),
         ),
       ),
@@ -52,22 +53,22 @@ class AppTheme {
       // 输入框主题
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: YDesignTokens.card,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          borderSide: const BorderSide(color: YDesignTokens.divider),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          borderSide: const BorderSide(color: YDesignTokens.divider),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.blue, width: 2),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          borderSide: const BorderSide(color: YDesignTokens.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.red),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          borderSide: const BorderSide(color: YDesignTokens.error),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -123,7 +124,11 @@ class AppTheme {
       
       // 颜色方案
       colorScheme: ColorScheme.fromSeed(
-        seedColor: Colors.blue,
+        seedColor: YDesignTokens.primary,
+        primary: YDesignTokens.primary,
+        onPrimary: Colors.white,
+        surface: YDesignTokens.background,
+        onSurface: YDesignTokens.textBody,
         brightness: Brightness.light,
       ),
     );
@@ -134,39 +139,40 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      primarySwatch: Colors.blue,
-      primaryColor: Colors.blue,
-      scaffoldBackgroundColor: const Color(0xFF121212),
+      primaryColor: YDesignTokens.primary,
+      scaffoldBackgroundColor: YDesignTokens.darkBackground,
       
       // AppBar 主题
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF1E1E1E),
-        foregroundColor: Colors.white,
+        backgroundColor: YDesignTokens.darkCard,
+        foregroundColor: YDesignTokens.darkTextBody,
         elevation: 0,
         centerTitle: true,
+        iconTheme: IconThemeData(color: YDesignTokens.darkTextBody, size: 20),
       ),
       
       // 卡片主题
       cardTheme: CardThemeData(
-        color: const Color(0xFF1E1E1E),
-        elevation: 2,
+        color: YDesignTokens.darkCard,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          side: const BorderSide(color: YDesignTokens.darkDivider, width: 0.5),
         ),
       ),
       
       // 按钮主题
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: YDesignTokens.primary,
           foregroundColor: Colors.white,
-          elevation: 2,
+          elevation: 0,
           padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 12,
+            horizontal: YDesignTokens.spacingL,
+            vertical: YDesignTokens.spacingM,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
           ),
         ),
       ),
@@ -174,78 +180,49 @@ class AppTheme {
       // 输入框主题
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF1E1E1E),
+        fillColor: YDesignTokens.darkCard,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF424242)),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          borderSide: const BorderSide(color: YDesignTokens.darkDivider),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF424242)),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          borderSide: const BorderSide(color: YDesignTokens.darkDivider),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.blue, width: 2),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          borderSide: const BorderSide(color: YDesignTokens.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.red),
+          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+          borderSide: const BorderSide(color: YDesignTokens.error),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
+          horizontal: YDesignTokens.spacingM,
+          vertical: YDesignTokens.spacingM,
         ),
       ),
       
       // 文本主题
       textTheme: const TextTheme(
-        displayLarge: TextStyle(
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-        displayMedium: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-        displaySmall: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-        headlineSmall: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Colors.white,
-        ),
-        bodyLarge: TextStyle(
-          fontSize: 16,
-          color: Colors.white70,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          color: Colors.white70,
-        ),
-        bodySmall: TextStyle(
-          fontSize: 12,
-          color: Colors.white54,
-        ),
+        displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: YDesignTokens.darkTextBody),
+        displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: YDesignTokens.darkTextBody),
+        displaySmall: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: YDesignTokens.darkTextBody),
+        headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: YDesignTokens.darkTextBody),
+        headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: YDesignTokens.darkTextBody),
+        titleLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: YDesignTokens.darkTextBody),
+        bodyLarge: TextStyle(fontSize: 16, color: YDesignTokens.darkTextBody),
+        bodyMedium: TextStyle(fontSize: 14, color: YDesignTokens.darkTextBody),
+        bodySmall: TextStyle(fontSize: 12, color: YDesignTokens.darkTextSecondary),
       ),
       
       // 颜色方案
       colorScheme: ColorScheme.fromSeed(
-        seedColor: Colors.blue,
+        seedColor: YDesignTokens.primary,
+        primary: YDesignTokens.primary,
+        onPrimary: Colors.white,
+        surface: YDesignTokens.darkBackground,
+        onSurface: YDesignTokens.darkTextBody,
         brightness: Brightness.dark,
       ),
     );

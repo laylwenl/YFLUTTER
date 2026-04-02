@@ -1,233 +1,242 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:injectable/injectable.dart';
 
-import '../config/env.dart';
-import 'api_exception.dart';
-import 'api_response.dart';
+import '../errors/failures.dart';
+import '../services/logger_service.dart';
 import 'interceptors/auth_interceptor.dart';
-import 'interceptors/fconsole_interceptor.dart';
+import 'interceptors/logging_interceptor.dart';
+import 'interceptors/retry_interceptor.dart';
+import 'result.dart';
 
+/// HTTP 客户端，基于 Dio 封装，统一处理请求、响应和错误
+@lazySingleton
 class DioClient {
-  DioClient._internal() {
+  DioClient(this._logger) {
     _dio = Dio(
       BaseOptions(
-        baseUrl: Env.baseUrl,
-        connectTimeout: const Duration(milliseconds: Env.connectTimeout),
-        receiveTimeout: const Duration(milliseconds: Env.receiveTimeout),
-        headers: {'Accept': 'application/json'},
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
+        sendTimeout: const Duration(seconds: 30),
+        headers: const {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
       ),
     );
+    _setupInterceptors();
+  }
 
-    // 添加拦截器
+  final LoggerService _logger;
+  late final Dio _dio;
+
+  void _setupInterceptors() {
     _dio.interceptors.addAll([
-      if (kDebugMode || kProfileMode) FConsoleInterceptor(), // 只在测试包启用
-      if (Env.enableLog)
-        PrettyDioLogger(
-          requestHeader: true,
-          requestBody: true,
-          responseBody: true,
-          responseHeader: false,
-          error: true,
-          compact: true,
-          maxWidth: 90,
-        ),
       AuthInterceptor(),
+      RetryInterceptor(dio: _dio),
+      LoggingInterceptor(_logger),
     ]);
   }
-  static DioClient? _instance;
-  late Dio _dio;
 
-  static DioClient get instance {
-    _instance ??= DioClient._internal();
-    return _instance!;
-  }
+  /// 更新 baseUrl（环境切换时调用）
+  void setBaseUrl(String baseUrl) => _dio.options.baseUrl = baseUrl;
 
-  Dio get dio => _dio;
-
-  /// 处理响应，自动解析到 data 层级
-  T _handleResponse<T>(Response response, T Function(dynamic)? parser) {
-    final apiResponse = ApiResponse.fromJson(response.data as Map<String, dynamic>, parser);
-
-    if (!apiResponse.isSuccess) {
-      throw ApiException(code: apiResponse.code, message: apiResponse.msg);
+  /// 更新认证 Token
+  void setToken(String? token) {
+    if (token != null) {
+      _dio.options.headers['Authorization'] = 'Bearer $token';
+    } else {
+      _dio.options.headers.remove('Authorization');
     }
-
-    return apiResponse.data as T;
   }
 
-  /// GET 请求 - 直接返回 data
-  ///
-  /// [path] 请求路径
-  /// [queryParameters] 查询参数
-  /// [parser] 数据解析器，用于将 data 转换为指定类型
-  ///
-  /// 示例：
-  /// ```dart
-  /// // 返回 Map
-  /// final data = await DioClient.instance.get<Map<String, dynamic>>('/user/info');
-  ///
-  /// // 返回自定义对象
-  /// final user = await DioClient.instance.get<UserModel>(
-  ///   '/user/info',
-  ///   parser: (data) => UserModel.fromJson(data),
-  /// );
-  ///
-  /// // 返回分页数据
-  /// final pageData = await DioClient.instance.get<PageData<CylinderModel>>(
-  ///   '/cylinder/list',
-  ///   parser: (data) => PageData.fromJson(data, CylinderModel.fromJson),
-  /// );
-  /// ```
-  Future<T> get<T>(
+  Future<Result<T>> get<T>(
     String path, {
     Map<String, dynamic>? queryParameters,
-    Options? options,
     T Function(dynamic)? parser,
-  }) async {
-    final response = await _dio.get(path, queryParameters: queryParameters, options: options);
-    return _handleResponse<T>(response, parser);
-  }
+    Options? options,
+    CancelToken? cancelToken,
+  }) =>
+      _request(
+        () => _dio.get<dynamic>(
+          path,
+          queryParameters: queryParameters,
+          options: options,
+          cancelToken: cancelToken,
+        ),
+        parser,
+        'GET $path',
+      );
 
-  /// POST 请求 - 直接返回 data
-  Future<T> post<T>(
+  Future<Result<T>> post<T>(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
-    Options? options,
     T Function(dynamic)? parser,
-  }) async {
-    final response = await _dio.post(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-    );
-    return _handleResponse<T>(response, parser);
-  }
+    Options? options,
+    CancelToken? cancelToken,
+  }) =>
+      _request(
+        () => _dio.post<dynamic>(
+          path,
+          data: data,
+          queryParameters: queryParameters,
+          options: options,
+          cancelToken: cancelToken,
+        ),
+        parser,
+        'POST $path',
+      );
 
-  /// PUT 请求 - 直接返回 data
-  Future<T> put<T>(
+  Future<Result<T>> put<T>(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
-    Options? options,
     T Function(dynamic)? parser,
-  }) async {
-    final response = await _dio.put(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-    );
-    return _handleResponse<T>(response, parser);
-  }
+    Options? options,
+    CancelToken? cancelToken,
+  }) =>
+      _request(
+        () => _dio.put<dynamic>(
+          path,
+          data: data,
+          queryParameters: queryParameters,
+          options: options,
+          cancelToken: cancelToken,
+        ),
+        parser,
+        'PUT $path',
+      );
 
-  /// DELETE 请求 - 直接返回 data
-  Future<T> delete<T>(
+  Future<Result<T>> delete<T>(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
-    Options? options,
     T Function(dynamic)? parser,
-  }) async {
-    final response = await _dio.delete(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-    );
-    return _handleResponse<T>(response, parser);
-  }
+    Options? options,
+    CancelToken? cancelToken,
+  }) =>
+      _request(
+        () => _dio.delete<dynamic>(
+          path,
+          data: data,
+          queryParameters: queryParameters,
+          options: options,
+          cancelToken: cancelToken,
+        ),
+        parser,
+        'DELETE $path',
+      );
 
-  /// 文件上传 - 直接返回 data
-  Future<T> upload<T>(
+  /// 文件上传
+  Future<Result<T>> upload<T>(
     String path,
     FormData formData, {
-    ProgressCallback? onSendProgress,
     T Function(dynamic)? parser,
-  }) async {
-    final response = await _dio.post(path, data: formData, onSendProgress: onSendProgress);
-    return _handleResponse<T>(response, parser);
-  }
+    void Function(int, int)? onSendProgress,
+    CancelToken? cancelToken,
+  }) =>
+      _request(
+        () => _dio.post<dynamic>(
+          path,
+          data: formData,
+          options: Options(contentType: 'multipart/form-data'),
+          onSendProgress: onSendProgress,
+          cancelToken: cancelToken,
+        ),
+        parser,
+        'UPLOAD $path',
+      );
 
-  /// 上传单个文件 - 便捷方法
-  ///
-  /// [path] 请求路径
-  /// [filePath] 文件路径
-  /// [data] 额外的表单数据
-  /// [onSendProgress] 上传进度回调
-  /// [parser] 数据解析器
-  Future<T> uploadFile<T>(
-    String path, {
-    required String filePath,
-    Map<String, dynamic>? data,
-    ProgressCallback? onSendProgress,
-    T Function(dynamic)? parser,
-  }) async {
-    final formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(filePath),
-      if (data != null) ...data,
-    });
-
-    return upload<T>(path, formData, onSendProgress: onSendProgress, parser: parser);
-  }
-
-  /// 下载文件
-  ///
-  /// [url] 文件 URL（可以是完整 URL 或相对路径）
-  /// [savePath] 保存路径
-  /// [onReceiveProgress] 下载进度回调
-  /// [skipAuth] 是否跳过认证拦截器（用于预签名 URL，如 MinIO）
-  Future<void> download(
+  /// 文件下载
+  Future<Result<void>> download(
     String url,
     String savePath, {
-    ProgressCallback? onReceiveProgress,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    bool skipAuth = false,
+    void Function(int, int)? onReceiveProgress,
+    CancelToken? cancelToken,
   }) async {
-    if (skipAuth) {
-      // 对于预签名 URL，使用独立的 Dio 实例，不添加任何拦截器
-      final plainDio = Dio(
-        BaseOptions(
-          connectTimeout: const Duration(milliseconds: Env.connectTimeout),
-          receiveTimeout: const Duration(milliseconds: Env.receiveTimeout),
-        ),
-      );
-
-      await plainDio.download(
-        url,
-        savePath,
-        queryParameters: queryParameters,
-        options: options,
-        onReceiveProgress: onReceiveProgress,
-      );
-    } else {
-      // 普通下载，使用配置好的 dio 实例
+    try {
       await _dio.download(
         url,
         savePath,
-        queryParameters: queryParameters,
-        options: options,
         onReceiveProgress: onReceiveProgress,
+        cancelToken: cancelToken,
+      );
+      return const Result.success(null);
+    } on DioException catch (e) {
+      return Result.failure(_handleDioError(e));
+    } catch (e, s) {
+      _logger.error('DOWNLOAD $url 失败', e, s);
+      return Result.failure(Failure.unknown(message: e.toString()));
+    }
+  }
+
+  // ─── 内部方法 ─────────────────────────────────────────────────────────────
+
+  Future<Result<T>> _request<T>(
+    Future<Response<dynamic>> Function() request,
+    T Function(dynamic)? parser,
+    String tag,
+  ) async {
+    try {
+      final response = await request();
+      return _parseResponse<T>(response, parser);
+    } on DioException catch (e) {
+      return Result.failure(_handleDioError(e));
+    } catch (e, s) {
+      _logger.error('$tag 未知错误', e, s);
+      return Result.failure(Failure.unknown(message: e.toString()));
+    }
+  }
+
+  Result<T> _parseResponse<T>(
+    Response<dynamic> response,
+    T Function(dynamic)? parser,
+  ) {
+    try {
+      final data = response.data;
+      if (parser != null) {
+        return Result.success(parser(data));
+      }
+      return Result.success(data as T);
+    } catch (e, s) {
+      _logger.error('响应解析失败', e, s);
+      return Result.failure(
+        const Failure.parse(message: '数据格式错误，请联系客服'),
       );
     }
   }
 
-  /// 原始请求方法（不解析，返回完整 Response）
-  Future<Response> request(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    String method = 'GET',
-  }) async {
-    return await _dio.request(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options?.copyWith(method: method) ?? Options(method: method),
-    );
+  Failure _handleDioError(DioException error) {
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return const Failure.network(message: '网络连接超时，请检查网络设置');
+      case DioExceptionType.connectionError:
+        return const Failure.network(message: '网络连接失败，请检查网络设置');
+      case DioExceptionType.cancel:
+        return const Failure.unknown(message: '请求已取消');
+      case DioExceptionType.badResponse:
+        final statusCode = error.response?.statusCode ?? 0;
+        if (statusCode == 401) {
+          return const Failure.unauthorized(message: '登录已过期，请重新登录');
+        }
+        if (statusCode == 403) {
+          return const Failure.server(message: '没有权限访问', code: 403);
+        }
+        final msg = _extractServerMessage(error.response?.data) ?? '服务器错误 ($statusCode)';
+        return Failure.server(message: msg, code: statusCode);
+      default:
+        return Failure.network(
+          message: error.message ?? '网络请求失败，请稍后重试',
+        );
+    }
+  }
+
+  String? _extractServerMessage(dynamic data) {
+    if (data is Map<String, dynamic>) {
+      return data['message'] as String? ?? data['msg'] as String?;
+    }
+    return null;
   }
 }

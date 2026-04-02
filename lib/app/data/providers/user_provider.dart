@@ -21,14 +21,12 @@ class UserProvider {
       },
     );
 
-    return (response.data['list'] as List)
-        .map((json) => UserModel.fromJson(json))
-        .toList();
+    return (response.data['list'] as List).map((json) => UserModel.fromJson(json)).toList();
   }
 
   /// 获取最新应用信息
   Future<Map<String, dynamic>> getLatestAppInfo({
-    String appCode = 'smart_food_safety_wisdom',
+    String appCode = 'your_app_code',
     String platform = '1',
   }) async {
     return await _dioClient.get<Map<String, dynamic>>(
