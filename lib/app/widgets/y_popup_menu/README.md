@@ -1,66 +1,55 @@
-# CommonPopupMenu 弹出菜单组件
+# YPopupMenu 弹出菜单组件
 
 ## 功能说明
 
-通用弹出菜单组件，支持自定义菜单项和样式。
+`YPopupMenu` 是一个高度可定制的弹出选单组件，基于 Flutter 原生 `PopupMenuButton` 封装，支持自定义触发器、菜单项内容及布局偏移。
+
+## 功能特性
+
+- ✅ **灵活触发**：支持任何 Widget 作为菜单触发器（child）。
+- ✅ **丰富项配置**：支持图标、文本、分割线等多种菜单项组合。
+- ✅ **位置微调**：支持通过 `offset` 参数精确控制菜单弹出位置。
+- ✅ **样式统一**：阴影、圆角、背景色自动适配 YFlutter 全局主题。
+- ✅ **类型安全**：支持泛型 T 以确保选中值处理的类型安全。
 
 ## 使用方法
 
 ### 基础用法
 
 ```dart
-import 'package:your_app/app/widgets/common_popup_menu/common_popup_menu.dart';
+import 'package:y_flutter/app/widgets/y_popup_menu/y_popup_menu.dart';
 
-CommonPopupMenu(
+YPopupMenu<String>(
   items: [
-    PopupMenuItem(value: 'edit', child: Text('编辑')),
-    PopupMenuItem(value: 'delete', child: Text('删除')),
+    const PopupMenuItem(value: 'edit', child: Text('编辑')),
+    const PopupMenuItem(value: 'delete', child: Text('删除')),
   ],
   onSelected: (value) {
-    print('选中: $value');
+    print('选中操作: $value');
   },
-  child: Icon(Icons.more_vert),
+  child: const Icon(Icons.more_vert),
 )
 ```
 
-### 自定义样式
+### 自定义图标菜单
 
 ```dart
-CommonPopupMenu(
+YPopupMenu<String>(
   items: [
-    PopupMenuItem(
-      value: 'edit',
+     PopupMenuItem(
+      value: 'share',
       child: Row(
-        children: [
-          Icon(Icons.edit, size: 20),
+        children: const [
+          Icon(Icons.share, size: 18),
           SizedBox(width: 8),
-          Text('编辑'),
-        ],
-      ),
-    ),
-    PopupMenuItem(
-      value: 'delete',
-      child: Row(
-        children: [
-          Icon(Icons.delete, size: 20, color: Colors.red),
-          SizedBox(width: 8),
-          Text('删除', style: TextStyle(color: Colors.red)),
+          Text('分享'),
         ],
       ),
     ),
   ],
-  onSelected: (value) {
-    if (value == 'edit') {
-      // 编辑逻辑
-    } else if (value == 'delete') {
-      // 删除逻辑
-    }
-  },
-  offset: Offset(0, 40),
-  child: IconButton(
-    icon: Icon(Icons.more_horiz),
-    onPressed: null,
-  ),
+  offset: const Offset(0, 40),
+  onSelected: (value) => handleShare(),
+  child: const YButton(text: '更多操作', type: YButtonType.outline),
 )
 ```
 
@@ -68,75 +57,14 @@ CommonPopupMenu(
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| items | List<PopupMenuEntry> | 是 | 菜单项列表 |
-| onSelected | Function(T)? | 否 | 选中回调 |
-| child | Widget? | 否 | 触发按钮 |
-| offset | Offset? | 否 | 菜单偏移量 |
-| elevation | double? | 否 | 阴影高度 |
-| shape | ShapeBorder? | 否 | 菜单形状 |
+| items | List<PopupMenuEntry<T>> | 是 | 菜单项列表 |
+| onSelected | Function(T)? | 否 | 选中某项时的回调函数 |
+| child | Widget? | 否 | 触发菜单的组件 |
+| offset | Offset | 否 | 菜单相对于触发组件的偏移量 |
+| shape | ShapeBorder? | 否 | 菜单弹窗的形状（默认带圆角） |
 
-## 功能特性
+## 最佳实践
 
-- ✅ 灵活的菜单项配置
-- ✅ 支持图标和文本
-- ✅ 自定义触发按钮
-- ✅ 可调整菜单位置
-- ✅ 支持自定义样式
-
-## 示例
-
-```dart
-// 列表项操作菜单
-ListTile(
-  title: Text('项目名称'),
-  trailing: CommonPopupMenu(
-    items: [
-      PopupMenuItem(
-        value: 'view',
-        child: Row(
-          children: [
-            Icon(Icons.visibility, size: 20),
-            SizedBox(width: 8),
-            Text('查看'),
-          ],
-        ),
-      ),
-      PopupMenuItem(
-        value: 'edit',
-        child: Row(
-          children: [
-            Icon(Icons.edit, size: 20),
-            SizedBox(width: 8),
-            Text('编辑'),
-          ],
-        ),
-      ),
-      PopupMenuDivider(),
-      PopupMenuItem(
-        value: 'delete',
-        child: Row(
-          children: [
-            Icon(Icons.delete, size: 20, color: Colors.red),
-            SizedBox(width: 8),
-            Text('删除', style: TextStyle(color: Colors.red)),
-          ],
-        ),
-      ),
-    ],
-    onSelected: (value) {
-      switch (value) {
-        case 'view':
-          // 查看详情
-          break;
-        case 'edit':
-          // 编辑
-          break;
-        case 'delete':
-          // 删除
-          break;
-      }
-    },
-    child: Icon(Icons.more_vert),
-  ),
-)
-```
+- 对于列表项操作，建议将 `YPopupMenu` 放置在 `ListTile` 的 `trailing` 属性中。
+- 建议为 `items` 中的重要操作（如删除）使用不同的文字颜色以示区分。
+- 偏移量 `offset` 通常用于避免菜单遮挡触发图标。

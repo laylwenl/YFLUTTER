@@ -33,8 +33,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
       return;
     }
 
-    // 调用全局 AuthNotifier 处理登录
-    final success = await ref.read(authNotifierProvider.notifier).login(
+    // 调用全局 AuthState 处理登录
+    final success = await ref.read(authStateProvider.notifier).login(
           username: account,
           password: password,
         );
@@ -48,7 +48,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
   @override
   Widget build(BuildContext context) {
     final loginState = ref.watch(loginNotifierProvider);
-    final authState = ref.watch(authNotifierProvider);
+    final authState = ref.watch(authStateProvider);
 
     return Scaffold(
       appBar: const YAppBar(title: 'YFlutter 登录'),
@@ -95,10 +95,10 @@ class _LoginViewState extends ConsumerState<LoginView> {
                   minimumSize: const Size(double.infinity, 50),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                onPressed: authState.value?.isLoading == true ? null : _handleLogin,
-                child: authState.value?.isLoading == true
+                onPressed: authState.isLoading ? null : _handleLogin,
+                child: authState.isLoading
                     ? const SizedBox(
-                        width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                     : const Text('立即登录', style: TextStyle(fontSize: 16)),
               ),
             ],

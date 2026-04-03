@@ -1,8 +1,9 @@
+import 'package:injectable/injectable.dart';
 import '../../core/services/storage_service.dart';
 import '../models/auth_model.dart';
 import '../models/user_model.dart';
 
-/// 认证仓库（Mock 实现 - 用于演示）
+@lazySingleton
 class AuthRepository {
   /// 用户登录（Mock - 任何账号密码都能登录）
   Future<TokenInfo> login(LoginForm loginForm) async {
@@ -18,7 +19,7 @@ class AuthRepository {
     );
 
     // 保存 Token
-    final storage = await StorageService.getInstance();
+    final storage = StorageService.instance;
     await storage.setAccessToken(tokenInfo.token);
 
     if (tokenInfo.refreshToken != null) {
@@ -49,7 +50,7 @@ class AuthRepository {
     );
 
     // 保存用户信息
-    final storage = await StorageService.getInstance();
+    final storage = StorageService.instance;
     await storage.setUserInfo(userModel.toJson());
 
     return userModel;
@@ -57,13 +58,13 @@ class AuthRepository {
 
   /// 退出登录
   Future<void> logout() async {
-    final storage = await StorageService.getInstance();
+    final storage = StorageService.instance;
     await storage.clearAuthData();
   }
 
   /// 检查登录状态
   Future<bool> isLoggedIn() async {
-    final storage = await StorageService.getInstance();
+    final storage = StorageService.instance;
     final token = storage.getAccessToken();
     final isExpired = storage.isTokenExpired();
 
@@ -72,7 +73,7 @@ class AuthRepository {
 
   /// 获取本地保存的用户信息
   Future<UserModel?> getLocalUserInfo() async {
-    final storage = await StorageService.getInstance();
+    final storage = StorageService.instance;
     final userInfoMap = storage.getUserInfo();
 
     if (userInfoMap == null) return null;

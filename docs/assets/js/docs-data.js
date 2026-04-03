@@ -99,7 +99,7 @@ const DOCS_DATA = {
                         ['JSON 序列化', 'json_serializable', '^6.8.0', 'JSON 转换'],
                         ['图片缓存', 'cached_network_image', '^3.3.1', '网络图片缓存'],
                         ['下拉刷新', 'easy_refresh', '^3.5.0', '刷新加载'],
-                        ['日志', 'talker_flutter', '^4.1.2', '日志系统'],
+                        ['日志', 'talker_flutter', '4.1.2', '日志系统'],
                         ['调试面板', 'fconsole', '^2.6.3', '开发调试工具'],
                         ['屏幕适配', 'flutter_screenutil', '^5.9.0', '响应式布局'],
                         ['权限管理', 'permission_handler', '^11.0.1', '系统权限'],
@@ -237,7 +237,7 @@ make clean     # 清理项目`
                     items: [
                         '<strong>AuthInterceptor</strong> - 自动添加 Token，处理 401 自动刷新',
                         '<strong>RetryInterceptor</strong> - 请求失败自动重试',
-                        '<strong>LoggingInterceptor</strong> - 请求日志记录',
+                        '<strong>TalkerDioLogger</strong> - 全链路日志记录',
                         '<strong>ErrorInterceptor</strong> - 统一错误处理'
                     ]
                 },
@@ -418,12 +418,12 @@ context.push('/detail', extra: {'id': 123});`
             title: '💾 本地存储服务',
             sections: [
                 {
-                    title: '初始化',
+                    title: '获取实例',
                     type: 'code',
-                    code: `// 在 main() 中初始化
-final storage = await StorageService.getInstance();
+                    code: `// 使用依赖注入获取实例
+final storage = getIt<StorageService>();
 
-// 后续使用单例
+// 或者使用快捷访问单例
 final storage = StorageService.instance;`
                 },
                 {
@@ -481,7 +481,7 @@ await storage.clearAuthData();`
   theme: AppTheme.lightTheme,
   darkTheme: AppTheme.darkTheme,
   themeMode: ThemeMode.system,
-  routerConfig: AppRouter.router,
+  routerConfig: ref.watch(routerProvider),
 );`
                 },
                 {
@@ -579,19 +579,15 @@ Text(context.l10n.login);`
                 {
                     title: '使用示例',
                     type: 'code',
-                    code: `final logger = LoggerService();
+                    code: `// 使用全局 AppLogger 工具类
+import 'package:y_flutter/app/core/utils/app_logger.dart';
 
 // 不同级别日志
-logger.info('用户登录成功');
-logger.warning('Token 即将过期');
-logger.error('网络请求失败', error, stackTrace);
-
-// 处理异常
-try {
-  await someOperation();
-} catch (e, s) {
-  logger.handle(e, s, '操作失败');
-}`
+AppLogger.d('调试信息');
+AppLogger.i('用户登录成功');
+AppLogger.w('Token 即将过期');
+AppLogger.e('网络请求失败', error: e, stackTrace: s);
+AppLogger.f('系统崩溃'); // Fatal / Critical`
                 }
             ]
         },
@@ -643,7 +639,7 @@ class AppConfig {
   final AppEnvironment environment;
   final FeatureFlags featureFlags;
   
-  String get baseUrl => Env.baseUrl;
+  String get baseUrl => Env.apiBaseUrl;
   bool get isDev => environment == AppEnvironment.dev;
 }`
                 },

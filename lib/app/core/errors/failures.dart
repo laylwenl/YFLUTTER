@@ -12,7 +12,7 @@ part 'failures.freezed.dart';
 ///   failure.when(
 ///     network: (message, _) => showToast(message),
 ///     server: (message, code) => showToast('[$code] $message'),
-///     unauthorized: (_) => Get.offAllNamed(Routes.login),
+///     unauthorized: (_) => context.go('/login'),
 ///     parse: (message) => logger.error(message),
 ///     unknown: (message) => showToast(message),
 ///   );

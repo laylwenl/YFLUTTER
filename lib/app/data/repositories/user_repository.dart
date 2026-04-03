@@ -1,28 +1,25 @@
+import 'package:injectable/injectable.dart';
 import '../models/user_model.dart';
 import '../providers/user_provider.dart';
+import '../../core/network/result.dart';
 
+@lazySingleton
 class UserRepository {
-  final UserProvider _userProvider = UserProvider();
+  final UserProvider _userProvider;
 
-  Future<UserModel> getUserInfo() async {
-    try {
-      return await _userProvider.getUserInfo();
-    } catch (e) {
-      rethrow;
-    }
+  UserRepository(this._userProvider);
+
+  Future<Result<UserModel>> getUserInfo() async {
+    return _userProvider.getUserInfo();
   }
 
-  Future<List<UserModel>> getUserList({
+  Future<Result<List<UserModel>>> getUserList({
     int page = 1,
     int pageSize = 20,
   }) async {
-    try {
-      return await _userProvider.getUserList(
-        page: page,
-        pageSize: pageSize,
-      );
-    } catch (e) {
-      rethrow;
-    }
+    return _userProvider.getUserList(
+      page: page,
+      pageSize: pageSize,
+    );
   }
 }

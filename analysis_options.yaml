@@ -56,7 +56,8 @@ linter:
     prefer_iterable_whereType: true
     
     # 文档
-    # public_member_api_docs: true  # 可选：要求公共API有文档注释
+    # public_member_api_docs: true
+    annotate_overrides: true
     
     # 避免常见错误
     no_duplicate_case_values: true
@@ -65,4 +66,6 @@ linter:
     avoid_relative_lib_imports: true
     avoid_slow_async_io: true
     avoid_type_to_string: true
+    prefer_asserts_with_message: true
+    unnecessary_parenthesis: true
     

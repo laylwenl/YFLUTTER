@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../styles/y_design_tokens.dart';
+import 'extensions/y_theme_extension.dart';
 
 /// 应用主题配置
 class AppTheme {
@@ -131,6 +132,7 @@ class AppTheme {
         onSurface: YDesignTokens.textBody,
         brightness: Brightness.light,
       ),
+      extensions: [YThemeExtension.light],
     );
   }
 
@@ -225,6 +227,7 @@ class AppTheme {
         onSurface: YDesignTokens.darkTextBody,
         brightness: Brightness.dark,
       ),
+      extensions: [YThemeExtension.dark],
     );
   }
 }

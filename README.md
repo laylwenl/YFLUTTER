@@ -84,7 +84,7 @@ YFlutter 内置了完整的 Y-Design 组件库，包含 40+ 个常用组件，�
 
 - ✅ **Riverpod 3.0** — 编译时安全、高性能的状态管理方案
 - ✅ **GoRouter 声明式路由** — 强大的路由系统，内置鉴权拦截器
-- ✅ **Y-Design 组件库** — 40+ 个开箱即用的 UI 组件，支持深色模式
+- ✅ **Y-Design 组件库** — 50+ 个开箱即用的 UI 组件，支持深色模式
 - ✅ **双 Token 认证** — 自动续签逻辑已集成至 Provider 与拦截器
 - ✅ **Dio 高性能网络层** — 专业级 Dio 封装，含重试及统一异常解析
 - ✅ **Freezed 数据模型** — 强类型安全，JSON 序列化全自动生成
@@ -144,7 +144,7 @@ lib/
 | 数据模型 | freezed + json_serializable | ^2.5.0 / ^6.8.0 |
 | 图片缓存 | cached_network_image | ^3.3.1 |
 | 下拉刷新 | easy_refresh | ^3.5.0 |
-| 日志 | talker_flutter | ^4.1.2 |
+| 日志 | talker_flutter | 4.1.2 |
 | 代码生成 | build_runner | ^2.4.0 |
 | 测试 | mockito + integration_test | ^5.4.4 |
 
@@ -217,7 +217,7 @@ lib/
 3. 更新所有 import 语句中的包名
 
 ### 配置环境变量
-在 `lib/app/core/config/` 目录下配置不同环境的变量。
+在 `lib/app/core/config/env.dart` 目录下配置不同环境的变量（使用 `Env.apiBaseUrl` 访问）。
 
 ### 自定义主题
 在 `lib/app/core/theme/app_theme.dart` 中修改主题配置。

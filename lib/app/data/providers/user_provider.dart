@@ -1,35 +1,46 @@
+import 'package:injectable/injectable.dart';
 import '../../core/network/dio_client.dart';
 import '../models/user_model.dart';
+import '../../core/network/result.dart';
 
+/// 用户数据源
+@lazySingleton
 class UserProvider {
-  final DioClient _dioClient = DioClient.instance;
+  final DioClient _dioClient;
 
-  Future<UserModel> getUserInfo() async {
-    final response = await _dioClient.get('/user/info');
-    return UserModel.fromJson(response.data);
+  UserProvider(this._dioClient);
+
+  Future<Result<UserModel>> getUserInfo() async {
+    return _dioClient.get(
+      '/user/info',
+      parser: (json) => UserModel.fromJson(json as Map<String, dynamic>),
+    );
   }
 
-  Future<List<UserModel>> getUserList({
+  Future<Result<List<UserModel>>> getUserList({
     int page = 1,
     int pageSize = 20,
   }) async {
-    final response = await _dioClient.get(
+    return _dioClient.get(
       '/users',
       queryParameters: {
         'page': page,
         'pageSize': pageSize,
       },
+      parser: (json) {
+        final data = json as Map<String, dynamic>;
+        final list = data['list'] as List;
+        return list.map((e) => UserModel.fromJson(e as Map<String, dynamic>)).toList();
+      },
     );
-
-    return (response.data['list'] as List).map((json) => UserModel.fromJson(json)).toList();
   }
 
   /// 获取最新应用信息
-  Future<Map<String, dynamic>> getLatestAppInfo({
-    String appCode = 'your_app_code',
+  Future<Result<Map<String, dynamic>>> getLatestAppInfo({
+    String appCode = 'y_flutter_core',
     String platform = '1',
   }) async {
-    return await _dioClient.get<Map<String, dynamic>>(
+    return _dioClient.get<Map<String, dynamic>>(
       '/system/app-info/latest',
       queryParameters: {
         'appCode': appCode,

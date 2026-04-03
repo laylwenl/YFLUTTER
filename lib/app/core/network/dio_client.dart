@@ -1,19 +1,21 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
+import 'package:talker_dio_logger/talker_dio_logger.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 
+import '../config/config_service.dart';
 import '../errors/failures.dart';
-import '../services/logger_service.dart';
 import 'interceptors/auth_interceptor.dart';
-import 'interceptors/logging_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
 import 'result.dart';
 
 /// HTTP 客户端，基于 Dio 封装，统一处理请求、响应和错误
 @lazySingleton
 class DioClient {
-  DioClient(this._logger) {
+  DioClient(this._talker, this._config) {
     _dio = Dio(
       BaseOptions(
+        baseUrl: _config.apiBaseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
         sendTimeout: const Duration(seconds: 30),
@@ -26,14 +28,22 @@ class DioClient {
     _setupInterceptors();
   }
 
-  final LoggerService _logger;
+  final Talker _talker;
+  final ConfigService _config;
   late final Dio _dio;
 
   void _setupInterceptors() {
     _dio.interceptors.addAll([
       AuthInterceptor(),
       RetryInterceptor(dio: _dio),
-      LoggingInterceptor(_logger),
+      TalkerDioLogger(
+        talker: _talker,
+        settings: const TalkerDioLoggerSettings(
+          printRequestHeaders: true,
+          printResponseHeaders: false,
+          printResponseMessage: true,
+        ),
+      ),
     ]);
   }
 
@@ -165,7 +175,7 @@ class DioClient {
     } on DioException catch (e) {
       return Result.failure(_handleDioError(e));
     } catch (e, s) {
-      _logger.error('DOWNLOAD $url 失败', e, s);
+      _talker.error('DOWNLOAD $url 失败', e, s);
       return Result.failure(Failure.unknown(message: e.toString()));
     }
   }
@@ -183,7 +193,7 @@ class DioClient {
     } on DioException catch (e) {
       return Result.failure(_handleDioError(e));
     } catch (e, s) {
-      _logger.error('$tag 未知错误', e, s);
+      _talker.error('$tag 未知错误', e, s);
       return Result.failure(Failure.unknown(message: e.toString()));
     }
   }
@@ -199,7 +209,7 @@ class DioClient {
       }
       return Result.success(data as T);
     } catch (e, s) {
-      _logger.error('响应解析失败', e, s);
+      _talker.error('响应解析失败', e, s);
       return Result.failure(
         const Failure.parse(message: '数据格式错误，请联系客服'),
       );

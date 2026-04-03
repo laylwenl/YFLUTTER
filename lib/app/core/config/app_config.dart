@@ -33,10 +33,10 @@ class AppConfig {
   final FeatureFlags featureFlags;
 
   /// API 基础地址（来自环境变量）
-  String get baseUrl => Env.baseUrl;
+  String get baseUrl => Env.apiBaseUrl;
 
   /// 是否启用日志
-  bool get enableLog => Env.enableLog;
+  bool get enableLog => Env.debugLogging;
 
   /// 是否为开发环境
   bool get isDev => environment == AppEnvironment.dev;

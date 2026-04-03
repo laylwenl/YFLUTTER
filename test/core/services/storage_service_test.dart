@@ -10,8 +10,8 @@ void main() {
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
-      storageService = StorageService();
-      await storageService.init();
+      final prefs = await SharedPreferences.getInstance();
+      storageService = StorageService(prefs);
     });
 
     test('setString and getString', () async {

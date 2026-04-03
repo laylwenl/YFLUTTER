@@ -7,19 +7,32 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:y_flutter/app/core/services/storage_service.dart';
+import 'package:talker_flutter/talker_flutter.dart';
+import 'package:y_flutter/app/core/di/injection.dart';
 import 'package:y_flutter/app/core/theme/app_theme.dart';
-import 'package:y_flutter/app/core/router/router.dart';
+import 'package:y_flutter/app/routes/router_provider.dart';
+import 'package:y_flutter/app/providers/observability/riverpod_logger.dart';
 
 void main() async {
   // 确保在同一个 Zone 中初始化
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 异步初始化
+  // 初始化全局依赖（含异步依赖）
+  await configureDependencies();
+
+  // 异步初始化其他配置
   await _init();
 
+  // 获取 Talker 实例并配置 Provider 观察者
+  final talker = getIt<Talker>();
+
   // 使用 ProviderScope 包裹应用以支持 Riverpod
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(
+    ProviderScope(
+      observers: [RiverpodLogger(talker)],
+      child: const MyApp(),
+    ),
+  );
 }
 
 /// 初始化应用
@@ -38,9 +51,6 @@ Future<void> _init() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-
-  // 初始化全局依赖
-  await _initDependencies();
 
   // 配置 EasyLoading
   _configEasyLoading();
@@ -68,20 +78,14 @@ void _configEasyLoading() {
     ..infoWidget = const Icon(Icons.info, color: Colors.white, size: 50.0);
 }
 
-/// 初始化全局依赖
-Future<void> _initDependencies() async {
-  // 初始化 StorageService（单例模式）
-  await StorageService.getInstance();
-  
-  // 注意：原有的 Get.put() 注册已被移除。
-  // Repository 和 Controller 将通过 Riverpod Provider 进行管理。
-}
-
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 监听响应式路由
+    final router = ref.watch(routerProvider);
+
     // 屏幕适配初始化
     final app = ScreenUtilInit(
       designSize: const Size(375, 812),
@@ -97,8 +101,8 @@ class MyApp extends ConsumerWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: ThemeMode.system,
-          // 使用 go_router 配置
-          routerConfig: AppRouter.router,
+          // 使用响应式路由配置
+          routerConfig: router,
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,

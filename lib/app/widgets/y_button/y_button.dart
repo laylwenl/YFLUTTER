@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/extensions/y_theme_extension.dart';
 import '../../core/styles/y_design_tokens.dart';
 
 enum YButtonType { primary, outline, text, danger }
@@ -38,6 +39,7 @@ class YButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final yTheme = theme.extension<YThemeExtension>() ?? (isDark ? YThemeExtension.dark : YThemeExtension.light);
 
     // ─── 尺寸配置 ────────────────────────────────────────────────────────────
     double h;
@@ -48,15 +50,15 @@ class YButton extends StatelessWidget {
       case YButtonSize.small:
         h = 32.0;
         fontSize = 12.0;
-        horizontalPadding = YDesignTokens.spacingS;
+        horizontalPadding = yTheme.spacingS;
       case YButtonSize.medium:
         h = 40.0;
         fontSize = 14.0;
-        horizontalPadding = YDesignTokens.spacingM;
+        horizontalPadding = yTheme.spacingM;
       case YButtonSize.large:
         h = 48.0;
         fontSize = 16.0;
-        horizontalPadding = YDesignTokens.spacingL;
+        horizontalPadding = yTheme.spacingL;
     }
 
     // ─── 颜色配置 ────────────────────────────────────────────────────────────
@@ -65,23 +67,23 @@ class YButton extends StatelessWidget {
     BorderSide? border;
 
     if (isDisabled || isLoading) {
-      bgColor = isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05);
+      bgColor = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05);
       textColor = YDesignTokens.textDisabled;
       border = type == YButtonType.outline ? BorderSide(color: YDesignTokens.textDisabled) : null;
     } else {
       switch (type) {
         case YButtonType.primary:
-          bgColor = YDesignTokens.primary;
+          bgColor = yTheme.primaryColor;
           textColor = Colors.white;
           break;
         case YButtonType.outline:
           bgColor = Colors.transparent;
-          textColor = YDesignTokens.primary;
-          border = const BorderSide(color: YDesignTokens.primary, width: 1.0);
+          textColor = yTheme.primaryColor;
+          border = BorderSide(color: yTheme.primaryColor, width: 1.0);
           break;
         case YButtonType.text:
           bgColor = Colors.transparent;
-          textColor = YDesignTokens.primary;
+          textColor = yTheme.primaryColor;
           break;
         case YButtonType.danger:
           bgColor = YDesignTokens.error;
@@ -132,18 +134,18 @@ class YButton extends StatelessWidget {
       height: height ?? h,
       child: Material(
         color: bgColor,
-        borderRadius: border == null ? BorderRadius.circular(YDesignTokens.radiusM) : null,
+        borderRadius: border == null ? BorderRadius.circular(yTheme.radiusM) : null,
         shape: border != null
             ? RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
+                borderRadius: BorderRadius.circular(yTheme.radiusM),
                 side: border,
               )
             : null,
         child: InkWell(
           onTap: (isDisabled || isLoading) ? null : handleTap,
-          borderRadius: BorderRadius.circular(YDesignTokens.radiusM),
-          highlightColor: textColor.withOpacity(0.1),
-          splashColor: textColor.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(yTheme.radiusM),
+          highlightColor: textColor.withValues(alpha: 0.1),
+          splashColor: textColor.withValues(alpha: 0.1),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             child: Center(child: content),

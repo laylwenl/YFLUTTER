@@ -6,9 +6,9 @@
 import 'dart:async' as _i5;
 
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:y_flutter/app/core/services/storage_service.dart' as _i2;
-import 'package:y_flutter/app/data/models/auth_model.dart' as _i3;
-import 'package:y_flutter/app/data/models/user_model.dart' as _i4;
+import 'package:y_flutter/app/core/services/storage_service.dart' as _i4;
+import 'package:y_flutter/app/data/models/auth_model.dart' as _i2;
+import 'package:y_flutter/app/data/models/user_model.dart' as _i3;
 import 'package:y_flutter/app/data/repositories/auth_repository.dart' as _i6;
 
 // ignore_for_file: type=lint
@@ -24,9 +24,8 @@ import 'package:y_flutter/app/data/repositories/auth_repository.dart' as _i6;
 // ignore_for_file: camel_case_types
 // ignore_for_file: subtype_of_sealed_class
 
-class _FakeStorageService_0 extends _i1.SmartFake
-    implements _i2.StorageService {
-  _FakeStorageService_0(
+class _FakeTokenInfo_0 extends _i1.SmartFake implements _i2.TokenInfo {
+  _FakeTokenInfo_0(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -35,18 +34,8 @@ class _FakeStorageService_0 extends _i1.SmartFake
         );
 }
 
-class _FakeTokenInfo_1 extends _i1.SmartFake implements _i3.TokenInfo {
-  _FakeTokenInfo_1(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
-}
-
-class _FakeUserModel_2 extends _i1.SmartFake implements _i4.UserModel {
-  _FakeUserModel_2(
+class _FakeUserModel_1 extends _i1.SmartFake implements _i3.UserModel {
+  _FakeUserModel_1(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -58,30 +47,7 @@ class _FakeUserModel_2 extends _i1.SmartFake implements _i4.UserModel {
 /// A class which mocks [StorageService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockStorageService extends _i1.Mock implements _i2.StorageService {
-  @override
-  _i5.Future<_i2.StorageService> init() => (super.noSuchMethod(
-        Invocation.method(
-          #init,
-          [],
-        ),
-        returnValue: _i5.Future<_i2.StorageService>.value(_FakeStorageService_0(
-          this,
-          Invocation.method(
-            #init,
-            [],
-          ),
-        )),
-        returnValueForMissingStub:
-            _i5.Future<_i2.StorageService>.value(_FakeStorageService_0(
-          this,
-          Invocation.method(
-            #init,
-            [],
-          ),
-        )),
-      ) as _i5.Future<_i2.StorageService>);
-
+class MockStorageService extends _i1.Mock implements _i4.StorageService {
   @override
   _i5.Future<bool> setString(
     String? key,
@@ -392,13 +358,13 @@ class MockStorageService extends _i1.Mock implements _i2.StorageService {
 /// See the documentation for Mockito's code generation for more information.
 class MockAuthRepository extends _i1.Mock implements _i6.AuthRepository {
   @override
-  _i5.Future<_i3.TokenInfo> login(_i3.LoginForm? loginForm) =>
+  _i5.Future<_i2.TokenInfo> login(_i2.LoginForm? loginForm) =>
       (super.noSuchMethod(
         Invocation.method(
           #login,
           [loginForm],
         ),
-        returnValue: _i5.Future<_i3.TokenInfo>.value(_FakeTokenInfo_1(
+        returnValue: _i5.Future<_i2.TokenInfo>.value(_FakeTokenInfo_0(
           this,
           Invocation.method(
             #login,
@@ -406,22 +372,22 @@ class MockAuthRepository extends _i1.Mock implements _i6.AuthRepository {
           ),
         )),
         returnValueForMissingStub:
-            _i5.Future<_i3.TokenInfo>.value(_FakeTokenInfo_1(
+            _i5.Future<_i2.TokenInfo>.value(_FakeTokenInfo_0(
           this,
           Invocation.method(
             #login,
             [loginForm],
           ),
         )),
-      ) as _i5.Future<_i3.TokenInfo>);
+      ) as _i5.Future<_i2.TokenInfo>);
 
   @override
-  _i5.Future<_i4.UserModel> getUserInfo() => (super.noSuchMethod(
+  _i5.Future<_i3.UserModel> getUserInfo() => (super.noSuchMethod(
         Invocation.method(
           #getUserInfo,
           [],
         ),
-        returnValue: _i5.Future<_i4.UserModel>.value(_FakeUserModel_2(
+        returnValue: _i5.Future<_i3.UserModel>.value(_FakeUserModel_1(
           this,
           Invocation.method(
             #getUserInfo,
@@ -429,14 +395,14 @@ class MockAuthRepository extends _i1.Mock implements _i6.AuthRepository {
           ),
         )),
         returnValueForMissingStub:
-            _i5.Future<_i4.UserModel>.value(_FakeUserModel_2(
+            _i5.Future<_i3.UserModel>.value(_FakeUserModel_1(
           this,
           Invocation.method(
             #getUserInfo,
             [],
           ),
         )),
-      ) as _i5.Future<_i4.UserModel>);
+      ) as _i5.Future<_i3.UserModel>);
 
   @override
   _i5.Future<void> logout() => (super.noSuchMethod(
@@ -459,12 +425,12 @@ class MockAuthRepository extends _i1.Mock implements _i6.AuthRepository {
       ) as _i5.Future<bool>);
 
   @override
-  _i5.Future<_i4.UserModel?> getLocalUserInfo() => (super.noSuchMethod(
+  _i5.Future<_i3.UserModel?> getLocalUserInfo() => (super.noSuchMethod(
         Invocation.method(
           #getLocalUserInfo,
           [],
         ),
-        returnValue: _i5.Future<_i4.UserModel?>.value(),
-        returnValueForMissingStub: _i5.Future<_i4.UserModel?>.value(),
-      ) as _i5.Future<_i4.UserModel?>);
+        returnValue: _i5.Future<_i3.UserModel?>.value(),
+        returnValueForMissingStub: _i5.Future<_i3.UserModel?>.value(),
+      ) as _i5.Future<_i3.UserModel?>);
 }

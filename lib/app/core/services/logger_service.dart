@@ -14,16 +14,15 @@ import 'package:talker_flutter/talker_flutter.dart';
 /// ```
 @lazySingleton
 class LoggerService {
-  late final Talker _talker;
+  final Talker _talker;
+
+  LoggerService(this._talker) {
+    _setupGlobalErrorHandling();
+  }
 
   Talker get talker => _talker;
 
-  /// 初始化日志服务
-  Future<void> init() async {
-    _talker = TalkerFlutter.init(
-      settings: TalkerSettings(enabled: true, useConsoleLogs: kDebugMode),
-    );
-
+  void _setupGlobalErrorHandling() {
     // 全局捕获 Flutter 框架错误
     FlutterError.onError = (details) {
       _talker.handle(details.exception, details.stack, 'Flutter Error');

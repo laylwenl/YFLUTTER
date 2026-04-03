@@ -19,7 +19,7 @@ import '../errors/failures.dart';
 /// // Controller 处理 Result
 /// final result = await _repository.login(request);
 /// result.when(
-///   success: (user) => Get.offAllNamed(Routes.home),
+///   success: (user) => context.go('/home'),
 ///   failure: (failure) => showError(failure.message),
 /// );
 /// ```
@@ -71,11 +71,12 @@ sealed class Result<T> {
   };
 
   /// 链式异步操作
-  Future<Result<R>> flatMap<R>(Future<Result<R>> Function(T data) transform) async =>
-      switch (this) {
-        Success<T>(data: final d) => transform(d),
-        Failure_<T>(failure: final f) => Result.failure(f),
-      };
+  Future<Result<R>> flatMap<R>(Future<Result<R>> Function(T data) transform) async {
+    return switch (this) {
+      Success<T>(data: final d) => await transform(d),
+      Failure_<T>(failure: final f) => Result.failure(f),
+    };
+  }
 }
 
 /// 成功结果

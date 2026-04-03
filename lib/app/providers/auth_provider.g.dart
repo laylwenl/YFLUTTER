@@ -6,22 +6,22 @@ part of 'auth_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$authNotifierHash() => r'fefa0bc4477a25ac56abb0a557403e62821e73af';
+String _$authStateHash() => r'c641198abf9ab4398a8f50203023c7799379ae55';
 
-/// 认证状态通知器（对应原 AuthController）
+/// 认证状态管理 (迁移至 AsyncValue 以支持加载中状态)
 ///
-/// Copied from [AuthNotifier].
-@ProviderFor(AuthNotifier)
-final authNotifierProvider =
-    AutoDisposeAsyncNotifierProvider<AuthNotifier, AuthState>.internal(
-  AuthNotifier.new,
-  name: r'authNotifierProvider',
+/// Copied from [AuthState].
+@ProviderFor(AuthState)
+final authStateProvider =
+    AutoDisposeAsyncNotifierProvider<AuthState, bool>.internal(
+  AuthState.new,
+  name: r'authStateProvider',
   debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$authNotifierHash,
+      const bool.fromEnvironment('dart.vm.product') ? null : _$authStateHash,
   dependencies: null,
   allTransitiveDependencies: null,
 );
 
-typedef _$AuthNotifier = AutoDisposeAsyncNotifier<AuthState>;
+typedef _$AuthState = AutoDisposeAsyncNotifier<bool>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

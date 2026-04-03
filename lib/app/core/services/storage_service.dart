@@ -1,38 +1,20 @@
 import 'dart:convert';
 
+import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 本地存储服务
-///
-/// 基于 SharedPreferences 封装，提供类型安全的存储接口
-@singleton
-class StorageService {
-  late SharedPreferences _prefs;
+import 'i_storage.dart';
 
-  static StorageService? _instance;
+/// 本地存储服务实现
+@lazySingleton
+class StorageService implements IStorage {
+  final SharedPreferences _prefs;
 
-  /// 初始化存储服务，在 main() 中调用
-  Future<StorageService> init() async {
-    _prefs = await SharedPreferences.getInstance();
-    return this;
-  }
+  StorageService(this._prefs);
 
-  static Future<StorageService> getInstance() async {
-    if (_instance != null) return _instance!;
-    final service = StorageService();
-    await service.init();
-    _instance = service;
-    return service;
-  }
-
-  /// 同步获取实例（需要先调用 getInstance）
-  static StorageService get instance {
-    if (_instance == null) {
-      throw StateError('StorageService not initialized. Call getInstance() first.');
-    }
-    return _instance!;
-  }
+  /// 同步获取实例（通过 GetIt 访问）
+  static StorageService get instance => GetIt.instance<StorageService>();
 
   // ─── String ───────────────────────────────────────────────────────────────
 

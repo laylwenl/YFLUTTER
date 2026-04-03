@@ -9,8 +9,8 @@ class AppNotifier extends _$AppNotifier {
   late StorageService _storage;
 
   @override
-  FutureOr<AppState> build() async {
-    _storage = await StorageService.getInstance();
+  AppState build() {
+    _storage = StorageService.instance;
     return AppState(
       careMode: _storage.getCareMode() ?? false,
       fontSizeLevel: _storage.getFontSizeLevel() ?? 0,
@@ -20,29 +20,29 @@ class AppNotifier extends _$AppNotifier {
 
   /// 切换关怀模式
   Future<void> toggleCareMode() async {
-    final newState = state.value!.copyWith(careMode: !state.value!.careMode);
-    state = AsyncData(newState);
+    final newState = state.copyWith(careMode: !state.careMode);
+    state = newState;
     await _storage.setCareMode(newState.careMode);
   }
 
   /// 设置关怀模式
   Future<void> setCareMode(bool enabled) async {
-    final newState = state.value!.copyWith(careMode: enabled);
-    state = AsyncData(newState);
+    final newState = state.copyWith(careMode: enabled);
+    state = newState;
     await _storage.setCareMode(enabled);
   }
 
   /// 设置字体大小级别
   Future<void> setFontSizeLevel(int level) async {
     if (level < 0 || level > 3) return;
-    final newState = state.value!.copyWith(fontSizeLevel: level);
-    state = AsyncData(newState);
+    final newState = state.copyWith(fontSizeLevel: level);
+    state = newState;
     await _storage.setFontSizeLevel(level);
   }
 
   /// 获取当前字体缩放倍数
   double get fontSizeScale {
-    final s = state.value;
+    final s = state;
     if (s == null) return 1.0;
     
     if (s.careMode) {

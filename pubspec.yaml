@@ -28,8 +28,9 @@ dependencies:
 
   # 网络请求
   dio: ^5.4.0
-  talker_flutter: ^4.1.2          # 日志系统
-  talker_dio_logger: ^4.1.2       # Dio 日志拦截器
+  talker: 4.1.2                   # 核心日志库（严格固定版本解决冲突）
+  talker_flutter: 4.1.2           # 日志系统
+  talker_dio_logger: 4.1.2        # Dio 日志拦截器
   fconsole: ^2.6.3                # 调试面板（开发环境）
 
   # 本地存储
@@ -77,8 +78,6 @@ dependencies:
   
   # 下拉刷新
   easy_refresh: ^3.5.0
-  tdesign_flutter: ^0.1.7
-  ant_design_flutter: ^0.0.1+5
   
   # 图表与数据可视化
   fl_chart: ^0.66.0

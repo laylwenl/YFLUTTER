@@ -1,4 +1,4 @@
-# ImagePreview 图片预览组件
+# YImagePreview 图片预览组件
 
 ## 功能说明
 
@@ -6,63 +6,49 @@
 
 ## 依赖
 
-- `photo_view: ^0.14.0` - 图片查看器
-- `cached_network_image: ^3.3.1` - 网络图片缓存
+- `photo_view: ^0.14.0` - 核心图片查看手势组件
+- `cached_network_image: ^3.3.1` - 网络图片缓存支持
 
 ## 使用方法
 
 ### 基础用法
 
 ```dart
-import 'package:get/get.dart';
-import 'package:your_app/app/widgets/image_preview/image_preview.dart';
+import 'package:go_router/go_router.dart';
+import 'package:y_flutter/app/widgets/y_image_preview/y_image_preview.dart';
 
-// 跳转到图片预览页面
-Get.to(
-  () => ImagePreview(imageUrl: 'https://example.com/image.jpg'),
-  transition: Transition.fadeIn,
-);
+// 使用 GoRouter 进行全屏预览跳转
+void openPreview(BuildContext context) {
+  context.push(
+    '/image-preview',
+    extra: 'https://example.com/image.jpg',
+  );
+}
 ```
 
-### 在Controller中使用
+### 组件内直接调用
 
 ```dart
-class YourController extends GetxController {
-  void previewImage(String imageUrl) {
-    Get.to(
-      () => ImagePreview(imageUrl: imageUrl),
-      transition: Transition.fadeIn,
-    );
-  }
-}
+// 直接作为页面或弹窗内容返回
+return const YImagePreview(
+  imageUrl: 'https://example.com/image.jpg',
+);
 ```
 
 ## 参数说明
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| imageUrl | String | 是 | 图片URL地址 |
+| imageUrl | String | 是 | 待预览图片的 URL 地址 |
 
 ## 功能特性
 
-- ✅ 支持双指缩放
-- ✅ 支持拖拽移动
-- ✅ 显示加载进度
-- ✅ 错误状态处理
-- ✅ 黑色背景全屏显示
-- ✅ 返回按钮
+- ✅ **双指缩放**：支持平滑的手势缩放体验
+- ✅ **拖拽交互**：缩放状态下支持自由拖拽查看细节
+- ✅ **加载优化**：内置加载进度条与错误占位图
+- ✅ **全屏沉浸**：黑色背景全屏显示，突出图片内容
+- ✅ **返回控制**：左上角内置返回按钮，支持物理返回键
 
-## 示例
+## 定制化说明
 
-```dart
-// 点击图片预览
-GestureDetector(
-  onTap: () {
-    Get.to(
-      () => ImagePreview(imageUrl: 'https://example.com/image.jpg'),
-      transition: Transition.fadeIn,
-    );
-  },
-  child: Image.network('https://example.com/image.jpg'),
-)
-```
+如需支持多图预览（画廊模式），请使用配套的 `YGalleryPreview` 组件。

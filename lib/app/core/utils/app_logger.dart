@@ -1,42 +1,34 @@
-import 'package:logger/logger.dart';
+import 'package:talker_flutter/talker_flutter.dart';
+import '../di/injection.dart';
 
-/// 应用日志工具类
+/// 应用日志工具类 (迁移至 Talker 引擎)
 class AppLogger {
   AppLogger._();
 
-  static final Logger _logger = Logger(
-    printer: PrettyPrinter(
-      methodCount: 2,
-      errorMethodCount: 8,
-      lineLength: 120,
-      colors: true,
-      printEmojis: true,
-      dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
-    ),
-  );
+  static final Talker _talker = getIt<Talker>();
 
   /// Debug 日志
   static void d(dynamic message, {dynamic error, StackTrace? stackTrace}) {
-    _logger.d(message, error: error, stackTrace: stackTrace);
+    _talker.debug(message, error, stackTrace);
   }
 
   /// Info 日志
   static void i(dynamic message, {dynamic error, StackTrace? stackTrace}) {
-    _logger.i(message, error: error, stackTrace: stackTrace);
+    _talker.info(message, error, stackTrace);
   }
 
   /// Warning 日志
   static void w(dynamic message, {dynamic error, StackTrace? stackTrace}) {
-    _logger.w(message, error: error, stackTrace: stackTrace);
+    _talker.warning(message, error, stackTrace);
   }
 
   /// Error 日志
   static void e(dynamic message, {dynamic error, StackTrace? stackTrace}) {
-    _logger.e(message, error: error, stackTrace: stackTrace);
+    _talker.error(message, error, stackTrace);
   }
 
-  /// Fatal 日志
+  /// Fatal 日志 (Critical)
   static void f(dynamic message, {dynamic error, StackTrace? stackTrace}) {
-    _logger.f(message, error: error, stackTrace: stackTrace);
+    _talker.critical(message, error, stackTrace);
   }
 }
